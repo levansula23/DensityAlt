@@ -1,5 +1,6 @@
 // Live density altitude badge for any airport.
 //   /badge/KLXV.svg[?theme=light]   image badge (works anywhere an <img> does)
+//   /badge/KLXV.png[?theme=light]   the same badge as a PNG, for email (Gmail and Outlook drop SVG)
 //   /badge/KLXV.json                the numbers behind it
 //   /embed/KLXV[?theme=light]       small HTML card for an <iframe>
 const { stationWx } = require("../lib/wxcore");
@@ -14,10 +15,10 @@ const FONT = "-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial
 exports.handler = async (event) => {
   const q = event.queryStringParameters || {};
   const path = q.p || event.path || "";
-  const m = /([A-Za-z0-9]{3,4})(\.svg|\.json)?\/?$/.exec(path) || /^([A-Za-z0-9]{3,4})$/.exec(q.icao || "");
+  const m = /([A-Za-z0-9]{3,4})(\.svg|\.png|\.json)?\/?$/.exec(path) || /^([A-Za-z0-9]{3,4})$/.exec(q.icao || "");
   // netlify.toml rewrites /embed/X to .../badge/embed/X; event.path may be either form
   const embed = q.embed || /\/embed\//.test(event.path || "") || /\/embed\//.test(event.rawUrl || "");
-  const kind = embed ? "html" : m && m[2] === ".json" ? "json" : "svg";
+  const kind = embed ? "html" : m && m[2] === ".json" ? "json" : m && m[2] === ".png" ? "png" : "svg";
   const t = THEMES[q.theme] ? q.theme : "dark";
   if (!m) return send(400, kind, kind === "json" ? JSON.stringify({ error: "expected /badge/<ICAO>.svg" }) : errorBody(kind, "????", t), 60);
 
@@ -30,12 +31,26 @@ exports.handler = async (event) => {
   return send(200, kind, kind === "html" ? card(w, t) : svg(w, t), 600);
 };
 
+// PNG is the SVG badge rasterized, so the two always match. The renderer loads only when a
+// .png is asked for; if it fails, the other formats keep working.
+async function sendPng(statusCode, svgText, maxAge) {
+  try {
+    const { svgToPng } = require("../lib/png");
+    const png = await svgToPng(svgText);
+    return { ...send(statusCode, "png", png.toString("base64"), maxAge), isBase64Encoded: true };
+  } catch (e) {
+    console.error("badge png failed:", e && e.message);
+    return { statusCode: 503, headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store" }, body: "PNG badge unavailable. Use the .svg badge." };
+  }
+}
+
 function send(statusCode, kind, body, maxAge) {
-  const type = { svg: "image/svg+xml", json: "application/json", html: "text/html" }[kind];
+  if (kind === "png" && typeof body === "string" && body.startsWith("<svg")) return sendPng(statusCode, body, maxAge);
+  const type = { svg: "image/svg+xml; charset=utf-8", json: "application/json; charset=utf-8", html: "text/html; charset=utf-8", png: "image/png" }[kind];
   return {
     statusCode,
     headers: {
-      "content-type": `${type}; charset=utf-8`,
+      "content-type": type,
       "cache-control": `public, max-age=${maxAge}`,
       "netlify-cdn-cache-control": `public, durable, s-maxage=${maxAge}, stale-while-revalidate=${maxAge * 2}`,
       "access-control-allow-origin": "*",

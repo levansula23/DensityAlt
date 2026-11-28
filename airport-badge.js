@@ -42,6 +42,7 @@
       snipImg: '<a href="' + calc + '"><img src="' + img + '" width="300" height="72" alt="Live density altitude at ' + icao + ', from DensityAlt"></a>',
       snipFrame: '<iframe src="' + SITE + '/embed/' + icao + q + '" width="320" height="190" style="border:0" loading="lazy" title="Live density altitude at ' + icao + '"></iframe>',
       snipMd: '[![Density altitude at ' + icao + '](' + img + ')](' + calc + ')',
+      snipPng: '<a href="' + calc + '"><img src="' + SITE + '/badge/' + icao + '.png' + q + '" width="300" height="72" alt="Density altitude at ' + icao + ', from DensityAlt" style="border:0"></a>',
       snipLink: '<a href="' + calc + '">Today\'s density altitude at ' + icao + '</a>'
     };
   }
