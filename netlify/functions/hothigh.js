@@ -1,4 +1,4 @@
-// Hot & High: live density altitude across ~300 US airports with a summer DA of 4,500 ft or more.
+// Hot & High: live density altitude across ~350 US airports with a summer DA of 4,500 ft or more.
 // GET /api/hot-and-high -> { updated, count, stations: [...] } sorted by density altitude, highest first.
 const { metarsBulk, metarsFor, fresh, finish, tidyName, HPA_TO_INHG } = require("../lib/wxcore");
 const STATIONS = require("../lib/stations.json"); // [icao, name, city, state, elevFt, summerDaFt]

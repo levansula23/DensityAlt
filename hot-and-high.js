@@ -56,7 +56,7 @@
   /* ---------- states ---------- */
   function showLoading() {
     els.msg.className = 'hh-msg';
-    els.msg.innerHTML = '<span class="hh-spin" aria-hidden="true"></span>Loading live METARs for about 300 airports…';
+    els.msg.innerHTML = '<span class="hh-spin" aria-hidden="true"></span>Loading live METARs for about 350 airports…';
     els.msg.hidden = false;
     els.content.hidden = true;
     els.status.textContent = '';

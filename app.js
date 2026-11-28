@@ -25,9 +25,19 @@ function paCO2(altFt){ return Math.max(18, 40 - 0.0015*Math.max(0, altFt-8000));
 function spo2(pao2){ return pao2<=0?0:100/(1+23400/(pao2*pao2*pao2 + 150*pao2)); }
 function pressureToAltFt(P){ return (T0/L)*(1-Math.pow(P/P0, R*L/(G*M)))*FT_PER_M; }
 
-const TUC=[[18000,'20–30 min'],[22000,'~10 min'],[25000,'3–5 min'],[28000,'2.5–3 min'],
-           [30000,'1–2 min'],[35000,'30–60 sec'],[40000,'15–20 sec'],[43000,'9–12 sec']];
-function tuc(a){ if(a<15000)return null; let r='30+ min'; for(const[al,l]of TUC){if(a>=al)r=l;} return r; }
+// Time of useful consciousness in seconds: [altitude ft, shortest, longest]. FAA figures for a
+// resting person after sudden exposure. Between two rows the real figure lies between them,
+// so the range shown runs from the higher row's shortest time to the lower row's longest.
+const TUC=[[18000,1200,1800],[22000,300,600],[25000,180,300],[28000,150,180],
+           [30000,60,120],[35000,30,60],[40000,15,20],[43000,9,12]];
+function tucText(lo,hi){ const m=s=>String(Math.round(s/6)/10);
+  if(lo>=60) return m(lo)+'–'+m(hi)+' min';
+  if(hi<=60) return lo+'–'+hi+' sec';
+  return lo+' sec – '+m(hi)+' min'; }
+function tuc(a){ if(a<15000)return null; if(a<TUC[0][0])return '30+ min';
+  let i=0; while(i<TUC.length-1 && a>=TUC[i+1][0]) i++;
+  const next=TUC[i+1];
+  return tucText(next && a>TUC[i][0] ? next[1] : TUC[i][1], TUC[i][2]); }
 
 const LM=[
   {a:0,t:'Sea level',c:'#9fd0ff'},
@@ -129,9 +139,9 @@ function renderFlags(sat){
   if(alt<5000) add('ok','✓ No supplemental oxygen required');
   else if(alt<10000) add('warn','△ Night-vision loss begins — FAA recommends O₂ above 5,000 ft at night');
   else if(alt<=12500) add('warn','△ FAA recommends O₂ above 10,000 ft by day (5,000 ft at night)');
-  else if(alt<=14000) add('bad','⚠ FAR 91.211 — crew O₂ required above 12,500 ft for more than 30 min');
-  else if(alt<=15000) add('bad','⚠ FAR 91.211 — crew O₂ required continuously above 14,000 ft');
-  else add('crit','⛔ FAR 91.211 — all occupants must be provided O₂ above 15,000 ft');
+  else if(alt<=14000) add('bad','⚠ FAR 91.211 — crew O₂ required above 12,500 ft cabin altitude for more than 30 min');
+  else if(alt<=15000) add('bad','⚠ FAR 91.211 — crew O₂ required continuously above 14,000 ft cabin altitude');
+  else add('crit','⛔ FAR 91.211 — all occupants must be provided O₂ above 15,000 ft cabin altitude');
   if(t) add(alt>=25000?'crit':(alt>=18000?'bad':'warn'),'Time of useful consciousness: <span class="tuc">'+t+'</span>');
   if(alt>=26000) add('crit','In the death zone — the body cannot acclimatize');
   if(alt>=63000) add('crit','Above the Armstrong limit — exposed body fluids boil at body temperature');
@@ -246,7 +256,9 @@ const AIRPORTS={
  OMAA:88,OEJN:48,OKBK:206,OBBI:6,OIIE:3305,HKJK:5330,FACT:151,HEGN:60,
  ZGGG:50,ZGSZ:13,ZUUU:1626,ZSSS:10,ZPPP:6903,VOMM:52,VOBL:3002,VOHS:2024,VECC:20,VTBD:9,VTSP:82,VVNB:39,VVTS:33,WADD:14,RPLC:484,RJBB:26,RJOO:50,RJCC:82,RKPC:119,
  NZQN:1171,NZWN:41,NZCH:123,YBBN:13,YPPH:67,YPAD:20,YBCG:21,NFFN:59,NTAA:5,
- TNCM:13,MDPC:47,TJSJ:9,MKJP:10,MWCR:8,TBPB:169,TFFJ:49,TNCS:60
+ TNCM:13,MDPC:47,TJSJ:9,MKJP:10,MWCR:8,TBPB:169,TFFJ:49,TNCS:60,
+ // The weather service lists these three stations' elevations in feet labelled as metres, and has no airport record for them.
+ KC24:8680,KU96:4395,KO26:3710
 };
 const COORDS={ L06:[36.4636,-116.8811], VNLK:[27.6861,86.7297], ZUDC:[29.3231,100.0533] };
 function fetchT(url,ms){ const c=new AbortController(); const t=setTimeout(()=>c.abort(),ms); return fetch(url,{cache:'no-store',signal:c.signal}).finally(()=>clearTimeout(t)); }
@@ -433,7 +445,9 @@ function calcDA(){
   const elev=commaInt($('elev').value);
   let oat=parseFloat($('oat').value);
   if(tempUnit==='F' && !isNaN(oat)) oat=(oat-32)*5/9;
-  const altim=parseFloat($('altim').value)||29.92;
+  const altRaw=parseFloat($('altim').value), altHpa=altRaw>=800&&altRaw<=1100;
+  const altim=(altHpa?altRaw*0.0295300:altRaw)||29.92;
+  const au=$('altimUnit'); if(au) au.textContent=altHpa?'hPa':'inHg';
   const pa=elev+(29.92-altim)*1000;
   const isaT=15-1.98*(pa/1000);
   const dev=(isNaN(oat)?isaT:oat)-isaT;
@@ -891,14 +905,15 @@ function calcCross(){
   let ang=wdir-rwy; while(ang>180)ang-=360; while(ang<-180)ang+=360;
   const rad=ang*Math.PI/180;
   const head=wspd*Math.cos(rad), cross=wspd*Math.sin(rad);
-  const he=$('xHead'); he.textContent=(head>=0?'+':'−')+Math.abs(Math.round(head));
-  he.style.color = head>=0?'#37d67a':'#ff5252';
+  const hR=Math.round(head)+0;
+  const he=$('xHead'); he.textContent=(hR>=0?'+':'−')+Math.abs(hR);
+  he.style.color = hR>=0?'#37d67a':'#ff5252';
   $('xCross').textContent=Math.abs(Math.round(cross))+' '+(Math.abs(Math.round(cross))===0?'':(cross>=0?'R':'L'));
   $('xAngle').textContent=Math.round(Math.abs(ang))+'°';
   let note='Wind '+Math.round(wdir).toString().padStart(3,'0')+'° at '+Math.round(wspd)+' kt, '+Math.round(Math.abs(ang))+'° off the nose. '
     +'<strong>'+Math.abs(Math.round(cross))+' kt crosswind from the '+(cross>=0?'right':'left')+'</strong>'
-    +' and a <strong>'+Math.abs(Math.round(head))+' kt '+(head>=0?'headwind':'tailwind')+'</strong>. ';
-  if(head<0) note+='Note the <strong>tailwind component</strong> — check your takeoff/landing distance and consider the reciprocal runway. ';
+    +' and a <strong>'+Math.abs(Math.round(head))+' kt '+(hR>=0?'headwind':'tailwind')+'</strong>. ';
+  if(hR<0) note+='Note the <strong>tailwind component</strong> — check your takeoff/landing distance and consider the reciprocal runway. ';
   else note+='Compare the crosswind against your aircraft’s demonstrated crosswind component and your personal limits.';
   $('xNote').innerHTML=note;
   drawCross(rwy,wdir,wspd,ang,head,cross);
@@ -1069,6 +1084,8 @@ function isaTempC(paFt){ return paFt<=36089 ? 15-1.98*(paFt/1000) : -56.5; }
 function calcPAC(){
   const elev=commaInt($('pacElev').value);
   const rawSet=parseFloat($('pacSet').value);
+  if(pacUnit==='inHg'&&rawSet>=800&&rawSet<=1100){ pacUnit='hPa'; $('pacUnit').textContent='hPa'; }
+  else if(pacUnit==='hPa'&&rawSet>=25&&rawSet<=33){ pacUnit='inHg'; $('pacUnit').textContent='inHg'; }
   const inHg=isNaN(rawSet)?29.92:(pacUnit==='hPa'?rawSet*0.0295300:rawSet);
   const corr=(29.92-inHg)*1000;
   const pa=elev+corr;

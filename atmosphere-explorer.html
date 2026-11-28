@@ -157,7 +157,7 @@
       <details class="faq-item"><summary>Why do you need supplemental oxygen at altitude?</summary>
       <p class="a">As pressure drops, the partial pressure of oxygen drops with it, so each breath delivers less oxygen to your blood. Under FAR&nbsp;91.211, U.S. pilots need oxygen above 12,500&nbsp;ft cabin altitude (after 30&nbsp;min), continuously above 14,000&nbsp;ft, and must provide it to passengers above 15,000&nbsp;ft.</p></details>
       <details class="faq-item"><summary>What is your blood oxygen (SpO₂) at altitude?</summary>
-      <p class="a">For an unacclimatized person, SpO₂ falls from ~98% at sea level to ~87% at 10,000&nbsp;ft, ~72% at 18,000&nbsp;ft, and ~50% at 25,000&nbsp;ft. The drop accelerates because the oxygen–hemoglobin curve falls off a cliff below ~60&nbsp;mmHg PaO₂.</p></details>
+      <p class="a">For an unacclimatized person, SpO₂ falls from ~98% at sea level to ~87% at 10,000&nbsp;ft, ~73% at 18,000&nbsp;ft, and ~50% at 25,000&nbsp;ft. The drop accelerates because the oxygen–hemoglobin curve falls off a cliff below ~60&nbsp;mmHg PaO₂.</p></details>
     </div>
   </section>
 
@@ -190,7 +190,7 @@
     <h4>How the numbers are computed</h4>
     <div class="calcrefs">
       <div><b>Atmosphere</b> — International Standard Atmosphere (ISA): the barometric formula in the troposphere (1.98&nbsp;°C / 1000&nbsp;ft lapse) and the isothermal layer above the tropopause (~36,089&nbsp;ft).</div>
-      <div><b>Blood oxygen</b> — alveolar gas equation <code>P_AO₂ = 0.2095·(P − 47) − P_CO₂/0.8</code> feeding the Severinghaus SpO₂ curve. CO₂ falls with altitude, tuned to acute-exposure data (~87% @ 10k, ~72% @ 18k, ~50% @ 25k&nbsp;ft).</div>
+      <div><b>Blood oxygen</b> — alveolar gas equation <code>P_AO₂ = 0.2095·(P − 47) − P_CO₂/0.8</code> feeding the Severinghaus SpO₂ curve. CO₂ falls with altitude, tuned to acute-exposure data (~87% @ 10k, ~73% @ 18k, ~50% @ 25k&nbsp;ft).</div>
       <div><b>Density altitude</b> — <code>PA = elev + (29.92 − altimeter)·1000</code>, then <code>DA = PA + 120·(OAT − ISA&nbsp;temp)</code>.</div>
       <div><b>Horsepower</b> — Gagg–Ferrar relation <code>HP ≈ rated·(1.132σ − 0.132)</code>, σ = density ratio at your density altitude; turbos hold rated power to a critical altitude.</div>
       <div><b>Power curve</b> — parabolic drag polar <code>C_D = C_D0 + C_L²/(πAR·e)</code>; power required = drag × TAS. The region of reversed command is the band from stall up to the minimum-power speed. Drag values are representative estimates and V-speeds (Vs, Va, Vno, Vne) are typical published figures — check your POH; the climb readout is idealized (constant ~80% prop efficiency) and optimistic at low speed.</div>
@@ -238,7 +238,7 @@
     {"@type":"Question","name":"How many layers does the atmosphere have?","acceptedAnswer":{"@type":"Answer","text":"Five, stacked by temperature: the troposphere (to about 7 miles), stratosphere (to about 31 miles), mesosphere (to about 53 miles), thermosphere (to about 370 miles), and the exosphere. The Kármán line — the edge of space — sits at about 62 miles."}},
     {"@type":"Question","name":"Does the composition of the atmosphere change with altitude?","acceptedAnswer":{"@type":"Answer","text":"No — the mix stays remarkably constant (about 78% nitrogen, about 21% oxygen) up to about 62 miles. What changes is the pressure, not the recipe: at 18,000 ft the air is still about 21% oxygen, but there are roughly half as many molecules per breath — which is why partial pressure, not percentage, drives hypoxia."}},
     {"@type":"Question","name":"Why do you need supplemental oxygen at altitude?","acceptedAnswer":{"@type":"Answer","text":"As pressure drops, the partial pressure of oxygen drops with it, so each breath delivers less oxygen to your blood. Under FAR 91.211, U.S. pilots need oxygen above 12,500 ft cabin altitude after 30 minutes, continuously above 14,000 ft, and must provide it to passengers above 15,000 ft."}},
-    {"@type":"Question","name":"What is your blood oxygen (SpO2) at altitude?","acceptedAnswer":{"@type":"Answer","text":"For an unacclimatized person, SpO2 falls from about 98% at sea level to about 87% at 10,000 ft, about 72% at 18,000 ft, and about 50% at 25,000 ft. The drop accelerates because the oxygen–hemoglobin curve falls off a cliff below about 60 mmHg PaO2."}}
+    {"@type":"Question","name":"What is your blood oxygen (SpO2) at altitude?","acceptedAnswer":{"@type":"Answer","text":"For an unacclimatized person, SpO2 falls from about 98% at sea level to about 87% at 10,000 ft, about 73% at 18,000 ft, and about 50% at 25,000 ft. The drop accelerates because the oxygen–hemoglobin curve falls off a cliff below about 60 mmHg PaO2."}}
   ]
 }
 </script>
