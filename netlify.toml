@@ -2,6 +2,10 @@
   publish = "."
   functions = "netlify/functions"
 
+# The PNG badge reads the resvg WebAssembly file and the Inter fonts from disk at run time
+[functions.badge]
+  included_files = ["netlify/lib/resvg/**", "netlify/lib/fonts/**"]
+
 [[redirects]]
   from = "https://densityalt.netlify.app/*"
   to = "https://densityalt.com/:splat"

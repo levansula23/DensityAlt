@@ -95,7 +95,7 @@
   .bd-code{margin:0;font:500 12.5px/1.6 var(--mono);color:#bcd;background:rgba(0,0,0,.42);border:1px solid var(--panel-brd);
     border-radius:9px;padding:11px 13px;white-space:pre-wrap;overflow-wrap:anywhere;cursor:text}
   .bd-snip-main .bd-code{font-size:13.5px;color:#d4e2f2}
-  .bd-snips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:14px}
+  .bd-snips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:14px}
   .bd-snips .bd-snip-h{flex-direction:column;align-items:stretch}
   .bd-snips .bd-copy{align-self:flex-start}
   .bd-copy{flex:0 0 auto;font:700 13px/1 var(--sans);color:#dbeaff;background:rgba(78,161,255,.16);border:1px solid var(--accent);
@@ -324,7 +324,14 @@
       </div>
       <div class="bd-snip">
         <div class="bd-snip-h">
-          <div><h4>Plain link</h4><p>For emailed newsletters, or anywhere images aren't allowed.</p></div>
+          <div><h4>Email (PNG)</h4><p>For emailed newsletters. Gmail and Outlook don't show SVG images, so this is the same badge as a PNG.</p></div>
+          <button class="bd-copy" type="button" data-for="snipPng">Copy</button>
+        </div>
+        <pre class="bd-code" id="snipPng">&lt;a href="https://densityalt.com/?icao=KASE"&gt;&lt;img src="https://densityalt.com/badge/KASE.png" width="300" height="72" alt="Density altitude at KASE, from DensityAlt" style="border:0"&gt;&lt;/a&gt;</pre>
+      </div>
+      <div class="bd-snip">
+        <div class="bd-snip-h">
+          <div><h4>Plain link</h4><p>For anywhere images aren't allowed.</p></div>
           <button class="bd-copy" type="button" data-for="snipLink">Copy</button>
         </div>
         <pre class="bd-code" id="snipLink">&lt;a href="https://densityalt.com/?icao=KASE"&gt;Today's density altitude at KASE&lt;/a&gt;</pre>
@@ -338,7 +345,7 @@
         <li>Open the page in your website editor and find its <b>HTML</b> or <b>Source</b> view (often a <b>&lt;&gt;</b> button), or add an <b>HTML</b>, <b>Embed</b> or <b>Code</b> block.</li>
         <li>Paste the code where you want the badge, then save or publish. That's it: it updates itself from then on.</li>
         <li><b>WordPress:</b> a Custom HTML block. <b>Squarespace:</b> a Code block. <b>Wix:</b> Embed HTML. <b>City and county systems</b> (CivicPlus, Granicus and similar): switch the editor to Source/HTML view; if HTML is locked, ask your web administrator to paste the image badge for you.</li>
-        <li><b>Emailed newsletters:</b> many email apps, including Gmail and Outlook, don't show SVG images, so use the plain link there.</li>
+        <li><b>Emailed newsletters:</b> many email apps, including Gmail and Outlook, don't show SVG images, so use the Email (PNG) code there. Email apps keep their own copy of the image, so it shows the reading from about when the email was delivered or opened, with the observation time printed on it.</li>
       </ol>
     </details>
     <p class="bd-calc">Pilots who click the badge land on the <a id="bdCalcLink" href="/?icao=KASE">density altitude calculator for KASE</a>, pre-filled with live weather.</p>
@@ -392,7 +399,7 @@
       <div class="bd-card"><div class="k">Image badge</div><h3>Airport managers</h3><p>Put it on your pilot-information page next to runways and fuel. It's just an image and a link, so it works in locked-down city and county website systems.</p></div>
       <div class="bd-card"><div class="k">Badge or iframe card</div><h3>FBOs</h3><p>Show it beside fuel prices and services, or run the iframe card on a lobby or flight-planning screen.</p></div>
       <div class="bd-card"><div class="k">Badge or iframe card</div><h3>Flight schools &amp; clubs</h3><p>Make density altitude part of every preflight: on your homepage, scheduling page or member portal.</p></div>
-      <div class="bd-card"><div class="k">Badge, Markdown or link</div><h3>Newsletters &amp; blogs</h3><p>Use the image badge in web posts and the Markdown version in forums. For emailed newsletters, use the plain link.</p></div>
+      <div class="bd-card"><div class="k">Badge, Markdown or link</div><h3>Newsletters &amp; blogs</h3><p>Use the image badge in web posts and the Markdown version in forums. For emailed newsletters, use the Email (PNG) version.</p></div>
     </div>
   </section>
 
