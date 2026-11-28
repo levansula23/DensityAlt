@@ -183,7 +183,7 @@
       </div>
       <div class="field">
         <label for="altim">Altimeter Setting</label>
-        <div class="in"><input id="altim" type="number" step="0.01" value="29.92"><span class="unit">inHg</span></div>
+        <div class="in"><input id="altim" type="number" step="0.01" value="29.92"><span class="unit" id="altimUnit">inHg</span></div>
       </div>
     </div>
     <div class="da-out">
@@ -207,7 +207,7 @@
     </ul>
 
     <h2 id="example">A real example: a hot afternoon at a high field</h2>
-    <p>Picture a loaded four-seater at a 6,000&nbsp;ft strip when the OAT hits 32&nbsp;°C. Pressure altitude is near field elevation, standard temp up there is about 3&nbsp;°C, so you’re close to 30&nbsp;°C above standard — density altitude around 9,200&nbsp;ft. The airplane that needs 1,200&nbsp;ft to clear a 50-ft obstacle at sea level now wants closer to 3,700&nbsp;ft, and the climb that should be 700&nbsp;fpm is down to about 215. This is exactly where high-and-hot accidents happen: the airplane flies, just barely, then can’t out-climb the terrain. The fix is almost never “pull harder” — it’s knowing the number before you taxi out.</p>
+    <p>Picture a loaded four-seater at a 6,000&nbsp;ft strip when the OAT hits 32&nbsp;°C. Pressure altitude is near field elevation, standard temp up there is about 3&nbsp;°C, so you’re close to 30&nbsp;°C above standard — density altitude around 9,200&nbsp;ft by the exact method (the quick 120-ft rule says about 9,500). The airplane that needs 1,200&nbsp;ft to clear a 50-ft obstacle at sea level now wants closer to 3,700&nbsp;ft, and the climb that should be 700&nbsp;fpm is down to about 215. This is exactly where high-and-hot accidents happen: the airplane flies, just barely, then can’t out-climb the terrain. The fix is almost never “pull harder” — it’s knowing the number before you taxi out.</p>
     <blockquote>The airplane doesn’t know it’s at a mountain airport on a hot day. It only knows how thin the air is. Density altitude is how you find that out in advance.</blockquote>
     <p>Want to see real numbers? The <a href="/hot-and-high">Hot &amp; High board</a> shows live density altitude at 300+ US mountain and desert airports, plus the fields with the highest typical summer-afternoon density altitude.</p>
 
@@ -242,7 +242,7 @@
       <details class="faq-item"><summary>How do I lower density altitude?</summary>
       <p class="a">You can’t change the air, but you can change how and when you fly: depart in the <strong>cool of early morning</strong>, reduce weight, use the longest runway, and lean the mixture for best power at altitude. Density altitude itself is fixed by field elevation, barometric pressure, and temperature.</p></details>
       <details class="faq-item"><summary>Does humidity raise density altitude?</summary>
-      <p class="a">Yes, slightly. Water vapor is lighter than the dry air it displaces, so humid air is less dense at the same temperature and pressure. The effect is small next to temperature and elevation — a few hundred feet at most — but on a hot, humid day at a high field it stacks on top of everything else.</p></details>
+      <p class="a">Yes, slightly. Water vapor is lighter than the dry air it displaces, so humid air is less dense at the same temperature and pressure. The effect is small next to temperature and elevation — typically a few hundred feet, rarely more than about 500 — but on a hot, humid day at a high field it stacks on top of everything else.</p></details>
     </div>
   </section>
 
@@ -319,7 +319,7 @@
     {"@type":"Question","name":"What is density altitude in plain language?","acceptedAnswer":{"@type":"Answer","text":"Density altitude is pressure altitude corrected for temperature — in effect, the altitude at which the air is as thin as the air you are actually flying in. Your wing, propeller, and engine all respond to air density, not to the number on your altimeter, so density altitude is the figure that predicts real performance."}},
     {"@type":"Question","name":"What is considered a high density altitude?","acceptedAnswer":{"@type":"Answer","text":"There is no single threshold. Performance loss is noticeable within a couple thousand feet of density altitude and becomes serious above roughly 6,000 to 8,000 feet for a normally-aspirated airplane. What matters is density altitude relative to your airplane and runway: 6,000 feet is routine in a turbocharged twin and alarming in a loaded trainer on a short strip."}},
     {"@type":"Question","name":"How do I lower density altitude?","acceptedAnswer":{"@type":"Answer","text":"You cannot change the air, but you can change how and when you fly: depart in the cool of early morning, reduce weight, use the longest runway, and lean the mixture for best power at altitude. Density altitude itself is fixed by field elevation, barometric pressure, and temperature."}},
-    {"@type":"Question","name":"Does humidity raise density altitude?","acceptedAnswer":{"@type":"Answer","text":"Yes, slightly. Water vapor is lighter than the dry air it displaces, so humid air is less dense at the same temperature and pressure. The effect is small next to temperature and elevation — a few hundred feet at most — but on a hot, humid day at a high field it stacks on top of everything else."}}
+    {"@type":"Question","name":"Does humidity raise density altitude?","acceptedAnswer":{"@type":"Answer","text":"Yes, slightly. Water vapor is lighter than the dry air it displaces, so humid air is less dense at the same temperature and pressure. The effect is small next to temperature and elevation — typically a few hundred feet, rarely more than about 500 — but on a hot, humid day at a high field it stacks on top of everything else."}}
   ]
 }
 </script>

@@ -97,7 +97,7 @@
       </div>
       <div class="field">
         <label>Altimeter Setting</label>
-        <div class="in"><input id="altim" type="number" step="0.01" value="29.92"><span class="unit">inHg</span></div>
+        <div class="in"><input id="altim" type="number" step="0.01" value="29.92"><span class="unit" id="altimUnit">inHg</span></div>
       </div>
     </div>
 
@@ -136,7 +136,7 @@
       <div class="rd-fnote">ISA temperature = 15&nbsp;°C − about 2&nbsp;°C per 1,000&nbsp;ft of pressure altitude.</div>
     </div>
     <details class="rd-worked"><summary>Worked example — 5,000&nbsp;ft field, 30&nbsp;°C, 29.92&quot;</summary>
-      <p class="a">The altimeter is standard, so pressure altitude = the 5,000&nbsp;ft field elevation. ISA temperature at 5,000&nbsp;ft ≈ 15 − 2×5 = 5&nbsp;°C, so 30&nbsp;°C is 25&nbsp;°C warmer than standard (ISA+25). Density altitude = 5,000 + 120 × 25 = <b>8,000&nbsp;ft</b> — your aircraft performs as if it were most of the way to 8,000&nbsp;ft while parked at a 5,000&nbsp;ft field. The calculator above shows ≈7,988&nbsp;ft using the exact ISA lapse rate.</p>
+      <p class="a">The altimeter is standard, so pressure altitude = the 5,000&nbsp;ft field elevation. ISA temperature at 5,000&nbsp;ft ≈ 15 − 2×5 = 5&nbsp;°C, so 30&nbsp;°C is 25&nbsp;°C warmer than standard (ISA+25). Density altitude = 5,000 + 120 × 25 = <b>8,000&nbsp;ft</b> — your aircraft performs as if it were at about 8,000&nbsp;ft while parked at a 5,000&nbsp;ft field. The calculator above shows 7,988&nbsp;ft because it uses the exact ISA lapse rate of 1.98&nbsp;°C per 1,000&nbsp;ft instead of the rounded 2.</p>
     </details>
     <p class="desc">The calculator assumes dry air. Humid air is slightly less dense, which can add a few hundred feet of density altitude on a hot, humid day, and the FAA's Density Altitude pamphlet (FAA-P-8740-2) advises adding 10 percent to your computed takeoff distance and expecting a reduced climb rate when humidity is high. Read the full guide: <a href="/learn/density-altitude">What is density altitude?</a></p>
   </section>

@@ -18,18 +18,28 @@ The **"DensityAlt" name, logo, favicon, and Open Graph image are not covered by 
 
 ## What's inside
 
-1. **Atmosphere & hypoxia explorer** — drag an aircraft up a 0–65,000 ft column and watch pressure, density, ISA temperature, ambient and alveolar oxygen pressure, and blood-oxygen saturation (SpO₂) move together in real time, alongside the oxygen–hemoglobin dissociation curve and FAR 91.211 / time-of-useful-consciousness / Armstrong-limit flags.
-2. **Density altitude calculator** — field elevation + temperature + altimeter setting → pressure altitude, ISA deviation, and density altitude, with an interactive density-altitude-vs-temperature chart.
-3. **Horsepower at altitude** — how a piston engine's power falls with density altitude (Gagg–Ferrar), with turbocharger critical-altitude handling.
-4. **Power curve & region of reversed command** — the U-shaped power-required curve (induced + parasite drag), V-speeds, excess power, and the "back side of the power curve," shifted by density altitude.
-5. **Cabin altitude calculator** — pressurized cabin altitude from each aircraft's maximum pressure differential (ΔP), plus the cabin SpO₂ that comes with it.
+**Calculators** (one page each)
 
-All charts are interactive (drag to scrub) and recompute live.
+- **Density altitude** (homepage): field elevation, temperature and altimeter setting to pressure altitude, ISA deviation and density altitude, with live METAR lookup for any airport.
+- **Atmosphere & hypoxia explorer**: drag an aircraft up a 0–65,000 ft column and watch pressure, density, temperature, oxygen pressure and blood-oxygen saturation (SpO₂) move together.
+- **Pressure altitude**, **ISA deviation** (with an ISA table), **true airspeed**, **cloud base**, **freezing level**, **crosswind** and **pivotal altitude**.
+- **Oxygen at altitude**: effective oxygen and estimated SpO₂ by altitude.
+- **Cabin altitude**: pressurized cabin altitude from each aircraft's maximum pressure differential.
+- **Takeoff & landing distance**: Koch-chart style estimate of the density altitude penalty.
+- **Horsepower at altitude** and **power curve & region of reversed command**.
+
+**Live pages**
+
+- **Hot & High**: live density altitude at about 350 high, hot US airports, plus the 50 with the highest summer density altitude.
+- **Airport badge**: an embeddable live density altitude badge (SVG, PNG for email, iframe card).
+
+**Guides** (`/learn`): density altitude, takeoff performance, types of altitude, the region of reversed command and the FAA oxygen rules.
 
 ## Tech
 
-- **Vanilla HTML + CSS + JavaScript** in a single file (`index.html`) — no build step, no framework, no dependencies.
+- **Vanilla HTML + CSS + JavaScript**: one HTML file per page, a shared `app.js` and `styles.css`. No framework and no build step.
 - Charts are hand-drawn on `<canvas>` (hi-DPI aware, redrawn on resize).
+- **Netlify functions** (`netlify/functions`) serve the weather proxy, the Hot & High board and the badge. The PNG badge uses a bundled copy of resvg (WebAssembly) and Inter; see `netlify/lib/resvg/README.md`.
 
 ## How the numbers are computed
 

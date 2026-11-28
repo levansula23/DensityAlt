@@ -285,7 +285,7 @@
         <div class="bd-stage" id="bdImgStage" data-theme="dark">
           <a id="bdImgLink" href="/?icao=KASE"><img id="bdImg" src="/badge/KASE.svg" width="300" height="72" alt="Live density altitude at KASE, from DensityAlt"></a>
         </div>
-        <p class="bd-prev-note">Just an image and a link, so it works anywhere a picture does, including locked-down city and county website systems.</p>
+        <p class="bd-prev-note">Just an image and a link, so it works on any web page a picture does, including locked-down city and county website systems. For email, use the PNG version below.</p>
       </div>
       <div class="bd-prev">
         <div class="bd-prev-h">Iframe card<span>320 × 190 · for sites that allow embeds</span></div>
@@ -360,9 +360,9 @@
     </div>
     <ol class="bd-parts">
       <li><code class="bd-tag" id="bdTagHead">DENSITY ALTITUDE · KASE</code><b>Your airport</b><span class="t">The ICAO code the badge is for.</span></li>
-      <li><code class="bd-tag" id="bdTagDa" style="color:#ffb84d">8,498 ft</code><b>Density altitude right now</b><span class="t">Pressure altitude corrected for temperature: the altitude the airplane will actually perform like today.</span></li>
-      <li><code class="bd-tag" id="bdTagEx" style="color:#3ecf8e">+676 ft vs field elevation</code><b>How much higher it "feels" than the field</b><span class="t">The quickest read for pilots. It also sets the colour of the bar on the left and of this figure.</span></li>
-      <li><code class="bd-tag" id="bdTagIn">7°C · 30.10 inHg · field 7,822 ft</code><b>The inputs</b><span class="t">Temperature, altimeter setting and field elevation behind the number, so pilots can sanity-check it.</span></li>
+      <li><code class="bd-tag" id="bdTagDa" style="color:#ffb84d">8,518 ft</code><b>Density altitude right now</b><span class="t">Pressure altitude corrected for temperature: the altitude the airplane will actually perform like today.</span></li>
+      <li><code class="bd-tag" id="bdTagEx" style="color:#3ecf8e">+680 ft vs field elevation</code><b>How much higher it "feels" than the field</b><span class="t">The quickest read for pilots. It also sets the colour of the bar on the left and of this figure.</span></li>
+      <li><code class="bd-tag" id="bdTagIn">7°C · 30.10 inHg · field 7,838 ft</code><b>The inputs</b><span class="t">Temperature, altimeter setting and field elevation behind the number, so pilots can sanity-check it.</span></li>
       <li><code class="bd-tag" id="bdTagSrc">METAR 0453Z</code><b>Data source and time</b><span class="t">The observation it's based on, in Zulu (UTC). Another station's ID here means the nearest METAR was used; "model est." means a weather-model estimate.</span></li>
       <li><code class="bd-tag">densityalt.com</code><b>One click to the full calculator</b><span class="t">The badge links to DensityAlt's calculator for your airport, pre-filled with the same live weather.</span></li>
     </ol>
@@ -399,7 +399,7 @@
       <div class="bd-card"><div class="k">Image badge</div><h3>Airport managers</h3><p>Put it on your pilot-information page next to runways and fuel. It's just an image and a link, so it works in locked-down city and county website systems.</p></div>
       <div class="bd-card"><div class="k">Badge or iframe card</div><h3>FBOs</h3><p>Show it beside fuel prices and services, or run the iframe card on a lobby or flight-planning screen.</p></div>
       <div class="bd-card"><div class="k">Badge or iframe card</div><h3>Flight schools &amp; clubs</h3><p>Make density altitude part of every preflight: on your homepage, scheduling page or member portal.</p></div>
-      <div class="bd-card"><div class="k">Badge, Markdown or link</div><h3>Newsletters &amp; blogs</h3><p>Use the image badge in web posts and the Markdown version in forums. For emailed newsletters, use the Email (PNG) version.</p></div>
+      <div class="bd-card"><div class="k">Badge, Markdown or PNG</div><h3>Newsletters &amp; blogs</h3><p>Use the image badge in web posts and the Markdown version in forums. For emailed newsletters, use the Email (PNG) version.</p></div>
     </div>
   </section>
 
@@ -407,7 +407,7 @@
     <h2>Light, private and fast</h2>
     <p class="desc">Nothing for IT or security to worry about.</p>
     <ul class="bd-checks">
-      <li><span><b>A plain image</b>, about 1–2&nbsp;KB. No JavaScript runs on your site.</span></li>
+      <li><span><b>A plain image</b>, about 1–2&nbsp;KB (the email PNG is about 18&nbsp;KB). No JavaScript runs on your site.</span></li>
       <li><span><b>No cookies, no tracking scripts</b> and no ads.</span></li>
       <li><span><b>Served from a CDN</b> and cached, so it won't slow your page down.</span></li>
       <li><span><b>Accessible:</b> descriptive alt text, and the image carries its own text label for screen readers.</span></li>
@@ -424,9 +424,9 @@
       <details class="faq-item"><summary>What if my airport has no METAR?</summary>
       <p class="a">The badge uses the nearest METAR within 25 nm, adjusts its temperature for any significant difference in elevation, and shows that station's ID and time so pilots know where the numbers come from. If there's no reporting station within 25 nm, it uses a weather-model estimate and says "model est." on the badge.</p></details>
       <details class="faq-item"><summary>Will it slow down my website?</summary>
-      <p class="a">No. The image badge is a plain SVG of about 1–2 KB, served from a CDN and cached. It runs no scripts and sets no cookies on your site. The iframe card is a tiny self-contained page that loads lazily.</p></details>
+      <p class="a">No. The image badge is a plain SVG of about 1–2 KB (the email PNG is about 18 KB), served from a CDN and cached. It runs no scripts and sets no cookies on your site. The iframe card is a tiny self-contained page that loads lazily.</p></details>
       <details class="faq-item"><summary>Can I change the size or colours?</summary>
-      <p class="a">Pick the dark or light style above (the light one adds ?theme=light to the image address). The badge is a vector image, so you can scale it by changing the width and height attributes in proportion, for example width="450" height="108", and it stays sharp. The coloured bar follows the conditions (green, amber or red) and can't be changed.</p></details>
+      <p class="a">Pick the dark or light style above (the light one adds ?theme=light to the image address). The web badge is a vector image, so you can scale it by changing the width and height attributes in proportion, for example width="450" height="108", and it stays sharp. The email PNG is 600 × 144 pixels, so it stays sharp up to that size. The coloured bar follows the conditions (green, amber or red) and can't be changed.</p></details>
       <details class="faq-item"><summary>Can pilots use the badge for flight planning?</summary>
       <p class="a">No. It's an educational awareness tool that helps pilots notice when density altitude is high. For go/no-go decisions, pilots should use their aircraft's POH performance charts and official weather from a METAR, ATIS/AWOS or a standard briefing.</p></details>
     </div>
@@ -480,8 +480,8 @@
     {"@type":"Question","name":"Is the badge really free?","acceptedAnswer":{"@type":"Answer","text":"Yes. There's no signup, no account and no API key, and there are no ads in the badge. Copy the code, paste it into your page, and you're done."}},
     {"@type":"Question","name":"How current is the density altitude?","acceptedAnswer":{"@type":"Answer","text":"It's computed from the latest METAR for your field and cached for up to 10 minutes. Routine METARs are issued every hour, with extra reports when the weather changes, and the badge prints the observation time in Zulu so pilots can see exactly how fresh it is."}},
     {"@type":"Question","name":"What if my airport has no METAR?","acceptedAnswer":{"@type":"Answer","text":"The badge uses the nearest METAR within 25 nm, adjusts its temperature for any significant difference in elevation, and shows that station's ID and time so pilots know where the numbers come from. If there's no reporting station within 25 nm, it uses a weather-model estimate and says \"model est.\" on the badge."}},
-    {"@type":"Question","name":"Will it slow down my website?","acceptedAnswer":{"@type":"Answer","text":"No. The image badge is a plain SVG of about 1–2 KB, served from a CDN and cached. It runs no scripts and sets no cookies on your site. The iframe card is a tiny self-contained page that loads lazily."}},
-    {"@type":"Question","name":"Can I change the size or colours?","acceptedAnswer":{"@type":"Answer","text":"Pick the dark or light style above (the light one adds ?theme=light to the image address). The badge is a vector image, so you can scale it by changing the width and height attributes in proportion, for example width=\"450\" height=\"108\", and it stays sharp. The coloured bar follows the conditions (green, amber or red) and can't be changed."}},
+    {"@type":"Question","name":"Will it slow down my website?","acceptedAnswer":{"@type":"Answer","text":"No. The image badge is a plain SVG of about 1–2 KB (the email PNG is about 18 KB), served from a CDN and cached. It runs no scripts and sets no cookies on your site. The iframe card is a tiny self-contained page that loads lazily."}},
+    {"@type":"Question","name":"Can I change the size or colours?","acceptedAnswer":{"@type":"Answer","text":"Pick the dark or light style above (the light one adds ?theme=light to the image address). The web badge is a vector image, so you can scale it by changing the width and height attributes in proportion, for example width=\"450\" height=\"108\", and it stays sharp. The email PNG is 600 × 144 pixels, so it stays sharp up to that size. The coloured bar follows the conditions (green, amber or red) and can't be changed."}},
     {"@type":"Question","name":"Can pilots use the badge for flight planning?","acceptedAnswer":{"@type":"Answer","text":"No. It's an educational awareness tool that helps pilots notice when density altitude is high. For go/no-go decisions, pilots should use their aircraft's POH performance charts and official weather from a METAR, ATIS/AWOS or a standard briefing."}}
   ]
 }
