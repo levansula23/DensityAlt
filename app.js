@@ -670,7 +670,7 @@ function calcHP(){
     note='Turbocharged — the engine holds its full <strong>'+Math.round(rated)+' hp</strong> up to its critical altitude (~'+fmt(crit)+' ft density altitude). At '+fmt(da)+' ft you’re below that, so no power loss yet.';
   } else {
     note='At <strong>'+fmt(da)+' ft</strong> density altitude you have about <strong>'+Math.round(avail)+' hp</strong> — '+Math.round(frac*100)+'% of rated, down <strong>'+Math.round(lost)+' hp</strong>. '
-      +(turbo?'You’re above the turbo’s critical altitude, so power now falls with air density.':'Normally-aspirated power falls roughly with air density (Gagg–Ferrar).')
+      +(turbo?'You’re above the turbo’s critical altitude, so power now falls with air density.':'Normally-aspirated power falls roughly with air density (Gagg–Farrar).')
       +' Less power means a longer takeoff roll and a sharply reduced climb rate — the figure pilots feel first.';
   }
   $('hpNote').innerHTML=note;

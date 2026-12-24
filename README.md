@@ -46,7 +46,7 @@ The **"DensityAlt" name, logo, favicon, and Open Graph image are not covered by 
 - **Atmosphere** — International Standard Atmosphere (ISA): the barometric formula in the troposphere, and the isothermal layer above the tropopause.
 - **Blood oxygen** — alveolar gas equation feeding the Severinghaus SpO₂ relation; tuned to published acute-exposure SaO₂ data.
 - **Density altitude** — `PA = elev + (29.92 − altimeter)·1000`, then `DA = PA + 120·(OAT − ISA temp)`.
-- **Horsepower** — Gagg–Ferrar relation `HP ≈ rated·(1.132σ − 0.132)`, σ = density ratio.
+- **Horsepower** — Gagg–Farrar relation `HP ≈ rated·(1.132σ − 0.132)`, σ = density ratio.
 - **Power curve** — parabolic drag polar `C_D = C_D0 + C_L²/(πAR·e)`; power required = drag × TAS (1g level flight at gross weight).
 - **Cabin altitude** — `cabin_P = min(sea level, ambient + ΔP)`, inverted to an altitude.
 
