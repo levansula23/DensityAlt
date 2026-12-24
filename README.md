@@ -30,7 +30,7 @@ The **"DensityAlt" name, logo, favicon, and Open Graph image are not covered by 
 
 **Live pages**
 
-- **Hot & High**: live density altitude at about 350 high, hot US airports, plus the 50 with the highest summer density altitude.
+- **Hot & High**: live density altitude at about 380 high, hot US airports, plus the 50 with the highest summer density altitude.
 - **Airport badge**: an embeddable live density altitude badge (SVG, PNG for email, iframe card).
 
 **Guides** (`/learn`): density altitude, takeoff performance, types of altitude, the region of reversed command and the FAA oxygen rules.
