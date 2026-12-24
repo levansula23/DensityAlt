@@ -24,11 +24,14 @@ exports.handler = async (event) => {
 
   const icao = m[1].toUpperCase();
   const w = await stationWx(icao);
-  if (!w) {
-    return send(404, kind, kind === "json" ? JSON.stringify({ icao, error: "no airport or weather found" }) : errorBody(kind, icao, t), 300);
+  if (!w || w.unavailable) {
+    // An unknown airport can be cached. A weather outage can't, so the next visitor tries again.
+    const error = w ? "weather temporarily unavailable" : "no such airport found";
+    return send(w ? 503 : 404, kind, kind === "json" ? JSON.stringify({ icao, error }) : errorBody(kind, icao, t), w ? 0 : 300);
   }
-  if (kind === "json") return send(200, kind, JSON.stringify(w), 600);
-  return send(200, kind, kind === "html" ? card(w, t) : svg(w, t), 600);
+  const ttl = w.feedDown ? 60 : 600;
+  if (kind === "json") return send(200, kind, JSON.stringify(w), ttl);
+  return send(200, kind, kind === "html" ? card(w, t) : svg(w, t), ttl);
 };
 
 // PNG is the SVG badge rasterized, so the two always match. The renderer loads only when a
@@ -51,8 +54,8 @@ function send(statusCode, kind, body, maxAge) {
     statusCode,
     headers: {
       "content-type": type,
-      "cache-control": `public, max-age=${maxAge}`,
-      "netlify-cdn-cache-control": `public, durable, s-maxage=${maxAge}, stale-while-revalidate=${maxAge * 2}`,
+      "cache-control": maxAge ? `public, max-age=${maxAge}` : "no-store",
+      "netlify-cdn-cache-control": maxAge ? `public, durable, s-maxage=${maxAge}, stale-while-revalidate=${maxAge * 2}` : "no-store",
       "access-control-allow-origin": "*",
       ...(kind === "html" ? {} : { "x-robots-tag": "noindex" }),
     },
@@ -104,7 +107,7 @@ function card(w, t) {
   const href = `${SITE}/?icao=${encodeURIComponent(w.icao)}`;
   const src = w.source === "metar" ? `${w.icao} METAR at ${zulu(w.obsTime)}`
     : w.source === "nearby" ? `nearest METAR ${w.sourceId} (${w.sourceNm} nm) at ${zulu(w.obsTime)}`
-    : "weather-model estimate (no METAR within 25 nm)";
+    : `weather-model estimate (${w.feedDown ? "the METAR feed didn't answer" : "no current METAR within 25 nm"})`;
   return `<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
