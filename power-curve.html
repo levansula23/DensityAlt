@@ -81,7 +81,8 @@
       </div>
       <div class="field">
         <label for="pcPow">Power Setting</label>
-        <div class="in"><input id="pcPow" type="number" min="0" max="100" value="75"><span class="unit">% rated</span></div>
+        <div class="in"><input id="pcPow" type="number" min="0" max="100" value="75"><span class="unit">%</span></div>
+        <div class="field-hint">% of max available</div>
       </div>
       <div class="field">
         <label for="pcHp">Engine Power</label>
@@ -95,6 +96,7 @@
       <div class="field"><label for="pcB">Wingspan</label><div class="in"><input id="pcB" type="number" value="36"><span class="unit">ft</span></div></div>
       <div class="field"><label for="pcCd0">Parasite drag C<sub>D0</sub></label><div class="in"><input id="pcCd0" type="number" step="0.001" value="0.033"></div></div>
       <div class="field"><label>Oswald efficiency e</label><div class="in"><input id="pcE" type="number" step="0.01" value="0.75"></div></div>
+      <p class="field-hint" style="grid-column:1/-1;margin:0">The V-speed lines and stall shading do not change with these inputs. They are fixed placeholders (Vs 48, Va 100, Vno 125, Vne 160&nbsp;kt), not your aircraft’s numbers.</p>
     </div>
     <div class="rd-result">
       <div class="rd-da">
@@ -133,7 +135,7 @@
     <h2>Frequently asked questions</h2>
     <div class="faqlist">
       <details class="faq-item"><summary>What is the region of reversed command?</summary>
-      <p class="a">The range of slow airspeeds, below the <strong>minimum-power speed</strong>, where flying <em>slower</em> needs <em>more</em> power, not less. It’s the back side of the power curve: slow flight and short-field approaches. In typical light singles, normal climb speeds (Vx and Vy) are above it, on the front side. Slow down here and induced drag rises, so you need more power just to hold altitude.</p></details>
+      <p class="a">The range of slow airspeeds, below the <strong>minimum-power speed</strong>, where flying <em>slower</em> needs <em>more</em> power, not less. It’s the back side of the power curve, which slow flight and short-field approaches can reach. In typical light singles, normal climb speeds (Vx and Vy) are above it, on the front side. Slow down here and induced drag rises, so you need more power just to hold altitude.</p></details>
       <details class="faq-item"><summary>What is the back side of the power curve?</summary>
       <p class="a">The slow-speed part of the power-required curve, left of its lowest point (the <strong>minimum-power speed</strong>). On the <em>front</em> side faster needs more power; on the <em>back</em> side slower needs more power. Dragging it in low and slow on a short-field approach is a classic factor in undershoot and stall-spin accidents.</p></details>
       <details class="faq-item"><summary>How does density altitude affect the power curve?</summary>
@@ -173,10 +175,10 @@
       <div><b>Blood oxygen</b> — alveolar gas equation <code>P_AO₂ = 0.2095·(P − 47) − P_CO₂/0.8</code> feeding the Severinghaus SpO₂ curve. CO₂ falls with altitude, tuned to acute-exposure data (~87% @ 10k, ~73% @ 18k, ~50% @ 25k&nbsp;ft).</div>
       <div><b>Density altitude</b> — <code>PA = elev + (29.92 − altimeter)·1000</code>, then <code>DA = PA + 120·(OAT − ISA&nbsp;temp)</code>.</div>
       <div><b>Horsepower</b> — Gagg–Farrar relation <code>HP ≈ rated·(1.132σ − 0.132)</code>, σ = density ratio at your density altitude; turbos hold rated power to a critical altitude.</div>
-      <div><b>Power curve</b> — parabolic drag polar <code>C_D = C_D0 + C_L²/(πAR·e)</code>; power required = drag × TAS. The region of reversed command is the band from stall up to the minimum-power speed. Drag values are representative estimates and V-speeds (Vs, Va, Vno, Vne) are typical published figures — check your POH; the climb readout is idealized (constant ~80% prop efficiency) and optimistic at low speed.</div>
+      <div><b>Power curve</b> — parabolic drag polar <code>C_D = C_D0 + C_L²/(πAR·e)</code>; power required = drag × TAS. The region of reversed command is the band from stall up to the minimum-power speed. Drag values are representative estimates. The preset V-speeds (Vs, Va, Vno, Vne) are the handbook’s calibrated speeds plotted as true airspeed, so your airspeed indicator can read several knots lower near the stall (C172S: 53&nbsp;KCAS = 48&nbsp;KIAS) — check your POH; the climb readout is idealized (constant ~80% prop efficiency) and optimistic at low speed.</div>
       <div><b>Cabin altitude</b> — <code>cabin_P = min(sea level, ambient + ΔP)</code> inverted to an altitude; ΔP is a representative maximum pressure differential for each type; exact limits vary by variant.</div>
       <div><b>Data sources</b> — bundled ~260 airports (offline elevation) plus <code>aviationweather.gov</code> METAR for live temp/altimeter (via a same-origin proxy), falling back to the nearest METAR within 25&nbsp;nm, then to <code>open-meteo.com</code> current weather by coordinates, for fields without a current METAR of their own.</div>
-      <div><b>References</b> — FAA <i>Pilot's Handbook of Aeronautical Knowledge</i> (FAA-H-8083-25) and <i>Airplane Flying Handbook</i> (FAA-H-8083-3) for density altitude, the FAR&nbsp;91.211 oxygen rules, and the power curve / region of reversed command; J.D.&nbsp;Anderson, <i>Introduction to Flight</i> (parabolic drag polar, power-required = drag&nbsp;×&nbsp;TAS); the alveolar gas equation and Severinghaus SpO₂ relation, with acute-exposure SaO₂ figures from high-altitude physiology literature (e.g. J.B.&nbsp;West). Power-curve V-speeds and the narrow trainer reversed-command band cross-checked against Van's Air Force, GoFly, and Boldmethod.</div>
+      <div><b>References</b> — FAA <i>Pilot's Handbook of Aeronautical Knowledge</i> (FAA-H-8083-25) and <i>Airplane Flying Handbook</i> (FAA-H-8083-3) for density altitude, the FAR&nbsp;91.211 oxygen rules, and the power curve / region of reversed command; J.D.&nbsp;Anderson, <i>Introduction to Flight</i> (parabolic drag polar, power-required = drag&nbsp;×&nbsp;TAS); the alveolar gas equation and Severinghaus SpO₂ relation, with acute-exposure SaO₂ figures from high-altitude physiology literature (e.g. J.B.&nbsp;West). Power-curve V-speeds from the aircraft handbooks (Cessna 152 and 172S, Piper Archer, Diamond DA40, Cirrus SR22).</div>
     </div>
     <p class="disclaim">Educational models for healthy unacclimatized adults at acute exposure. Real SpO₂ varies with fitness, acclimatization, and individual physiology. Not for medical or operational flight-planning use.</p>
     <p class="ghsrc"><strong>Open source.</strong> DensityAlt is built in the open — <a href="https://github.com/levansula23/DensityAlt" target="_blank" rel="noopener">view the code on GitHub</a> to see exactly how every number is computed.</p>
@@ -215,7 +217,7 @@
   "@context": "https://schema.org",
   "@type": "FAQPage",
   "mainEntity": [
-    {"@type":"Question","name":"What is the region of reversed command?","acceptedAnswer":{"@type":"Answer","text":"The region of reversed command is the range of slow airspeeds, below the minimum-power speed, where flying slower requires more power, not less. It lies on the back side of the power curve and shows up in slow flight and short-field approaches; in typical light singles, normal climb speeds (Vx and Vy) are above it, on the front side. Slow down here and induced drag rises, so you need more power just to hold altitude."}},
+    {"@type":"Question","name":"What is the region of reversed command?","acceptedAnswer":{"@type":"Answer","text":"The region of reversed command is the range of slow airspeeds, below the minimum-power speed, where flying slower requires more power, not less. It is the back side of the power curve, which slow flight and short-field approaches can reach; in typical light singles, normal climb speeds (Vx and Vy) are above it, on the front side. Slow down here and induced drag rises, so you need more power just to hold altitude."}},
     {"@type":"Question","name":"What is the back side of the power curve?","acceptedAnswer":{"@type":"Answer","text":"The back side of the power curve is the slow-speed part of the power-required curve, to the left of its lowest point (the minimum-power speed). On the front side, going faster needs more power; on the back side, going slower needs more power. Dragging it in low and slow on a short-field approach is a classic factor in undershoot and stall-spin accidents."}},
     {"@type":"Question","name":"How does density altitude affect the power curve?","acceptedAnswer":{"@type":"Answer","text":"Density altitude shrinks the gap between the two curves from both sides. Mostly it is the engine and propeller making less power available in thin air; the power required also creeps up a little, because at the same indicated airspeed you are moving faster through the air. Either way your excess power for climb and maneuvering shrinks, so your margins are thinnest exactly when high, hot fields demand the most."}}
   ]

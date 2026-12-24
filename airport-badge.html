@@ -324,7 +324,7 @@
       </div>
       <div class="bd-snip">
         <div class="bd-snip-h">
-          <div><h4>Email (PNG)</h4><p>For emailed newsletters. Gmail and Outlook don't show SVG images, so this is the same badge as a PNG.</p></div>
+          <div><h4>Email (PNG)</h4><p>For emailed newsletters. Some email apps, including older versions of Outlook, don't show SVG images, so this is the same badge as a PNG.</p></div>
           <button class="bd-copy" type="button" data-for="snipPng">Copy</button>
         </div>
         <pre class="bd-code" id="snipPng">&lt;a href="https://densityalt.com/?icao=KASE"&gt;&lt;img src="https://densityalt.com/badge/KASE.png" width="300" height="72" alt="Density altitude at KASE, from DensityAlt" style="border:0"&gt;&lt;/a&gt;</pre>
@@ -345,7 +345,7 @@
         <li>Open the page in your website editor and find its <b>HTML</b> or <b>Source</b> view (often a <b>&lt;&gt;</b> button), or add an <b>HTML</b>, <b>Embed</b> or <b>Code</b> block.</li>
         <li>Paste the code where you want the badge, then save or publish. That's it: it updates itself from then on.</li>
         <li><b>WordPress:</b> a Custom HTML block. <b>Squarespace:</b> a Code block. <b>Wix:</b> Embed HTML. <b>City and county systems</b> (CivicPlus, Granicus and similar): switch the editor to Source/HTML view; if HTML is locked, ask your web administrator to paste the image badge for you.</li>
-        <li><b>Emailed newsletters:</b> many email apps, including Gmail and Outlook, don't show SVG images, so use the Email (PNG) code there. Email apps keep their own copy of the image, so it shows the reading from about when the email was delivered or opened, with the observation time printed on it.</li>
+        <li><b>Emailed newsletters:</b> not every email app shows SVG images, so use the Email (PNG) code there. Email apps keep their own copy of the image, so it shows the reading from about when the email was delivered or opened, with the observation time printed on it.</li>
       </ol>
     </details>
     <p class="bd-calc">Pilots who click the badge land on the <a id="bdCalcLink" href="/?icao=KASE">density altitude calculator for KASE</a>, pre-filled with live weather.</p>
@@ -374,9 +374,9 @@
 
     <h3 class="bd-h3" id="how-it-updates">How it updates</h3>
     <ul class="bd-list">
-      <li>Each time someone opens your page, the badge shows the <b>latest METAR for your field</b> (from aviationweather.gov), cached for <b>up to 10 minutes</b>.</li>
+      <li>Each time someone opens your page, the badge shows the <b>latest METAR for your field</b> (from aviationweather.gov), cached for <b>about 10 minutes</b>.</li>
       <li>The iframe card also <b>refreshes itself every 15 minutes</b> while it's on screen.</li>
-      <li><b>No METAR at your field?</b> It uses the nearest METAR within 25&nbsp;nm, adjusts the temperature for any significant difference in elevation, and shows that station's ID and time.</li>
+      <li><b>No METAR at your field, or none in the last 3 hours?</b> It uses the nearest current METAR within 25&nbsp;nm, adjusts the temperature for any significant difference in elevation, and shows that station's ID and time.</li>
       <li><b>Nothing within 25&nbsp;nm?</b> It falls back to a weather-model estimate and labels it "model est." on the badge.</li>
       <li>Observations more than three hours old are skipped, and if no weather is available the badge says <b>"Unavailable right now"</b> rather than showing a stale number.</li>
     </ul>
@@ -410,7 +410,7 @@
       <li><span><b>A plain image</b>, about 1–2&nbsp;KB (the email PNG is about 18&nbsp;KB). No JavaScript runs on your site.</span></li>
       <li><span><b>No cookies, no tracking scripts</b> and no ads.</span></li>
       <li><span><b>Served from a CDN</b> and cached, so it won't slow your page down.</span></li>
-      <li><span><b>Accessible:</b> descriptive alt text, and the image carries its own text label for screen readers.</span></li>
+      <li><span><b>Accessible:</b> the image code includes alt text describing the badge, and the iframe card is real text that screen readers can read.</span></li>
     </ul>
   </section>
 
@@ -420,9 +420,9 @@
       <details class="faq-item"><summary>Is the badge really free?</summary>
       <p class="a">Yes. There's no signup, no account and no API key, and there are no ads in the badge. Copy the code, paste it into your page, and you're done.</p></details>
       <details class="faq-item"><summary>How current is the density altitude?</summary>
-      <p class="a">It's computed from the latest METAR for your field and cached for up to 10 minutes. Routine METARs are issued every hour, with extra reports when the weather changes, and the badge prints the observation time in Zulu so pilots can see exactly how fresh it is.</p></details>
+      <p class="a">It's computed from the latest METAR for your field and cached for about 10 minutes. Routine METARs are issued every hour, with extra reports when the weather changes, and the badge prints the observation time in Zulu so pilots can see exactly how fresh it is.</p></details>
       <details class="faq-item"><summary>What if my airport has no METAR?</summary>
-      <p class="a">The badge uses the nearest METAR within 25 nm, adjusts its temperature for any significant difference in elevation, and shows that station's ID and time so pilots know where the numbers come from. If there's no reporting station within 25 nm, it uses a weather-model estimate and says "model est." on the badge.</p></details>
+      <p class="a">If your field has no METAR, or none from the last 3 hours, the badge uses the nearest current METAR within 25 nm, adjusts its temperature for any significant difference in elevation, and shows that station's ID and time so pilots know where the numbers come from. If there's no reporting station within 25 nm, it uses a weather-model estimate and says "model est." on the badge.</p></details>
       <details class="faq-item"><summary>Will it slow down my website?</summary>
       <p class="a">No. The image badge is a plain SVG of about 1–2 KB (the email PNG is about 18 KB), served from a CDN and cached. It runs no scripts and sets no cookies on your site. The iframe card is a tiny self-contained page that loads lazily.</p></details>
       <details class="faq-item"><summary>Can I change the size or colours?</summary>
@@ -442,10 +442,10 @@
       <div><b>Blood oxygen</b> — alveolar gas equation <code>P_AO₂ = 0.2095·(P − 47) − P_CO₂/0.8</code> feeding the Severinghaus SpO₂ curve. CO₂ falls with altitude, tuned to acute-exposure data (~87% @ 10k, ~73% @ 18k, ~50% @ 25k&nbsp;ft).</div>
       <div><b>Density altitude</b> — <code>PA = elev + (29.92 − altimeter)·1000</code>, then <code>DA = PA + 120·(OAT − ISA&nbsp;temp)</code>.</div>
       <div><b>Horsepower</b> — Gagg–Farrar relation <code>HP ≈ rated·(1.132σ − 0.132)</code>, σ = density ratio at your density altitude; turbos hold rated power to a critical altitude.</div>
-      <div><b>Power curve</b> — parabolic drag polar <code>C_D = C_D0 + C_L²/(πAR·e)</code>; power required = drag × TAS. The region of reversed command is the band from stall up to the minimum-power speed. Drag values are representative estimates and V-speeds (Vs, Va, Vno, Vne) are typical published figures — check your POH; the climb readout is idealized (constant ~80% prop efficiency) and optimistic at low speed.</div>
+      <div><b>Power curve</b> — parabolic drag polar <code>C_D = C_D0 + C_L²/(πAR·e)</code>; power required = drag × TAS. The region of reversed command is the band from stall up to the minimum-power speed. Drag values are representative estimates and V-speeds (Vs, Va, Vno, Vne) are the aircraft handbooks’ calibrated figures — check your POH; the climb readout is idealized (constant ~80% prop efficiency) and optimistic at low speed.</div>
       <div><b>Cabin altitude</b> — <code>cabin_P = min(sea level, ambient + ΔP)</code> inverted to an altitude; ΔP is a representative maximum pressure differential for each type; exact limits vary by variant.</div>
       <div><b>Data sources</b> — bundled ~260 airports (offline elevation) plus <code>aviationweather.gov</code> METAR for live temp/altimeter (via a same-origin proxy), falling back to the nearest METAR within 25&nbsp;nm, then to <code>open-meteo.com</code> current weather by coordinates, for fields without a current METAR of their own.</div>
-      <div><b>References</b> — FAA <i>Pilot's Handbook of Aeronautical Knowledge</i> (FAA-H-8083-25) and <i>Airplane Flying Handbook</i> (FAA-H-8083-3) for density altitude, the FAR&nbsp;91.211 oxygen rules, and the power curve / region of reversed command; J.D.&nbsp;Anderson, <i>Introduction to Flight</i> (parabolic drag polar, power-required = drag&nbsp;×&nbsp;TAS); the alveolar gas equation and Severinghaus SpO₂ relation, with acute-exposure SaO₂ figures from high-altitude physiology literature (e.g. J.B.&nbsp;West). Power-curve V-speeds and the narrow trainer reversed-command band cross-checked against Van's Air Force, GoFly, and Boldmethod.</div>
+      <div><b>References</b> — FAA <i>Pilot's Handbook of Aeronautical Knowledge</i> (FAA-H-8083-25) and <i>Airplane Flying Handbook</i> (FAA-H-8083-3) for density altitude, the FAR&nbsp;91.211 oxygen rules, and the power curve / region of reversed command; J.D.&nbsp;Anderson, <i>Introduction to Flight</i> (parabolic drag polar, power-required = drag&nbsp;×&nbsp;TAS); the alveolar gas equation and Severinghaus SpO₂ relation, with acute-exposure SaO₂ figures from high-altitude physiology literature (e.g. J.B.&nbsp;West). Power-curve V-speeds from the aircraft handbooks (Cessna 152 and 172S, Piper Archer, Diamond DA40, Cirrus SR22).</div>
     </div>
     <p class="disclaim">Educational models for healthy unacclimatized adults at acute exposure. Real SpO₂ varies with fitness, acclimatization, and individual physiology. Not for medical or operational flight-planning use.</p>
     <p class="ghsrc"><strong>Open source.</strong> DensityAlt is built in the open — <a href="https://github.com/levansula23/DensityAlt" target="_blank" rel="noopener">view the code on GitHub</a> to see exactly how every number is computed.</p>
@@ -478,8 +478,8 @@
   "@type": "FAQPage",
   "mainEntity": [
     {"@type":"Question","name":"Is the badge really free?","acceptedAnswer":{"@type":"Answer","text":"Yes. There's no signup, no account and no API key, and there are no ads in the badge. Copy the code, paste it into your page, and you're done."}},
-    {"@type":"Question","name":"How current is the density altitude?","acceptedAnswer":{"@type":"Answer","text":"It's computed from the latest METAR for your field and cached for up to 10 minutes. Routine METARs are issued every hour, with extra reports when the weather changes, and the badge prints the observation time in Zulu so pilots can see exactly how fresh it is."}},
-    {"@type":"Question","name":"What if my airport has no METAR?","acceptedAnswer":{"@type":"Answer","text":"The badge uses the nearest METAR within 25 nm, adjusts its temperature for any significant difference in elevation, and shows that station's ID and time so pilots know where the numbers come from. If there's no reporting station within 25 nm, it uses a weather-model estimate and says \"model est.\" on the badge."}},
+    {"@type":"Question","name":"How current is the density altitude?","acceptedAnswer":{"@type":"Answer","text":"It's computed from the latest METAR for your field and cached for about 10 minutes. Routine METARs are issued every hour, with extra reports when the weather changes, and the badge prints the observation time in Zulu so pilots can see exactly how fresh it is."}},
+    {"@type":"Question","name":"What if my airport has no METAR?","acceptedAnswer":{"@type":"Answer","text":"If your field has no METAR, or none from the last 3 hours, the badge uses the nearest current METAR within 25 nm, adjusts its temperature for any significant difference in elevation, and shows that station's ID and time so pilots know where the numbers come from. If there's no reporting station within 25 nm, it uses a weather-model estimate and says \"model est.\" on the badge."}},
     {"@type":"Question","name":"Will it slow down my website?","acceptedAnswer":{"@type":"Answer","text":"No. The image badge is a plain SVG of about 1–2 KB (the email PNG is about 18 KB), served from a CDN and cached. It runs no scripts and sets no cookies on your site. The iframe card is a tiny self-contained page that loads lazily."}},
     {"@type":"Question","name":"Can I change the size or colours?","acceptedAnswer":{"@type":"Answer","text":"Pick the dark or light style above (the light one adds ?theme=light to the image address). The web badge is a vector image, so you can scale it by changing the width and height attributes in proportion, for example width=\"450\" height=\"108\", and it stays sharp. The email PNG is 600 × 144 pixels, so it stays sharp up to that size. The coloured bar follows the conditions (green, amber or red) and can't be changed."}},
     {"@type":"Question","name":"Can pilots use the badge for flight planning?","acceptedAnswer":{"@type":"Answer","text":"No. It's an educational awareness tool that helps pilots notice when density altitude is high. For go/no-go decisions, pilots should use their aircraft's POH performance charts and official weather from a METAR, ATIS/AWOS or a standard briefing."}}

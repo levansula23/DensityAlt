@@ -23,7 +23,19 @@ function isa(h){
 }
 function paCO2(altFt){ return Math.max(18, 40 - 0.0015*Math.max(0, altFt-8000)); }
 function spo2(pao2){ return pao2<=0?0:100/(1+23400/(pao2*pao2*pao2 + 150*pao2)); }
-function pressureToAltFt(P){ return (T0/L)*(1-Math.pow(P/P0, R*L/(G*M)))*FT_PER_M; }
+function pressureToAltFt(P){
+  const T11=T0-L*11000, P11=P0*Math.pow(T11/T0, G*M/(R*L));
+  return (P>=P11 ? (T0/L)*(1-Math.pow(P/P0, R*L/(G*M))) : 11000+R*T11/(G*M)*Math.log(P11/P))*FT_PER_M;
+}
+// The blood-oxygen estimate holds to about 30,000 ft. Higher up the alveolar equation runs out and would read 0%,
+// so it stops there and is shown as "<20%". pMm is the pressure being breathed (default: standard atmosphere).
+const MODEL_MAX_FT=30000;
+function bodyO2(altFt, pMm){
+  const beyond=altFt>MODEL_MAX_FT, a=Math.min(altFt,MODEL_MAX_FT);
+  const p=(beyond || pMm==null) ? isa(a/FT_PER_M).P*MMHG_PER_PA : pMm;
+  const pao2=Math.max(0, FIO2*(p-PH2O)-paCO2(a)/RQ), sat=spo2(pao2);
+  return { pao2, sat, beyond, satTxt:beyond?'&lt;20':String(Math.round(sat)), pao2Txt:beyond?'&lt;15':String(Math.round(pao2)) };
+}
 
 // Time of useful consciousness in seconds: [altitude ft, shortest, longest]. FAA figures for a
 // resting person after sudden exposure. Between two rows the real figure lies between them,
@@ -54,6 +66,8 @@ const LM=[
 let alt=8000;
 let lastDA=0, tempUnit='C';
 const fmt=n=>Math.round(n).toLocaleString('en-US');
+// Tenths, so switching units never changes the answer (13 °C is 55.4 °F, not 55).
+const c2f=c=>+(c*9/5+32).toFixed(1), f2c=f=>+((f-32)*5/9).toFixed(1);
 const commaInt=s=>{const n=parseFloat(String(s).replace(/,/g,''));return isNaN(n)?0:n;};
 const sciHTML=n=>{ if(n<=0)return '0'; const e=Math.floor(Math.log10(n)); return (n/Math.pow(10,e)).toFixed(2)+' × 10<sup>'+e+'</sup>'; };
 
@@ -79,7 +93,7 @@ function satColor(s){
 function feelText(s){
   if(s>=95)return 'Normal — no impairment';
   if(s>=90)return 'Mild — subtle night-vision & reaction loss';
-  if(s>=85)return 'Hypoxia onset — judgment quietly degrading';
+  if(s>=85)return 'Early hypoxia — usually subtle, varies by person';
   if(s>=80)return 'Impaired — euphoria, poor decisions, no warning';
   if(s>=70)return 'Serious hypoxia — vision tunnels, hands fumble';
   if(s>=60)return 'Severe — confusion, near collapse';
@@ -92,8 +106,7 @@ function update(a){
   const {T,P,rho}=isa(h);
   const pHpa=P/100, pInHg=P/PA_PER_INHG, pMm=P*MMHG_PER_PA, tC=T-273.15;
   const ambPO2=FIO2*pMm;
-  const pao2=Math.max(0, FIO2*(pMm-PH2O)-paCO2(alt)/RQ);
-  const sat=spo2(pao2);
+  const {pao2,sat,satTxt,pao2Txt}=bodyO2(alt,pMm), satR=Math.round(sat);
 
   $('altFt').textContent=fmt(alt);
   $('altM').textContent=fmt(h)+' m';
@@ -119,13 +132,13 @@ function update(a){
   $('po2').textContent=Math.round(ambPO2);
   $('po2Bar').style.width=(ambPO2/(FIO2*760)*100)+'%';
 
-  $('pao2').textContent=Math.round(pao2);
+  $('pao2').innerHTML=pao2Txt;
   $('pao2Bar').style.width=Math.min(100,pao2/100*100)+'%';
 
-  const se=$('spo2'); se.innerHTML=Math.round(sat)+'<small>%</small>';
-  se.style.color=satColor(sat);
-  $('feel').textContent=feelText(sat);
-  $('feel').style.color=satColor(sat);
+  const se=$('spo2'); se.innerHTML=satTxt+'<small>%</small>';
+  se.style.color=satColor(satR);
+  $('feel').textContent=feelText(satR);
+  $('feel').style.color=satColor(satR);
 
   renderFlags(sat);
   drawSky();
@@ -216,7 +229,7 @@ function drawCurve(pao2,sat){
 
   cc.strokeStyle='rgba(255,255,255,.08)'; cc.lineWidth=1; cc.font='9px ui-monospace,monospace'; cc.fillStyle='rgba(255,255,255,.45)';
   for(let s=0;s<=100;s+=25){const y=Y(s);cc.beginPath();cc.moveTo(padL,y);cc.lineTo(w-padR,y);cc.stroke();cc.fillText(s+'%',4,y+3);}
-  for(let x=0;x<=120;x+=30){const xx=X(x);cc.fillText(x,xx-5,h-8);}
+  for(let x=0;x<=120;x+=30){const xx=X(x);if(xx<w-98)cc.fillText(x,xx-5,h-8);}
 
   cc.strokeStyle='#7cf'; cc.lineWidth=2.5; cc.beginPath();
   for(let p=0;p<=xMax;p+=1){const s=spo2(p); const xx=X(p),yy=Y(s); p===0?cc.moveTo(xx,yy):cc.lineTo(xx,yy);}
@@ -225,7 +238,7 @@ function drawCurve(pao2,sat){
   const mx=X(Math.min(pao2,xMax)), my=Y(sat);
   cc.strokeStyle='rgba(255,255,255,.25)'; cc.setLineDash([3,3]);
   cc.beginPath();cc.moveTo(mx,h-padB);cc.lineTo(mx,my);cc.lineTo(padL,my);cc.stroke();cc.setLineDash([]);
-  cc.fillStyle=satColor(sat); cc.shadowColor=satColor(sat); cc.shadowBlur=10;
+  cc.fillStyle=cc.shadowColor=satColor(Math.round(sat)); cc.shadowBlur=10;
   cc.beginPath();cc.arc(mx,my,5,0,7);cc.fill(); cc.shadowBlur=0;
   cc.fillStyle='rgba(255,255,255,.6)'; cc.font='9px ui-monospace,monospace';
   cc.fillText('PaO₂ (mmHg)', w-78, h-8);
@@ -238,23 +251,23 @@ const AIRPORTS={
  KDFW:606,KDAL:487,KLAS:2183,KPHX:1135,KMIA:9,KFLL:65,KMCO:96,KDCA:14,KIAD:312,KBWI:143,KSLC:4231,KMSP:842,
  KDTW:645,KPHL:36,KCLT:748,KIAH:96,KAUS:542,KPDX:31,KSMF:27,KSAF:6349,KFLG:7015,
  KASE:7838,KTEX:9070,KLXV:9934,KEGE:6547,KJAC:6451,KTRK:5904,KAPA:5885,KBJC:5673,
- EGLL:83,EGKK:202,LFPG:392,LFPO:291,EHAM:-11,EDDF:364,EDDM:1487,LIRF:15,LIMC:768,LEMD:1998,LEBL:12,
- LSZH:1416,LOWW:600,EKCH:17,ESSA:137,LPPT:374,LTFM:325,
+ EGLL:83,EGKK:203,LFPG:392,LFPO:291,EHAM:-11,EDDF:364,EDDM:1487,LIRF:15,LIMC:768,LEMD:1998,LEBL:14,
+ LSZH:1416,LOWW:600,EKCH:17,ESSA:138,LPPT:374,LTFM:325,
  OMDB:62,OTHH:13,OERK:2049,LLBG:135,
- RJTT:35,RJAA:141,RKSI:23,ZBAA:116,ZSPD:13,VHHH:28,RCTP:108,WSSS:22,VTBS:5,WMKK:69,VIDP:777,VABB:39,RPLL:75,WIII:34,
+ RJTT:35,RJAA:141,RKSI:23,ZBAA:116,ZSPD:13,VHHH:28,RCTP:108,WSSS:22,VTBS:8,WMKK:69,VIDP:778,VABB:40,RPLL:75,WIII:34,
  YSSY:21,YMML:434,NZAA:23,
  CYYZ:569,CYVR:14,CYUL:118,
- MMMX:7316,SBGR:2461,SAEZ:67,SCEL:1555,SKBO:8361,SPJC:113,
- FAOR:5558,HECA:382,DNMM:135,HAAB:7625,
- SLLP:13325,ZUDC:14472,VQPR:7333,SPZO:10860,VNKT:4390,VNLK:9334,
+ MMMX:7316,SBGR:2461,SAEZ:67,SCEL:1555,SKBO:8358,SPJC:113,
+ FAOR:5558,HECA:467,DNMM:135,HAAB:7625,
+ SLLP:13325,ZUDC:14472,VQPR:7364,SPZO:10860,VNKT:4395,VNLK:9337,
  KSDL:1510,KTUS:2643,KABQ:5355,KBOI:2872,KRNO:4415,KGEG:2385,KBZN:4478,KCOS:6187,KGJT:4861,KSUN:5320,KTVL:6268,KMMH:7135,KBIH:4124,KPRC:5045,
  KSAT:809,KMSY:3,KBNA:599,KSTL:617,KMCI:1027,KCLE:800,KPIT:1203,KCVG:896,KIND:796,KCMH:815,KMKE:728,KSAV:50,KJAX:30,KTPA:27,KPBI:19,KRDU:435,KMEM:341,KOKC:1296,KTUL:678,KOMA:985,KONT:944,KSNA:56,KLGB:60,KVNY:802,KPAO:7,
  PANC:151,PAFA:439,PAJN:25,PHNL:14,PHOG:55,PHTO:38,PHKO:51,
  CYYC:3557,CYEG:2373,CYWG:783,CYOW:374,CYHZ:477,CYQB:244,
- MMUN:22,MMGL:5016,MMMY:1278,SEQM:7841,SKCL:3162,SLVR:1224,SABE:18,SUMU:105,SBGL:28,SBBR:3497,SBSP:2631,SCFA:455,
- EGCC:257,EGPH:135,EGGD:622,EGLC:19,EIDW:242,EINN:46,LFML:74,LFLL:821,LFMN:13,LEMG:53,LEPA:27,GCLP:78,GCTS:209,LGAV:308,LHBP:495,LKPR:1247,EPWA:362,UUEE:622,LTAI:177,LIPZ:7,LIML:353,EBBR:184,ELLX:1234,LSGG:1411,LSZS:5600,LOWI:1907,LFLJ:6588,ENGM:681,ENBR:170,EFHK:179,BIKF:171,BIRK:48,LPMA:192,LCLK:8,LMML:300,LXGB:15,
- OMAA:88,OEJN:48,OKBK:206,OBBI:6,OIIE:3305,HKJK:5330,FACT:151,HEGN:60,
- ZGGG:50,ZGSZ:13,ZUUU:1626,ZSSS:10,ZPPP:6903,VOMM:52,VOBL:3002,VOHS:2024,VECC:20,VTBD:9,VTSP:82,VVNB:39,VVTS:33,WADD:14,RPLC:484,RJBB:26,RJOO:50,RJCC:82,RKPC:119,
+ MMUN:22,MMGL:5016,MMMY:1278,SEQM:7910,SKCL:3162,SLVR:1224,SABE:18,SUMU:105,SBGL:28,SBBR:3498,SBSP:2634,SCFA:455,
+ EGCC:257,EGPH:112,EGGD:622,EGLC:20,EIDW:243,EINN:47,LFML:70,LFLL:821,LFMN:12,LEMG:52,LEPA:27,GCLP:77,GCTS:209,LGAV:308,LHBP:495,LKPR:1247,EPWA:362,UUEE:622,LTAI:177,LIPZ:7,LIML:353,EBBR:175,ELLX:1234,LSGG:1411,LSZS:5600,LOWI:1907,LFLJ:6583,ENGM:681,ENBR:170,EFHK:180,BIKF:170,BIRK:45,LPMA:192,LCLK:8,LMML:300,LXGB:15,
+ OMAA:88,OEJN:48,OKKK:206,OBBI:6,OIIE:3305,HKJK:5330,FACT:151,HEGN:109,
+ ZGGG:50,ZGSZ:13,ZUUU:1626,ZSSS:10,ZPPP:6903,VOMM:54,VOBL:3003,VOHS:2030,VECC:20,VTBD:9,VTSP:84,VVNB:39,VVTS:33,WADD:14,RPLC:484,RJBB:26,RJOO:50,RJCC:82,RKPC:118,
  NZQN:1171,NZWN:41,NZCH:123,YBBN:13,YPPH:67,YPAD:20,YBCG:21,NFFN:59,NTAA:5,
  TNCM:13,MDPC:47,TJSJ:10,MKJP:10,MWCR:8,TBPB:169,TFFJ:49,TNCS:60,
  // The weather service lists these three stations' elevations in feet labelled as metres, and has no airport record for them.
@@ -393,7 +406,7 @@ async function wxFetchStation(raw){
 // wxBusy also stops one tap from looking up twice (the field's blur and the button's click both fire).
 let wxTok=0, wxBusy='';
 // Fade the result while its numbers aren't this airport's yet: during a lookup, and after one that came back incomplete.
-function wxPending(on){ document.querySelectorAll('.rd-result,#daNote,#pacNote').forEach(e=>e.classList.toggle('pending',on)); }
+function wxPending(on){ const eg=$('daEg'); if(eg) eg.hidden=true; document.querySelectorAll('.rd-result,#daNote,#pacNote').forEach(e=>e.classList.toggle('pending',on)); }
 
 async function lookupICAO(){
   const typed=$('icao').value.trim().toUpperCase(), raw=icaoFor(typed);
@@ -410,7 +423,7 @@ async function lookupICAO(){
   wxBusy='';
   const got=[], missing=[];
   if(elevFt!=null){ $('elev').value=fmt(elevFt); got.push('elevation '+Math.round(elevFt).toLocaleString('en-US')+' ft'); } else missing.push('elevation');
-  if(tempC!=null){ $('oat').value=(tempUnit==='F')?Math.round(tempC*9/5+32):Math.round(tempC); got.push('temp '+Math.round(tempC)+'°C'); } else missing.push('temp');
+  if(tempC!=null){ $('oat').value=(tempUnit==='F')?c2f(Math.round(tempC)):Math.round(tempC); got.push('temp '+Math.round(tempC)+'°C'); } else missing.push('temp');
   if(altInHg!=null){ $('altim').value=altInHg.toFixed(2); got.push('altimeter '+altInHg.toFixed(2)+'"'); } else missing.push('altimeter');
   calcDA(); wxPending(missing.length>0);
 
@@ -442,7 +455,7 @@ function useMyLocation(){
     if(tok!==wxTok) return;
     const elevFt=w.elevFt, fieldId=w.from.elevation!=='model'?w.from.elevation:null;
     if(elevFt!=null){ $('elev').value=fmt(elevFt); got.push('elevation '+fmt(elevFt)+' ft'+(fieldId?' ('+fieldId+' field)':'')); } else missing.push('elevation');
-    if(w.tempC!=null){ const c=w.tempC; $('oat').value=(tempUnit==='F')?Math.round(c*9/5+32):Math.round(c); got.push('temp '+Math.round(c)+'°C'); } else missing.push('temp');
+    if(w.tempC!=null){ const c=w.tempC; $('oat').value=(tempUnit==='F')?c2f(Math.round(c)):Math.round(c); got.push('temp '+Math.round(c)+'°C'); } else missing.push('temp');
     if(w.altInHg!=null){ $('altim').value=w.altInHg.toFixed(2); got.push('altimeter '+w.altInHg.toFixed(2)+'"'); } else missing.push('altimeter');
     calcDA(); wxPending(missing.length>0);
     if(!got.length){ st.className='icao-status err'; st.textContent='Got your location, but couldn’t fetch its data — enter values manually.'; return; }
@@ -454,7 +467,7 @@ function useMyLocation(){
     if(tok!==wxTok) return;
     wxPending(false);
     st.className='icao-status err';
-    st.textContent = (err && err.code===1) ? 'Location permission denied — type the values, or use the ICAO lookup.' : 'Couldn’t get your location (needs a secure HTTPS connection once hosted) — enter values manually.';
+    st.textContent = (err && err.code===1) ? 'Location permission denied — type the values, or use the ICAO lookup.' : 'Couldn’t get your location — enter values manually, or use the ICAO lookup.';
   }, {timeout:8000, maximumAge:600000});
 }
 
@@ -491,7 +504,7 @@ function calcDA(){
   $('daNote').innerHTML=
     'Your aircraft will perform as if at <strong>'+fmt(da)+' ft</strong> — about <strong>'+fmt(Math.abs(diff))+' ft '+(diff>=0?'higher':'lower')+'</strong> than the field. '
     +(da>0
-      ? 'Rule of thumb for a light single, versus a sea-level standard day: takeoff distance up ≈ <strong>'+Math.round(da/1000*10)+'%</strong> (about 10% per 1,000 ft), landing distance up ≈ <strong>'+Math.round((1/sig-1)*100)+'%</strong>, and a normally-aspirated engine loses ≈ <strong>'+Math.round(da/1000*3)+'%</strong> of its power. Climb rate suffers most. The FAA Koch chart in the <a href="/takeoff-landing-distance">takeoff &amp; landing tool</a> is more conservative.'
+      ? 'Rule of thumb for a light single, versus a sea-level standard day: takeoff distance up '+(da>8000?'at least':'≈')+' <strong>'+Math.round(da/1000*10)+'%</strong> (about 10% per 1,000 ft'+(da>8000?', and more than that above 8,000 ft':'')+'), landing distance up ≈ <strong>'+Math.round((1/sig-1)*100)+'%</strong>, and a normally-aspirated engine loses ≈ <strong>'+Math.round(da/1000*3)+'%</strong> of its power. Climb rate suffers most. The FAA Koch chart in the <a href="/takeoff-landing-distance">takeoff &amp; landing tool</a> is more conservative.'
       : 'That’s at or below sea-level standard, so no density-altitude penalty today.');
   lastDA=da;
   const u=$('useDa'); if(u) u.textContent='↑ use the density altitude from above ('+fmt(da)+' ft)';
@@ -509,7 +522,7 @@ function drawDA(pa,isaT,oatC,elev){
   dac.strokeStyle='rgba(255,255,255,.08)';dac.fillStyle='rgba(255,255,255,.5)';dac.lineWidth=1;
   const yStep=niceStep(yMax-yMin,4);
   for(let v=Math.ceil(yMin/yStep)*yStep; v<=yMax; v+=yStep){ const yy=Y(v); dac.beginPath();dac.moveTo(padL,yy);dac.lineTo(w-padR,yy);dac.stroke(); dac.fillText(fmt(v),4,yy+3); }
-  for(let t=tMin;t<=tMax;t+=15){ dac.fillText(t+'°',X(t)-7,h-8); }
+  for(let t=tMin;t<=tMax;t+=15){ if(X(t)<w-66) dac.fillText(t+'°',X(t)-7,h-8); }
   dac.fillStyle='rgba(255,255,255,.55)';dac.fillText('OAT °C',w-46,h-8);
   if(elev>=yMin&&elev<=yMax){ const ey=Y(elev); dac.strokeStyle='rgba(124,200,255,.5)';dac.setLineDash([4,3]);dac.beginPath();dac.moveTo(padL,ey);dac.lineTo(w-padR,ey);dac.stroke();dac.setLineDash([]); dac.fillStyle='rgba(124,200,255,.8)';dac.fillText('field elev',padL+4,ey-4); }
   dac.strokeStyle='#ffb84d';dac.lineWidth=2.6;dac.beginPath();dac.moveTo(X(tMin),Y(daAt(tMin)));dac.lineTo(X(tMax),Y(daAt(tMax)));dac.stroke();
@@ -530,7 +543,7 @@ const AIRCRAFT={
  cj4:{n:'Cessna Citation CJ4',dp:9.0},
  phenom:{n:'Embraer Phenom 300',dp:9.4},
  a320:{n:'Airbus A320',dp:8.3},
- b737:{n:'Boeing 737',dp:8.65},
+ b737:{n:'Boeing 737 NG/MAX',dp:8.35},
  b787:{n:'Boeing 787 Dreamliner',dp:9.4},
  a350:{n:'Airbus A350',dp:9.25},
  g650:{n:'Gulfstream G650',dp:10.7},
@@ -552,11 +565,10 @@ function calcCabin(){
   let cabinAlt, cabinMm;
   if(dp<=0){ cabinAlt=cruise; cabinMm=Pamb*MMHG_PER_PA; }
   else { const cabinP=Math.min(P0, Pamb+dp*6894.76); cabinAlt=Math.max(0,pressureToAltFt(cabinP)); cabinMm=cabinP*MMHG_PER_PA; }
-  const pao2=Math.max(0, FIO2*(cabinMm-PH2O)-paCO2(cabinAlt)/RQ);
-  const sat=spo2(pao2);
+  const {sat,satTxt}=bodyO2(cabinAlt,cabinMm);
   $('cabinDp').textContent=dp.toFixed(2);
   $('cabinAlt').textContent=fmt(cabinAlt);
-  const ce=$('cabinSpo2'); ce.textContent=Math.round(sat)+'%'; ce.style.color=satColor(sat);
+  const ce=$('cabinSpo2'); ce.innerHTML=satTxt+'%'; ce.style.color=satColor(Math.round(sat));
   let note;
   if(dp<=0){
     note='This aircraft is <strong>unpressurized</strong> — the cabin <em>is</em> the outside air, so your body is physiologically at the full '+fmt(cruise)+' ft. '
@@ -565,11 +577,13 @@ function calcCabin(){
         :cruise>12500?'FAR 91.211 requires crew oxygen after 30 minutes above 12,500 ft (and continuously above 14,000 ft).'
         :cruise>=10000?'Supplemental oxygen is recommended above 10,000 ft by day (5,000 ft at night).'
         :cruise>=5000?'No oxygen required, though the FAA recommends it above 5,000 ft at night.':'Within the comfortable, no-oxygen range.');
+  } else if(Pamb+dp*6894.76>=P0){
+    note='At '+fmt(cruise)+' ft this aircraft has enough differential to hold the cabin at <strong>sea level</strong>, using only '+((P0-Pamb)/6894.76).toFixed(1)+' of its '+dp.toFixed(2)+' psi maximum. Real cabins are usually scheduled higher than this.';
   } else {
-    note='At '+fmt(cruise)+' ft, holding its '+dp.toFixed(1)+' psi maximum differential keeps the cabin at about <strong>'+fmt(cabinAlt)+' ft</strong> — the lowest it can be at this altitude; real cabins are often scheduled a little higher. Passengers feel like they’re at '+fmt(cabinAlt)+' ft with about <strong>'+Math.round(sat)+'% blood oxygen</strong> — '
+    note='At '+fmt(cruise)+' ft, holding its '+dp.toFixed(2)+' psi maximum differential keeps the cabin at about <strong>'+fmt(cabinAlt)+' ft</strong> — the lowest it can be at this altitude; real cabins are often scheduled a little higher. Passengers feel like they’re at '+fmt(cabinAlt)+' ft with about <strong>'+satTxt+'% blood oxygen</strong> — '
       +(cabinAlt>12500?'high enough that the FAR 91.211 cabin-altitude oxygen rules apply.'
         :cabinAlt>8000?'above the 8,000 ft cabin that transport-category jets must hold (14 CFR 25.841), which drives the fatigue and headaches of long flights.'
-        :'comfortable, in line with modern jets (the 787 & A350 target ~6,000 ft for exactly this reason).');
+        :'within the 8,000 ft cabin-altitude limit for transport-category airplanes (14 CFR 25.841).');
   }
   $('cabinNote').innerHTML=note;
   drawCabin(dp, cruise);
@@ -583,7 +597,7 @@ function drawCabin(dp, cruise){
   const cab=a=> dp<=0 ? a : Math.max(0, pressureToAltFt(Math.min(P0, isa(a/FT_PER_M).P + dp*6894.76)));
   cbc.font='9px ui-monospace,Menlo,monospace';cbc.textBaseline='alphabetic';
   cbc.strokeStyle='rgba(255,255,255,.08)';cbc.fillStyle='rgba(255,255,255,.5)';cbc.lineWidth=1;
-  for(let v=0;v<=xMax;v+=10000){ const yy=Y(v); cbc.beginPath();cbc.moveTo(padL,yy);cbc.lineTo(w-padR,yy);cbc.stroke(); cbc.fillText((v/1000)+'k',6,yy+3); cbc.fillText((v/1000)+'k',X(v)-6,h-8); }
+  for(let v=0;v<=xMax;v+=10000){ const yy=Y(v); cbc.beginPath();cbc.moveTo(padL,yy);cbc.lineTo(w-padR,yy);cbc.stroke(); cbc.fillText((v/1000)+'k',6,yy+3); if(X(v)<w-150) cbc.fillText((v/1000)+'k',X(v)-6,h-8); }
   cbc.fillStyle='rgba(255,255,255,.55)';cbc.fillText('aircraft altitude (ft)',w-130,h-8);
   const pts=[], step=xMax/160; for(let a=0;a<=xMax+1;a+=step) pts.push([a,cab(a)]);
 
@@ -629,10 +643,10 @@ const AIRCRAFT_HP={
  arrow:{n:'Piper Arrow',hp:200},
  sr20:{n:'Cirrus SR20',hp:215},
  sr22:{n:'Cirrus SR22',hp:310},
- sr22t:{n:'Cirrus SR22T (turbo)',hp:315,turbo:true,crit:25000},
+ sr22t:{n:'Cirrus SR22T (turbo)',hp:315,turbo:true,crit:19000},
  a36:{n:'Beechcraft Bonanza A36',hp:300},
  m20j:{n:'Mooney M20J',hp:200},
- m20k:{n:'Mooney M20K 231 (turbo)',hp:210,turbo:true,crit:20000},
+ m20k:{n:'Mooney M20K 231 (turbo)',hp:210,turbo:true,crit:15000},
  da40:{n:'Diamond DA40',hp:180},
  tiger:{n:'Grumman Tiger',hp:180},
  custom:{n:'Custom…',hp:null}
@@ -684,7 +698,7 @@ function drawHP(turbo,crit,curDa){
   hpc.font='9px ui-monospace,Menlo,monospace';hpc.textBaseline='alphabetic';
   hpc.strokeStyle='rgba(255,255,255,.08)';hpc.fillStyle='rgba(255,255,255,.5)';hpc.lineWidth=1;
   for(let p=0;p<=100;p+=25){const yy=Y(p);hpc.beginPath();hpc.moveTo(padL,yy);hpc.lineTo(w-padR,yy);hpc.stroke();hpc.fillText(p+'%',6,yy+3);}
-  for(let da=0;da<=daMax;da+=5000){hpc.fillText((da/1000)+'k',X(da)-6,h-8);}
+  for(let da=0;da<=daMax;da+=5000){if(X(da)<w-148)hpc.fillText((da/1000)+'k',X(da)-6,h-8);}
   hpc.fillStyle='rgba(255,255,255,.55)';hpc.fillText('density altitude (ft)',w-128,h-8);
   hpc.strokeStyle='#7cf';hpc.lineWidth=2.6;hpc.beginPath();
   for(let da=0;da<=daMax;da+=200){const p=powerFrac(da,turbo,crit)*100,xx=X(da),yy=Y(p);da?hpc.lineTo(xx,yy):hpc.moveTo(xx,yy);}
@@ -695,12 +709,14 @@ function drawHP(turbo,crit,curDa){
   hpc.fillStyle='#37d67a';hpc.shadowColor='#37d67a';hpc.shadowBlur=10;hpc.beginPath();hpc.arc(mx,my,5,0,7);hpc.fill();hpc.shadowBlur=0;
 }
 
+// One real variant per row, at maximum weight. V-speeds are the handbook's calibrated knots (Vs = clean, power off),
+// because they are converted to true airspeed for the chart. C172S: 53/102/126/160 KCAS = 48/105/129/163 KIAS.
 const AIRCRAFT_PC={
- c152:{n:'Cessna 152', W:1670, S:160, b:33.4, cd0:0.035, e:0.75, hp:110, vs:43, va:104, vno:111, vne:149},
- c172:{n:'Cessna 172', W:2450, S:174, b:36.0, cd0:0.033, e:0.75, hp:180, vs:48, va:99, vno:129, vne:163},
- pa28:{n:'Piper PA-28 Archer', W:2550, S:170, b:35.0, cd0:0.035, e:0.74, hp:180, vs:50, va:113, vno:125, vne:154},
- da40:{n:'Diamond DA40', W:2646, S:145, b:39.2, cd0:0.026, e:0.78, hp:180, vs:49, va:108, vno:129, vne:178},
- sr22:{n:'Cirrus SR22', W:3400, S:145, b:38.3, cd0:0.027, e:0.77, hp:310, vs:60, va:133, vno:165, vne:200},
+ c152:{n:'Cessna 152', W:1670, S:160, b:33.4, cd0:0.035, e:0.75, hp:110, vs:48, va:101, vno:108, vne:145},
+ c172:{n:'Cessna 172S', W:2550, S:174, b:36.0, cd0:0.033, e:0.75, hp:180, vs:53, va:102, vno:126, vne:160},
+ pa28:{n:'Piper PA-28 Archer', W:2550, S:170, b:35.0, cd0:0.035, e:0.74, hp:180, vs:55, va:111, vno:121, vne:148},
+ da40:{n:'Diamond DA40', W:2646, S:145, b:39.2, cd0:0.026, e:0.78, hp:180, vs:60, va:112, vno:129, vne:173},
+ sr22:{n:'Cirrus SR22', W:3400, S:145, b:38.3, cd0:0.027, e:0.77, hp:310, vs:70, va:135, vno:180, vne:204},
  custom:{n:'Custom…', W:2400, S:170, b:36, cd0:0.033, e:0.75, hp:180, vs:48, va:100, vno:125, vne:160}
 };
 const LB_N=4.44822, FT2_M2=0.092903, MS_KT=1.94384, HP_W=745.7, N_LBF=0.224809, ETAP=0.80;
@@ -753,7 +769,7 @@ function drawPC(a,rho){
   const yUnit=power?'hp':'lbf', yStep=niceStep(yMax,5);
   for(let y=0;y<=yMax;y+=yStep){ const yy=Y(y); pcc.beginPath();pcc.moveTo(padL,yy);pcc.lineTo(w-padR,yy);pcc.stroke(); pcc.fillText(Math.round(y),6,yy+3); }
   const xStep=niceStep(xMaxKt,7);
-  for(let kt=Math.ceil(xMinKt/xStep)*xStep;kt<=xMaxKt;kt+=xStep){ pcc.fillText(Math.round(kt),X(kt)-7,h-8); }
+  for(let kt=Math.ceil(xMinKt/xStep)*xStep;kt<=xMaxKt;kt+=xStep){ if(X(kt)<w-66) pcc.fillText(Math.round(kt),X(kt)-7,h-8); }
   pcc.fillStyle='rgba(255,255,255,.55)'; pcc.fillText('kt TAS',w-44,h-8); pcc.save();
   pcc.translate(11,padT+34);pcc.rotate(-Math.PI/2);pcc.fillText(yUnit,0,0);pcc.restore();
 
@@ -810,11 +826,11 @@ function calcPC(){
   if(vkt<a.vs){ re.textContent='—'; re.parentElement.style.color='var(--ink-dim)'; }
   else { re.textContent=(excessHp>=0?'+':'−')+Math.abs(Math.round(excessHp)); re.parentElement.style.color=excessHp>=0?'#37d67a':'#ff6a45'; }
   let note;
-  if(vkt<a.vs){ note='<strong>Hypothetical.</strong> Stall speed is determined by the wing’s critical angle of attack, not by power. Theoretically, if enough thrust were available to "hang the plane on the prop" (not realistic in a trainer), you could sustain flight slower — but the wing stalls first.'; }
+  if(vkt<a.vs){ note='<strong>Hypothetical.</strong> The wing stalls when it exceeds its critical angle of attack, whatever the power setting; the Vs shown is a power-off figure, and power can lower it somewhat. Theoretically, if enough thrust were available to "hang the plane on the prop" (not realistic in a trainer), you could sustain flight slower — but the wing stalls first.'; }
   else if(V<Vmp){ note='<strong>Region of reversed command (back side of the power curve).</strong> Flying at very slow speeds requires high angle of attack (AoA, or alpha), so it takes <em>more</em> power to fly <em>slower</em>, nose-high. Inside this region, altitude is controlled with <em>power</em> and airspeed with <em>pitch</em> — which is why being "behind the curve" sneaks up on you on short final.'; }
-  else { note='Front side of the power curve. <b>L/Dmax ≈ '+Math.round(Vmd*MS_KT)+' kt</b> is best lift-to-drag (best glide &amp; max range); the <b>minimum-power speed ≈ '+Math.round(Vmp*MS_KT)+' kt</b> gives best endurance; in a real light single, Vx and Vy sit above it — check your POH.'; }
+  else { note='Front side of the power curve. <b>L/Dmax ≈ '+Math.round(Vmd*MS_KT)+' kt TAS</b> in this simplified model is best lift-to-drag (best glide and max range in still air). Your POH’s best-glide speed can be several knots different, so use that one (C172S: 68 KIAS); the <b>minimum-power speed ≈ '+Math.round(Vmp*MS_KT)+' kt</b> gives best endurance; in a real light single, Vx and Vy sit above it — check your POH.'; }
   if(vkt>=a.vs){ note += excessHp>=0
-    ? ' <b>Excess power ≈ '+Math.round(excessHp)+' hp</b> (the green line minus the curve) is the surplus over level-flight power — what climbs or accelerates the airplane. In this simplified model it peaks at the min-power speed; real propellers lose efficiency when slow, so your POH’s Vy is a bit faster (C172S: 74 KIAS).'
+    ? ' <b>Excess power ≈ '+Math.round(excessHp)+' hp</b> (the green line minus the curve) is the surplus over level-flight power — what climbs or accelerates the airplane. In this simplified model it peaks at the min-power speed; real propellers lose efficiency when slow, so your POH’s Vy is considerably faster (C172S: 74 KIAS).'
     : ' Here power required exceeds power available, so at this setting you’d be <b>descending</b>, not holding altitude.'; }
   $('pcNote').innerHTML=note;
   drawPC(a,rho);
@@ -846,8 +862,8 @@ function kochDA(sigma){ return 145426*(1 - Math.pow(Math.max(1e-6,sigma), 0.235)
 // Takeoff-distance multiplier ~ sigma^-4.0, calibrated to FAA Koch chart reference
 // points (+230% at ~9,800 ft DA); conservative (over-estimates) at low DA.
 function kochTOpct(sigma, cs){ return (Math.pow(Math.max(1e-6,sigma), -4.0) - 1)*100*(cs?0.867:1); }
-// Climb-rate loss ~ 7.5%/1000 ft DA (fixed-pitch), 7.0% constant-speed; matches FAA chart.
-function kochClimbLoss(daFt, cs){ return Math.min(95, Math.max(0, daFt/1000*(cs?7.0:7.5))); }
+// Climb-rate loss: quadratic fit to the FAA Koch chart (within about 1.5 points up to 11,000 ft DA).
+function kochClimbLoss(daFt, cs){ const k=Math.min(16,Math.max(0,daFt/1000)); return Math.min(95,(10.24*k-0.2655*k*k)*(cs?7.0/7.5:1)); }
 
 // Landing distance scales ~ 1/density-ratio (ground roll proportional to TAS^2,
 // TAS proportional to 1/sqrt(sigma)) -> about +3.5% per 1,000 ft DA.
@@ -874,7 +890,7 @@ function calcKoch(){
   const chg=p=>Math.abs(Math.round(p))+'% '+(Math.round(p)>=0?'longer':'shorter');
   $('kToPct').textContent=sgn(toPct);
   $('kLdPct').textContent=sgn(ldPct);
-  $('kRocPct').textContent='−'+Math.round(climbLoss)+'%';
+  $('kRocPct').textContent=(Math.round(climbLoss)?'−':'')+Math.round(climbLoss)+'%';
   $('kToOut').textContent=fmt(daTo);
   $('kLdOut').textContent=fmt(daLd);
   $('kRocOut').textContent=fmt(baseRoc*(1-climbLoss/100));
@@ -883,6 +899,7 @@ function calcKoch(){
     +'Expect the <strong>takeoff distance (to clear 50 ft) about '+chg(toPct)+'</strong> and the <strong>landing distance about '+chg(ldPct)+'</strong> than a sea-level standard day, with climb rate down about <strong>'+Math.round(climbLoss)+'%</strong>. ';
   if(baseTo>0) note+='A '+fmt(baseTo)+' ft sea-level takeoff becomes roughly <strong>'+fmt(daTo)+' ft</strong>; a '+fmt(baseLd)+' ft landing becomes about <strong>'+fmt(daLd)+' ft</strong>. ';
   note+=(toPct>=100?'That is a serious high/hot penalty — verify against your POH and the runway available.':'Always confirm against your POH and runway available.');
+  if(toPct>260 || climbLoss>90) note+=' These conditions are beyond the printed FAA Koch chart, so the figures are extrapolated and may be far off.';
   $('kNote').innerHTML=note;
   drawKoch(toPct,ldPct,baseTo,baseLd,daTo,daLd);
 }
@@ -909,7 +926,7 @@ function drawKoch(toPct,ldPct,baseTo,baseLd,daTo,daLd){
     kc.textAlign='left'; kc.fillStyle='#cdd6e6'; kc.font='700 11px ui-monospace,monospace';
     kc.fillText(label, padL+2, yTop+12);
     kc.fillStyle=col; kc.font='700 13px ui-monospace,monospace';
-    kc.fillText(fmt(da)+' ft  (+'+Math.round(pct)+'%)', padL+72, yTop+12);
+    kc.fillText(fmt(da)+' ft  ('+(Math.round(pct)>=0?'+':'−')+Math.abs(Math.round(pct))+'%)', padL+72, yTop+12);
   }
   lane(padT, 'TAKEOFF', baseTo, daTo, toPct, '#ff6a45');
   lane(padT+laneH, 'LANDING', baseLd, daLd, ldPct, '#77ccff');
@@ -920,8 +937,8 @@ function setupKoch(){
   kc=kChart.getContext('2d'); kDim=fit(kChart,kc);
   ['kPa','kOat','kProp','kTo','kLd','kRoc'].forEach(id=>$(id).addEventListener('input',calcKoch));
   $('kOatUnit').addEventListener('click',()=>{ const inp=$('kOat'); const v=parseFloat(inp.value);
-    if(kTempUnit==='C'){ kTempUnit='F'; if(!isNaN(v)) inp.value=Math.round(v*9/5+32); $('kOatUnit').textContent='°F'; }
-    else { kTempUnit='C'; if(!isNaN(v)) inp.value=Math.round((v-32)*5/9); $('kOatUnit').textContent='°C'; }
+    if(kTempUnit==='C'){ kTempUnit='F'; if(!isNaN(v)) inp.value=c2f(v); $('kOatUnit').textContent='°F'; }
+    else { kTempUnit='C'; if(!isNaN(v)) inp.value=f2c(v); $('kOatUnit').textContent='°C'; }
     calcKoch(); });
   ['kPa','kTo','kLd'].forEach(id=>$(id).addEventListener('blur',()=>{ const v=$(id).value.trim(); if(v!=='') $(id).value=fmt(commaInt(v)); }));
   calcKoch();
@@ -941,7 +958,7 @@ function calcCross(){
   he.style.color = hR>=0?'#37d67a':'#ff5252';
   $('xCross').textContent=Math.abs(Math.round(cross))+' '+(Math.abs(Math.round(cross))===0?'':(cross>=0?'R':'L'));
   $('xAngle').textContent=Math.round(Math.abs(ang))+'°';
-  let note='Wind '+Math.round(wdir).toString().padStart(3,'0')+'° at '+Math.round(wspd)+' kt, '+Math.round(Math.abs(ang))+'° off the nose. '
+  let note='Wind '+String(Math.round(wdir)%360||360).padStart(3,'0')+'° at '+Math.round(wspd)+' kt, '+Math.round(Math.abs(ang))+'° off the nose. '
     +'<strong>'+Math.abs(Math.round(cross))+' kt crosswind from the '+(cross>=0?'right':'left')+'</strong>'
     +' and a <strong>'+Math.abs(Math.round(head))+' kt '+(hR>=0?'headwind':'tailwind')+'</strong>. ';
   if(hR<0) note+='Note the <strong>tailwind component</strong> — check your takeoff/landing distance and consider the reciprocal runway. ';
@@ -990,7 +1007,7 @@ function drawCross(rwy,wdir,wspd,ang,head,cross){
   }
   xc.restore();
   xc.fillStyle='#ff9d6b';xc.font='700 11px ui-monospace,Menlo,monospace';xc.textAlign='left';
-  xc.fillText(Math.abs(Math.round(cross))+' kt xwind '+(cross>=0?'→':'←'), 10, h-12);
+  xc.fillText(Math.abs(Math.round(cross))+' kt xwind'+(Math.round(cross)===0?'':cross>0?' from right':' from left'), 10, h-12);
   xc.fillStyle=head>=0?'#37d67a':'#ff5252';xc.textAlign='right';
   xc.fillText((head>=0?'headwind ':'tailwind ')+Math.abs(Math.round(head))+' kt', w-10, h-12);
 }
@@ -1000,7 +1017,7 @@ function setupCross(){
   ['xRwy','xWdir','xWspd'].forEach(id=>$(id).addEventListener('input',calcCross));
   (function(){ let drag=false;
     const toDir=e=>{ const r=xChart.getBoundingClientRect(); const px=e.clientX-r.left-r.width/2, py=e.clientY-r.top-r.height/2;
-      let deg=Math.atan2(px,-py)*180/Math.PI; const rwy=((parseFloat($('xRwy').value)||0)); let wd=rwy+deg; wd=((Math.round(wd)%360)+360)%360; return wd; };
+      let deg=Math.atan2(px,-py)*180/Math.PI; const rwy=((parseFloat($('xRwy').value)||0)); let wd=rwy+deg; wd=((Math.round(wd)%360)+360)%360||360; return wd; };
     const set=e=>{ $('xWdir').value=Math.round(toDir(e)); calcCross(); };
     xChart.addEventListener('pointerdown',e=>{drag=true;xChart.setPointerCapture(e.pointerId);set(e);});
     xChart.addEventListener('pointermove',e=>{if(drag)set(e);});
@@ -1042,8 +1059,8 @@ function setupDA(){
   $('icaoBtn').addEventListener('click',lookupICAO);
   $('geoBtn').addEventListener('click',useMyLocation);
   $('oatUnit').addEventListener('click',()=>{ const inp=$('oat'); const v=parseFloat(inp.value);
-    if(tempUnit==='C'){ tempUnit='F'; if(!isNaN(v)) inp.value=Math.round(v*9/5+32); $('oatUnit').textContent='°F'; }
-    else { tempUnit='C'; if(!isNaN(v)) inp.value=Math.round((v-32)*5/9); $('oatUnit').textContent='°C'; }
+    if(tempUnit==='C'){ tempUnit='F'; if(!isNaN(v)) inp.value=c2f(v); $('oatUnit').textContent='°F'; }
+    else { tempUnit='C'; if(!isNaN(v)) inp.value=f2c(v); $('oatUnit').textContent='°C'; }
     calcDA(); });
   $('icao').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();lookupICAO();}});
   $('icao').addEventListener('blur',()=>{ const v=$('icao').value.trim().toUpperCase(); if(v && v!==$('icao').dataset.done) lookupICAO(); });
@@ -1129,8 +1146,8 @@ function calcPAC(){
   if(isNaN(oat)){ $('pacDA').textContent='—';
     daTxt=' Add the outside air temperature to also get density altitude.'; }
   else { const da=pa+120*(oat-isaT); $('pacDA').textContent=fmt(da);
-    daTxt=' With OAT '+Math.round(pacTempU==='F'?oat*9/5+32:oat)+'°'+pacTempU+' (ISA '+(oat-isaT>=0?'+':'')+Math.round(oat-isaT)+'), density altitude is <strong>'+fmt(da)+' ft</strong> — the altitude your aircraft <em>performs</em> at.'; }
-  $('pacNote').innerHTML='PA = '+fmt(elev)+' ft + (29.92 − '+inHg.toFixed(2)+') × 1,000 = <strong>'+fmt(pa)+' ft</strong>.'+daTxt;
+    daTxt=' With OAT '+Math.round(pacTempU==='F'?oat*9/5+32:oat)+'°'+pacTempU+' (ISA '+(oat-isaT>=0?'+':'')+Math.round(oat-isaT)+' °C), density altitude is <strong>'+fmt(da)+' ft</strong> — the altitude your aircraft <em>performs</em> at.'; }
+  $('pacNote').innerHTML='PA = '+fmt(elev)+' ft + (29.92 − '+inHg.toFixed(pacUnit==='hPa'?3:2)+') × 1,000 = <strong>'+fmt(pa)+' ft</strong>.'+daTxt;
 }
 async function lookupPAC(){
   const typed=$('pacIcao').value.trim().toUpperCase(), raw=icaoFor(typed);
@@ -1147,7 +1164,7 @@ async function lookupPAC(){
   const got=[], missing=[];
   if(elevFt!=null){ $('pacElev').value=fmt(elevFt); got.push('elevation '+Math.round(elevFt).toLocaleString('en-US')+' ft'); } else missing.push('elevation');
   if(altInHg!=null){ $('pacSet').value=pacUnit==='hPa'?Math.round(altInHg/0.0295300):altInHg.toFixed(2); got.push('altimeter '+altInHg.toFixed(2)+'"'); } else missing.push('altimeter');
-  if(tempC!=null){ $('pacOat').value=pacTempU==='F'?Math.round(tempC*9/5+32):Math.round(tempC); got.push('temp '+Math.round(tempC)+'°C'); } else { $('pacOat').value=''; missing.push('temp'); }
+  if(tempC!=null){ $('pacOat').value=pacTempU==='F'?c2f(Math.round(tempC)):Math.round(tempC); got.push('temp '+Math.round(tempC)+'°C'); } else { $('pacOat').value=''; missing.push('temp'); }
   calcPAC(); wxPending(elevFt==null || altInHg==null);
   if(!got.length){
     st.className='icao-status err';
@@ -1165,8 +1182,8 @@ function setupPAC(){
     else { pacUnit='inHg'; if(!isNaN(v)) i.value=(v*0.0295300).toFixed(2); $('pacUnit').textContent='inHg'; }
     calcPAC(); });
   $('pacTempUnit').addEventListener('click',()=>{ const i=$('pacOat'); const v=parseFloat(i.value);
-    if(pacTempU==='C'){ pacTempU='F'; if(!isNaN(v)) i.value=Math.round(v*9/5+32); $('pacTempUnit').textContent='°F'; }
-    else { pacTempU='C'; if(!isNaN(v)) i.value=Math.round((v-32)*5/9); $('pacTempUnit').textContent='°C'; }
+    if(pacTempU==='C'){ pacTempU='F'; if(!isNaN(v)) i.value=c2f(v); $('pacTempUnit').textContent='°F'; }
+    else { pacTempU='C'; if(!isNaN(v)) i.value=f2c(v); $('pacTempUnit').textContent='°C'; }
     calcPAC(); });
   $('pacBtn').addEventListener('click',lookupPAC);
   $('pacIcao').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();lookupPAC();}});
@@ -1188,11 +1205,10 @@ function calcO2(){
   const Pmm=P*MMHG_PER_PA;
   const eff=20.95*P/P0;
   const po2=FIO2*Pmm;
-  const pao2=Math.max(0,FIO2*(Pmm-PH2O)-paCO2(ft)/RQ);
-  const s=spo2(pao2);
+  const {sat:s,beyond,satTxt}=bodyO2(ft,Pmm);
   const pct=Math.round(P/P0*100);
   $('o2Eff').textContent=eff.toFixed(1);
-  $('o2Spo2').textContent=Math.round(s);
+  $('o2Spo2').innerHTML=satTxt;
   $('o2Po2').textContent=Math.round(po2);
   $('o2Press').textContent=Math.round(P/100)+' hPa · '+(P/PA_PER_INHG).toFixed(2)+'"';
   const t=tuc(ft);
@@ -1200,40 +1216,38 @@ function calcO2(){
   if(ft<5000) feel='Essentially no effect for healthy people at rest.';
   else if(ft<8000) feel='Mild — slight breathlessness on exertion; night vision starts to degrade above ~5,000 ft.';
   else if(ft<10000) feel='About an airliner cabin at cruise. Noticeable on exertion; mild fatigue or headache possible after hours.';
-  else if(ft<=12500) feel='Judgment and night vision measurably degrade with time — the FAA recommends supplemental oxygen above 10,000 ft.';
+  else if(ft<=12500) feel='Night vision is reduced, and judgment can start to slip with time, especially above 12,000 ft — the FAA recommends supplemental oxygen above 10,000 ft by day.';
   else if(ft<=14000) feel='FAR 91.211 territory: required crew oxygen after 30 minutes here. Headache, fatigue, and impaired thinking are common.';
   else if(ft<18000) feel='Most unacclimatized people develop clear hypoxia symptoms — crew oxygen is required continuously above 14,000 ft.';
   else if(ft<25000) feel='Severe hypoxia. Acclimatized mountaineers function here; unacclimatized people deteriorate quickly.';
   else feel='Extreme altitude — consciousness fades rapidly without supplemental oxygen.';
-  $('o2Note').innerHTML='At <strong>'+fmt(ft)+' ft</strong> ('+fmt(ft/FT_PER_M)+' m) each breath contains <strong>'+pct+'%</strong> of the oxygen molecules it holds at sea level — like breathing <strong>'+eff.toFixed(1)+'% oxygen</strong> air. Estimated SpO₂ for an unacclimatized adult ≈ <strong>'+Math.round(s)+'%</strong>. '+feel+(t?' <strong>Time of useful consciousness ≈ '+t+'.</strong>':'');
-  drawO2(ft,s);
+  $('o2Note').innerHTML='At <strong>'+fmt(ft)+' ft</strong> ('+fmt(ft/FT_PER_M)+' m) each breath contains <strong>'+pct+'%</strong> of the oxygen molecules it holds at sea level — like breathing <strong>'+eff.toFixed(1)+'% oxygen</strong> air. Estimated SpO₂ for an unacclimatized adult '+(beyond?'is <strong>below 20%</strong>, past the range of this model':'≈ <strong>'+satTxt+'%</strong>')+'. '+feel+(t?' <strong>Time of useful consciousness ≈ '+t+'.</strong>':'');
+  drawO2(ft,s,satTxt.replace('&lt;','<'));
 }
-function drawO2(ft,sNow){
+function drawO2(ft,sNow,txt){
   const w=o2Dim.w,h=o2Dim.h,padL=44,padR=14,padT=14,padB=26,aMax=30000;
   o2c.clearRect(0,0,w,h);
   const X=a=>padL+(a/aMax)*(w-padL-padR);
-  const Y=s=>padT+(1-(s-40)/60)*(h-padT-padB);
+  const Y=s=>padT+(1-s/100)*(h-padT-padB);
   o2c.fillStyle='rgba(255,77,77,.07)';
-  o2c.fillRect(padL,Y(80),w-padL-padR,Y(40)-Y(80));
+  o2c.fillRect(padL,Y(80),w-padL-padR,Y(0)-Y(80));
   o2c.font='9px ui-monospace,Menlo,monospace';o2c.textBaseline='alphabetic';
   o2c.strokeStyle='rgba(255,255,255,.08)';o2c.fillStyle='rgba(255,255,255,.5)';o2c.lineWidth=1;
-  for(let s=50;s<=100;s+=10){ const yy=Y(s); o2c.beginPath();o2c.moveTo(padL,yy);o2c.lineTo(w-padR,yy);o2c.stroke(); o2c.fillText(s+'%',8,yy+3); }
-  for(let a=0;a<=aMax;a+=5000){ o2c.fillText((a/1000)+'k',X(a)-6,h-8); }
+  for(let s=0;s<=100;s+=20){ const yy=Y(s); o2c.beginPath();o2c.moveTo(padL,yy);o2c.lineTo(w-padR,yy);o2c.stroke(); o2c.fillText(s+'%',8,yy+3); }
+  for(let a=0;a<=aMax;a+=5000){ if(X(a)<w-78) o2c.fillText((a/1000)+'k',X(a)-6,h-8); }
   o2c.fillStyle='rgba(255,255,255,.55)';o2c.fillText('altitude ft',w-56,h-8);
   o2c.fillStyle='rgba(255,77,77,.6)';o2c.fillText('hypoxia danger',padL+6,Y(80)+11);
   o2c.strokeStyle='#7cc8ff';o2c.lineWidth=2.4;o2c.beginPath();
   for(let a=0;a<=aMax;a+=250){
-    const {P}=isa(a/FT_PER_M), Pmm=P*MMHG_PER_PA;
-    const s=spo2(Math.max(0,FIO2*(Pmm-PH2O)-paCO2(a)/RQ));
-    const xx=X(a),yy=Y(Math.max(40,s));
+    const xx=X(a),yy=Y(bodyO2(a).sat);
     if(a===0)o2c.moveTo(xx,yy);else o2c.lineTo(xx,yy);
   }
   o2c.stroke();
-  const mft=Math.max(0,Math.min(aMax,ft)), mx=X(mft), my=Y(Math.max(40,sNow));
+  const mft=Math.max(0,Math.min(aMax,ft)), mx=X(mft), my=Y(sNow);
   o2c.strokeStyle='rgba(255,255,255,.25)';o2c.setLineDash([3,3]);o2c.beginPath();o2c.moveTo(mx,h-padB);o2c.lineTo(mx,my);o2c.lineTo(padL,my);o2c.stroke();o2c.setLineDash([]);
   o2c.fillStyle='#ffb84d';o2c.shadowColor='#ffb84d';o2c.shadowBlur=10;o2c.beginPath();o2c.arc(mx,my,5,0,7);o2c.fill();o2c.shadowBlur=0;
   o2c.font='700 11px ui-monospace,Menlo,monospace';o2c.fillStyle='#ffd24d';
-  const lbl=Math.round(sNow)+'% SpO₂',tw=o2c.measureText(lbl).width;
+  const lbl=txt+'% SpO₂',tw=o2c.measureText(lbl).width;
   o2c.fillText(lbl,Math.min(mx+8,w-padR-tw),Math.max(padT+10,my-7));
 }
 function setupO2(){
@@ -1310,8 +1324,8 @@ function setupCB(){
   ['cbT','cbTd','cbElev'].forEach(id=>$(id).addEventListener('input',calcCB));
   $('cbElev').addEventListener('blur',()=>{ const v=$('cbElev').value.trim(); if(v!=='') $('cbElev').value=fmt(commaInt(v)); });
   $('cbUnit').addEventListener('click',()=>{ const t=$('cbT'),td=$('cbTd'); const tv=parseFloat(t.value),tdv=parseFloat(td.value);
-    if(cbTempU==='C'){ cbTempU='F'; if(!isNaN(tv)) t.value=Math.round(tv*9/5+32); if(!isNaN(tdv)) td.value=Math.round(tdv*9/5+32); $('cbUnit').textContent='°F'; $('cbUnit2').textContent='°F'; }
-    else { cbTempU='C'; if(!isNaN(tv)) t.value=Math.round((tv-32)*5/9); if(!isNaN(tdv)) td.value=Math.round((tdv-32)*5/9); $('cbUnit').textContent='°C'; $('cbUnit2').textContent='°C'; }
+    if(cbTempU==='C'){ cbTempU='F'; if(!isNaN(tv)) t.value=c2f(tv); if(!isNaN(tdv)) td.value=c2f(tdv); $('cbUnit').textContent='°F'; $('cbUnit2').textContent='°F'; }
+    else { cbTempU='C'; if(!isNaN(tv)) t.value=f2c(tv); if(!isNaN(tdv)) td.value=f2c(tdv); $('cbUnit').textContent='°C'; $('cbUnit2').textContent='°C'; }
     calcCB(); });
   $('cbUnit2').addEventListener('click',()=>$('cbUnit').click());
   calcCB();
@@ -1322,6 +1336,8 @@ function setupCB(){
 let isadTempU='C';
 function calcISADev(){
   const pa=commaInt($('isadPa').value);
+  if(pa>65617){ ['isadTemp','isadTempF','isadDev'].forEach(id=>{ $(id).textContent='—'; });
+    $('isadNote').textContent='This calculator covers the standard atmosphere up to 65,617 ft (20 km).'; return; }
   const t=isaTempC(pa);
   $('isadTemp').textContent=t.toFixed(1);
   $('isadTempF').textContent=(t*9/5+32).toFixed(1);
@@ -1329,21 +1345,20 @@ function calcISADev(){
   if(isadTempU==='F'&&!isNaN(oat)) oat=(oat-32)*5/9;
   if(isNaN(oat)){ $('isadDev').textContent='—';
     $('isadNote').innerHTML=(pa>36089
-      ? 'ISA temperature at '+fmt(pa)+' ft is <strong>'+t.toFixed(1)+' °C</strong> — above the tropopause (36,089 ft) the standard atmosphere holds a constant −56.5 °C.'
-      : 'ISA temperature at '+fmt(pa)+' ft = 15 − 1.98 × '+(pa/1000).toFixed(1)+' = <strong>'+t.toFixed(1)+' °C</strong>.')
+      ? 'ISA temperature at '+fmt(pa)+' ft is <strong>'+t.toFixed(1)+' °C</strong> — from the tropopause (36,089 ft) to about 65,600 ft the standard atmosphere holds a constant −56.5 °C.'
+      : 'ISA temperature at '+fmt(pa)+' ft = 15 − 1.98 × '+(+(pa/1000).toFixed(3))+' = <strong>'+t.toFixed(1)+' °C</strong>.')
       +' Add your outside air temperature to get the deviation.'; return; }
-  const dev=oat-t;
-  $('isadDev').textContent='ISA'+(dev>=0?'+':'−')+Math.abs(Math.round(dev));
-  const da=pa+120*dev;
-  $('isadNote').innerHTML='ISA temperature at '+fmt(pa)+' ft is <strong>'+t.toFixed(1)+' °C</strong>; your OAT is '+(dev>=0?'<strong>'+Math.round(dev)+' °C warmer</strong>':'<strong>'+Math.abs(Math.round(dev))+' °C colder</strong>')+' — that’s <strong>ISA'+(dev>=0?'+':'−')+Math.abs(Math.round(dev))+'</strong>. Density altitude becomes ≈ <strong>'+fmt(da)+' ft</strong>'+(dev>0?' (worse performance than standard)':dev<0?' (better performance than standard)':'')+'.';
+  const dev=oat-t, d=Math.round(dev)||0, isaTxt='ISA'+(d>=0?'+':'−')+Math.abs(d), da=pa+120*dev;
+  $('isadDev').textContent=isaTxt;
+  $('isadNote').innerHTML='ISA temperature at '+fmt(pa)+' ft is <strong>'+t.toFixed(1)+' °C</strong>; your OAT is '+(d===0?'<strong>within half a degree of standard</strong>':'<strong>'+Math.abs(d)+' °C '+(d>0?'warmer':'colder')+'</strong>')+' — that’s <strong>'+isaTxt+'</strong>. Density altitude becomes ≈ <strong>'+fmt(da)+' ft</strong>'+(d>0?' (worse performance than standard)':d<0?' (better performance than standard)':'')+'.';
 }
 function setupISADev(){
   if(!$('isadTemp')) return false;
   ['isadPa','isadOat'].forEach(id=>$(id).addEventListener('input',calcISADev));
   $('isadPa').addEventListener('blur',()=>{ const v=$('isadPa').value.trim(); if(v!=='') $('isadPa').value=fmt(commaInt(v)); });
   $('isadUnit').addEventListener('click',()=>{ const i=$('isadOat'); const v=parseFloat(i.value);
-    if(isadTempU==='C'){ isadTempU='F'; if(!isNaN(v)) i.value=Math.round(v*9/5+32); $('isadUnit').textContent='°F'; }
-    else { isadTempU='C'; if(!isNaN(v)) i.value=Math.round((v-32)*5/9); $('isadUnit').textContent='°C'; }
+    if(isadTempU==='C'){ isadTempU='F'; if(!isNaN(v)) i.value=c2f(v); $('isadUnit').textContent='°F'; }
+    else { isadTempU='C'; if(!isNaN(v)) i.value=f2c(v); $('isadUnit').textContent='°C'; }
     calcISADev(); });
   calcISADev();
   return true;
@@ -1358,19 +1373,19 @@ function calcFZ(){
     $('fzNote').innerHTML='Enter the surface temperature to estimate the freezing level.'; return; }
   const tC=fzTempU==='F'?(raw-32)*5/9:raw;
   if(tC<=0){ $('fzMsl').textContent=fmt(elev); $('fzAgl').textContent='0';
-    $('fzNote').innerHTML='It’s already at or below freezing at the surface — expect <strong>ice from the ground up</strong>. Structural icing is possible in any visible moisture.'; return; }
+    $('fzNote').innerHTML='It’s already at or below freezing at the surface, so structural icing is possible from the ground up <strong>in any visible moisture</strong>. A warmer layer can still sit aloft (an inversion, or a freezing-rain setup), so check winds &amp; temps aloft (FB) and freezing-level graphics.'; return; }
   const agl=tC/2*1000;
   const msl=elev+agl;
   $('fzMsl').textContent=fmt(msl); $('fzAgl').textContent=fmt(agl);
-  $('fzNote').innerHTML='Freezing level ≈ <strong>'+fmt(agl)+' ft above the field</strong> ('+fmt(msl)+' ft MSL) using the standard ~2 °C per 1,000 ft lapse rate. Real lapse rates vary — inversions, warm layers, and frontal zones can move the 0 °C level thousands of feet. Verify with winds &amp; temps aloft (FB) and freezing-level graphics before flight in visible moisture.';
+  $('fzNote').innerHTML='Freezing level ≈ <strong>'+fmt(agl)+' ft above the field</strong> ('+fmt(msl)+' ft MSL) using the standard ~2 °C per 1,000 ft lapse rate. Real lapse rates vary — dry, well-mixed air can put the 0 °C level well below this estimate, and inversions, warm layers, and frontal zones can move it thousands of feet. Verify with winds &amp; temps aloft (FB) and freezing-level graphics before flight in visible moisture.';
 }
 function setupFZ(){
   if(!$('fzMsl')) return false;
   ['fzT','fzElev'].forEach(id=>$(id).addEventListener('input',calcFZ));
   $('fzElev').addEventListener('blur',()=>{ const v=$('fzElev').value.trim(); if(v!=='') $('fzElev').value=fmt(commaInt(v)); });
   $('fzUnit').addEventListener('click',()=>{ const i=$('fzT'); const v=parseFloat(i.value);
-    if(fzTempU==='C'){ fzTempU='F'; if(!isNaN(v)) i.value=Math.round(v*9/5+32); $('fzUnit').textContent='°F'; }
-    else { fzTempU='C'; if(!isNaN(v)) i.value=Math.round((v-32)*5/9); $('fzUnit').textContent='°C'; }
+    if(fzTempU==='C'){ fzTempU='F'; if(!isNaN(v)) i.value=c2f(v); $('fzUnit').textContent='°F'; }
+    else { fzTempU='C'; if(!isNaN(v)) i.value=f2c(v); $('fzUnit').textContent='°C'; }
     calcFZ(); });
   calcFZ();
   return true;
@@ -1386,22 +1401,23 @@ function calcTAS(){
   const isaT=isaTempC(pa);
   const dev=(isNaN(oat)?isaT:oat)-isaT;
   const da=pa+120*dev;
-  const sigma=isa(Math.max(-600,da)/FT_PER_M).rho/RHO0;
-  const tas=cas/Math.sqrt(sigma);
   const Tk=(isNaN(oat)?isaT:oat)+273.15;
+  const sigma=isa(pa/FT_PER_M).P*M/(R*Tk)/RHO0;
+  const tas=cas/Math.sqrt(sigma);
   const mach=tas*0.514444/Math.sqrt(1.4*287.05*Tk);
   $('tasOut').textContent=Math.round(tas);
   $('tasDa').textContent=fmt(da);
   $('tasMach').textContent=mach.toFixed(2);
-  $('tasNote').innerHTML='At <strong>'+fmt(da)+' ft density altitude</strong> the air is '+Math.round((1-sigma)*100)+'% less dense than sea level, so '+Math.round(cas)+' kt calibrated reads ≈ <strong>'+Math.round(tas)+' kt true</strong> (TAS = CAS ÷ √σ). Rule of thumb — add ~2% per 1,000 ft: ≈ '+Math.round(cas*(1+0.02*Math.max(0,da)/1000))+' kt. Groundspeed = TAS ± wind.';
+  $('tasNote').innerHTML='At <strong>'+fmt(da)+' ft density altitude</strong> the air is '+Math.abs(Math.round((1-sigma)*100))+'% '+(sigma>1?'more':'less')+' dense than sea level, so '+Math.round(cas)+' kt calibrated reads ≈ <strong>'+Math.round(tas)+' kt true</strong> (TAS = CAS ÷ √σ). Rule of thumb — add ~2% per 1,000 ft: ≈ '+Math.round(cas*(1+0.02*Math.max(0,da)/1000))+' kt. Groundspeed = TAS ± wind.'
+    +((cas>200 || pa>18000)?' <strong>Above about 200 kt or FL180</strong> compressibility matters, and this simple formula reads high.':'');
 }
 function setupTAS(){
   if(!$('tasOut')) return false;
   ['tasCas','tasPa','tasOat'].forEach(id=>$(id).addEventListener('input',calcTAS));
   $('tasPa').addEventListener('blur',()=>{ const v=$('tasPa').value.trim(); if(v!=='') $('tasPa').value=fmt(commaInt(v)); });
   $('tasUnit').addEventListener('click',()=>{ const i=$('tasOat'); const v=parseFloat(i.value);
-    if(tasTempU==='C'){ tasTempU='F'; if(!isNaN(v)) i.value=Math.round(v*9/5+32); $('tasUnit').textContent='°F'; }
-    else { tasTempU='C'; if(!isNaN(v)) i.value=Math.round((v-32)*5/9); $('tasUnit').textContent='°C'; }
+    if(tasTempU==='C'){ tasTempU='F'; if(!isNaN(v)) i.value=c2f(v); $('tasUnit').textContent='°F'; }
+    else { tasTempU='C'; if(!isNaN(v)) i.value=f2c(v); $('tasUnit').textContent='°C'; }
     calcTAS(); });
   calcTAS();
   return true;
@@ -1426,6 +1442,7 @@ function setupPV(){
   return true;
 }
 
+document.querySelectorAll('#oat,#kOat,#pacOat,#cbT,#cbTd,#isadOat,#fzT,#tasOat').forEach(e=>{ e.step='any'; e.inputMode='decimal'; });
 const hasExplorer=setupExplorer();
 const hasDA=setupDA();
 const hasCabin=setupCabin();

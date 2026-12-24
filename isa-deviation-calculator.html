@@ -97,7 +97,7 @@
     <h2>ISA deviation formula</h2>
     <p class="desc">The International Standard Atmosphere assumes 15&nbsp;°C at sea level, cooling 1.98&nbsp;°C per 1,000 ft up to the tropopause. Every performance chart is built on it — and today's air never matches it. Enter an altitude to get the ISA temperature, add your OAT to get the deviation ("ISA+10"), and see what it does to your <a href="/">density altitude</a>.</p>
     <p class="desc">Use pressure altitude for chart work (set 29.92 or use the <a href="/pressure-altitude-calculator">pressure altitude calculator</a>); indicated altitude is close enough for a quick estimate.</p>
-    <p class="desc"><strong>ISA temp = 15&nbsp;°C − 1.98&nbsp;°C per 1,000 ft of pressure altitude</strong> (−56.5&nbsp;°C above 36,089 ft).</p>
+    <p class="desc"><strong>ISA temp = 15&nbsp;°C − 1.98&nbsp;°C per 1,000 ft of pressure altitude</strong> (−56.5&nbsp;°C from 36,089 ft to about 65,600 ft).</p>
     <p class="desc"><strong>ISA deviation = OAT − ISA temp.</strong> Example: 25&nbsp;°C at 5,000 ft → ISA 5&nbsp;°C → ISA+20.</p>
     <p class="desc">ISA deviation is the heart of density altitude: roughly 120 ft of density altitude for every °C above standard. Our guide walks through <a href="/learn/density-altitude">how to calculate density altitude</a> step by step.</p>
   </section>
@@ -143,7 +143,7 @@
       <details class="faq-item"><summary>What does ISA+10 mean?</summary>
       <p class="a">The outside air is 10&nbsp;°C warmer than the standard atmosphere predicts for that altitude. ISA+10 at 6,000 ft means an OAT of about +13&nbsp;°C instead of the standard +3&nbsp;°C — and roughly 1,200 ft of extra density altitude.</p></details>
       <details class="faq-item"><summary>Does ISA deviation change aircraft performance?</summary>
-      <p class="a">Yes — it's the temperature half of density altitude. Warmer than ISA means thinner air: longer takeoff rolls, weaker climb, reduced engine power, and higher true airspeed for the same indicated. Colder than ISA improves all of them.</p></details>
+      <p class="a">Yes — it's the temperature half of density altitude. Warmer than ISA means thinner air: longer takeoff rolls, weaker climb, reduced engine power, and higher true airspeed for the same indicated. Colder than ISA does the opposite.</p></details>
       <details class="faq-item"><summary>Should I use indicated or pressure altitude for ISA calculations?</summary>
       <p class="a">Strictly, pressure altitude — ISA is defined against the standard 29.92 datum, and performance charts expect it. Below the transition altitude the difference is usually a few hundred feet, so indicated altitude gives a fine estimate when you don't have the altimeter setting handy.</p></details>
     </div>
@@ -177,7 +177,7 @@
   <footer>
     <h4>How the numbers are computed</h4>
     <div class="calcrefs">
-      <div><b>ISA temperature</b> — <code>15 − 1.98 × (altitude ÷ 1,000) °C</code> in the troposphere; −56.5 °C above the tropopause (~36,089 ft). Deviation = OAT − ISA temp.</div>
+      <div><b>ISA temperature</b> — <code>15 − 1.98 × (altitude ÷ 1,000) °C</code> in the troposphere; −56.5 °C from the tropopause (~36,089 ft) to about 65,600 ft. Deviation = OAT − ISA temp.</div>
       <div><b>Density altitude</b> — <code>DA = PA + 120·(OAT − ISA&nbsp;temp)</code>.</div>
       <div><b>Atmosphere</b> — International Standard Atmosphere (ISA): the barometric formula in the troposphere and the isothermal layer above the tropopause.</div>
       <div><b>References</b> — ICAO Standard Atmosphere (Doc 7488), FAA <i>Pilot's Handbook of Aeronautical Knowledge</i> (FAA-H-8083-25).</div>
@@ -220,7 +220,7 @@
   "mainEntity": [
     {"@type":"Question","name":"How do you calculate ISA temperature at altitude?","acceptedAnswer":{"@type":"Answer","text":"Start at 15 °C and subtract about 2 °C per 1,000 feet (precisely 1.98 °C) up to the tropopause near 36,000 feet, where temperature holds at −56.5 °C. At 10,000 feet: 15 − 20 = about −5 °C."}},
     {"@type":"Question","name":"What does ISA+10 mean?","acceptedAnswer":{"@type":"Answer","text":"The outside air is 10 °C warmer than the standard atmosphere predicts for that altitude. ISA+10 at 6,000 feet means an OAT of about +13 °C instead of the standard +3 °C — and roughly 1,200 feet of extra density altitude."}},
-    {"@type":"Question","name":"Does ISA deviation change aircraft performance?","acceptedAnswer":{"@type":"Answer","text":"Yes — it is the temperature half of density altitude. Warmer than ISA means thinner air: longer takeoff rolls, weaker climb, reduced engine power, and higher true airspeed for the same indicated airspeed. Colder than ISA improves all of them."}},
+    {"@type":"Question","name":"Does ISA deviation change aircraft performance?","acceptedAnswer":{"@type":"Answer","text":"Yes — it is the temperature half of density altitude. Warmer than ISA means thinner air: longer takeoff rolls, weaker climb, reduced engine power, and higher true airspeed for the same indicated airspeed. Colder than ISA does the opposite."}},
     {"@type":"Question","name":"Should I use indicated or pressure altitude for ISA calculations?","acceptedAnswer":{"@type":"Answer","text":"Strictly, pressure altitude — ISA is defined against the standard 29.92 datum, and performance charts expect it. Below the transition altitude the difference is usually a few hundred feet, so indicated altitude gives a fine estimate when the altimeter setting is not handy."}}
   ]
 }

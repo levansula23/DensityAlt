@@ -1,6 +1,6 @@
 // Live density altitude badge for any airport.
 //   /badge/KLXV.svg[?theme=light]   image badge (works anywhere an <img> does)
-//   /badge/KLXV.png[?theme=light]   the same badge as a PNG, for email (Gmail and Outlook drop SVG)
+//   /badge/KLXV.png[?theme=light]   the same badge as a PNG, for email (some apps don't show SVG)
 //   /badge/KLXV.json                the numbers behind it
 //   /embed/KLXV[?theme=light]       small HTML card for an <iframe>
 const { stationWx } = require("../lib/wxcore");
@@ -55,7 +55,7 @@ function send(statusCode, kind, body, maxAge) {
     headers: {
       "content-type": type,
       "cache-control": maxAge ? `public, max-age=${maxAge}` : "no-store",
-      "netlify-cdn-cache-control": maxAge ? `public, durable, s-maxage=${maxAge}, stale-while-revalidate=${maxAge * 2}` : "no-store",
+      "netlify-cdn-cache-control": maxAge ? `public, durable, s-maxage=${maxAge}, stale-while-revalidate=60` : "no-store",
       "access-control-allow-origin": "*",
       ...(kind === "html" ? {} : { "x-robots-tag": "noindex" }),
     },

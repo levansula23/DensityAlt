@@ -13,11 +13,11 @@
 <meta property="og:site_name" content="DensityAlt">
 <meta property="og:url" content="https://densityalt.com/takeoff-landing-distance">
 <meta property="og:title" content="Takeoff & Landing Distance at Density Altitude">
-<meta property="og:description" content="How much longer is your takeoff and landing roll when it's high and hot? Interactive runway diagram + climb-rate penalty. Free, no signup.">
+<meta property="og:description" content="How much longer are your takeoff and landing distances when it's high and hot? Interactive runway diagram + climb-rate penalty. Free, no signup.">
 <meta property="og:image" content="https://densityalt.com/og-image.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Takeoff & Landing Distance at Density Altitude">
-<meta name="twitter:description" content="How much longer is your takeoff and landing roll when it's high and hot? Interactive runway diagram + climb-rate penalty. Free, no signup.">
+<meta name="twitter:description" content="How much longer are your takeoff and landing distances when it's high and hot? Interactive runway diagram + climb-rate penalty. Free, no signup.">
 <meta name="twitter:image" content="https://densityalt.com/og-image.png">
 <link rel="stylesheet" href="/styles.css">
 </head>
@@ -82,6 +82,7 @@
       <div class="field">
         <label for="kProp">Propeller</label>
         <div class="in"><select id="kProp"><option value="fixed">Fixed-pitch</option><option value="cs">Constant-speed</option></select></div>
+        <div class="field-hint">The constant-speed setting is DensityAlt’s own adjustment (about 13% less takeoff penalty and slightly less climb loss). The FAA Koch chart has no propeller setting; choose Fixed-pitch to follow the chart.</div>
       </div>
     </div>
     <div class="da-grid" style="margin-top:18px">
@@ -106,7 +107,7 @@
     <div class="da-out">
       <div class="out"><div class="lbl">Takeoff Increase</div><div class="v"><span id="kToPct">+197%</span></div></div>
       <div class="out"><div class="lbl">Landing Increase</div><div class="v"><span id="kLdPct">+31%</span></div></div>
-      <div class="out"><div class="lbl">Climb Rate Change</div><div class="v" style="color:var(--bad)"><span id="kRocPct">−68%</span> <span style="font-size:14px;color:var(--ink-dim)">(<span id="kRocOut">227</span> fpm)</span></div></div>
+      <div class="out"><div class="lbl">Climb Rate Change</div><div class="v" style="color:var(--bad)"><span id="kRocPct">−71%</span> <span style="font-size:14px;color:var(--ink-dim)">(<span id="kRocOut">205</span> fpm)</span></div></div>
     </div>
     <canvas id="kChart" class="box" width="900" height="240"></canvas>
     <p class="cap" style="margin:8px 0 0">Runway view — the bars show your <span style="color:#ff6a45">takeoff</span> and <span style="color:#7cf">landing</span> distances at density altitude; the dashed line marks the sea-level figure.</p>
@@ -123,7 +124,7 @@
       <details class="faq-item"><summary>What is the Koch chart?</summary>
       <p class="a">The Koch chart is an FAA-recommended graphical tool that estimates how much takeoff distance (to clear a 50-ft obstacle) increases and rate of climb decreases as pressure altitude and temperature rise. This calculator is an interactive version of it, extended to also estimate landing distance. It is an approximation for when POH data isn't handy — always defer to your POH.</p></details>
       <details class="faq-item"><summary>How much does climb rate drop with density altitude?</summary>
-      <p class="a">Roughly <strong>7–8% per 1,000&nbsp;ft</strong> of density altitude for a normally-aspirated airplane. At ~9,800&nbsp;ft DA a 500&nbsp;fpm sea-level climb drops to ~130&nbsp;fpm. Climb is usually what you feel first on a hot, high day.</p></details>
+      <p class="a">On the FAA Koch chart, climb rate falls about <strong>7–8% per 1,000&nbsp;ft</strong> of density altitude on average out to about 10,000&nbsp;ft, and faster than that at first. Your airplane may lose less: check the POH. At ~9,800&nbsp;ft DA a 500&nbsp;fpm sea-level climb drops to ~120&nbsp;fpm (the FAA Koch chart example). Climb is usually what you feel first on a hot, high day.</p></details>
     </div>
   </section>
 
@@ -160,10 +161,10 @@
       <div><b>Density altitude</b> — <code>PA = elev + (29.92 − altimeter)·1000</code>, then <code>DA = PA + 120·(OAT − ISA&nbsp;temp)</code>.</div>
       <div><b>Takeoff &amp; landing page</b> — this page finds density altitude from air density directly, <code>DA = 145,426·(1 − σ<sup>0.235</sup>)</code>, rather than the 120&nbsp;ft/°C rule above, so it reads a few percent lower on hot days (about 7,800 vs. 7,988&nbsp;ft for a 5,000&nbsp;ft field at 30&nbsp;°C).</div>
       <div><b>Horsepower</b> — Gagg–Farrar relation <code>HP ≈ rated·(1.132σ − 0.132)</code>, σ = density ratio at your density altitude; turbos hold rated power to a critical altitude.</div>
-      <div><b>Power curve</b> — parabolic drag polar <code>C_D = C_D0 + C_L²/(πAR·e)</code>; power required = drag × TAS. The region of reversed command is the band from stall up to the minimum-power speed. Drag values are representative estimates and V-speeds (Vs, Va, Vno, Vne) are typical published figures — check your POH; the climb readout is idealized (constant ~80% prop efficiency) and optimistic at low speed.</div>
+      <div><b>Power curve</b> — parabolic drag polar <code>C_D = C_D0 + C_L²/(πAR·e)</code>; power required = drag × TAS. The region of reversed command is the band from stall up to the minimum-power speed. Drag values are representative estimates and V-speeds (Vs, Va, Vno, Vne) are the aircraft handbooks’ calibrated figures — check your POH; the climb readout is idealized (constant ~80% prop efficiency) and optimistic at low speed.</div>
       <div><b>Cabin altitude</b> — <code>cabin_P = min(sea level, ambient + ΔP)</code> inverted to an altitude; ΔP is a representative maximum pressure differential for each type; exact limits vary by variant.</div>
       <div><b>Data sources</b> — bundled ~260 airports (offline elevation) plus <code>aviationweather.gov</code> METAR for live temp/altimeter (via a same-origin proxy), falling back to the nearest METAR within 25&nbsp;nm, then to <code>open-meteo.com</code> current weather by coordinates, for fields without a current METAR of their own.</div>
-      <div><b>References</b> — FAA <i>Pilot's Handbook of Aeronautical Knowledge</i> (FAA-H-8083-25) and <i>Airplane Flying Handbook</i> (FAA-H-8083-3) for density altitude, the FAR&nbsp;91.211 oxygen rules, and the power curve / region of reversed command; J.D.&nbsp;Anderson, <i>Introduction to Flight</i> (parabolic drag polar, power-required = drag&nbsp;×&nbsp;TAS); the alveolar gas equation and Severinghaus SpO₂ relation, with acute-exposure SaO₂ figures from high-altitude physiology literature (e.g. J.B.&nbsp;West). Power-curve V-speeds and the narrow trainer reversed-command band cross-checked against Van's Air Force, GoFly, and Boldmethod.</div>
+      <div><b>References</b> — FAA <i>Pilot's Handbook of Aeronautical Knowledge</i> (FAA-H-8083-25) and <i>Airplane Flying Handbook</i> (FAA-H-8083-3) for density altitude, the FAR&nbsp;91.211 oxygen rules, and the power curve / region of reversed command; J.D.&nbsp;Anderson, <i>Introduction to Flight</i> (parabolic drag polar, power-required = drag&nbsp;×&nbsp;TAS); the alveolar gas equation and Severinghaus SpO₂ relation, with acute-exposure SaO₂ figures from high-altitude physiology literature (e.g. J.B.&nbsp;West). Power-curve V-speeds from the aircraft handbooks (Cessna 152 and 172S, Piper Archer, Diamond DA40, Cirrus SR22).</div>
     </div>
     <p class="disclaim">Educational models for healthy unacclimatized adults at acute exposure. Real SpO₂ varies with fitness, acclimatization, and individual physiology. Not for medical or operational flight-planning use.</p>
     <p class="ghsrc"><strong>Open source.</strong> DensityAlt is built in the open — <a href="https://github.com/levansula23/DensityAlt" target="_blank" rel="noopener">view the code on GitHub</a> to see exactly how every number is computed.</p>
@@ -191,7 +192,7 @@
     "Takeoff-distance increase at density altitude",
     "Landing-distance increase at density altitude",
     "Rate-of-climb decrease at altitude",
-    "Interactive runway diagram of takeoff vs landing roll",
+    "Interactive runway diagram of takeoff vs landing distance",
     "Fixed-pitch and constant-speed propeller models",
     "Interactive FAA Koch chart"
   ]
@@ -204,9 +205,9 @@
   "@type": "FAQPage",
   "mainEntity": [
     {"@type":"Question","name":"How much does takeoff distance increase with density altitude?","acceptedAnswer":{"@type":"Answer","text":"A lot, and non-linearly. At about 6,000 ft pressure altitude and 100 degrees F (roughly 9,800 ft density altitude), takeoff distance increases about 230% over a sea-level standard day — an airplane that needs 1,000 ft to clear a 50-ft obstacle at sea level needs about 3,300 ft. This is the FAA Koch chart example. That percentage applies to the distance over a 50-ft obstacle, not the shorter ground roll, so plan with the 50-ft figure and confirm against your POH and the runway available."}},
-    {"@type":"Question","name":"How much does landing distance increase with density altitude?","acceptedAnswer":{"@type":"Answer","text":"Landing distance grows roughly in proportion to density ratio — about 3.5% per 1,000 ft of density altitude. The cause is true airspeed: at altitude your true airspeed at touchdown is higher for the same indicated approach speed, so you carry more energy and roll farther. At 9,800 ft density altitude a 1,200 ft sea-level landing becomes roughly 1,620 ft."}},
+    {"@type":"Question","name":"How much does landing distance increase with density altitude?","acceptedAnswer":{"@type":"Answer","text":"Roughly 3.5% per 1,000 ft of density altitude. The cause is true airspeed: at altitude your true airspeed at touchdown is higher for the same indicated approach speed, so you carry more energy and roll farther. At 9,800 ft density altitude a 1,200 ft sea-level landing becomes roughly 1,620 ft."}},
     {"@type":"Question","name":"What is the Koch chart?","acceptedAnswer":{"@type":"Answer","text":"The Koch chart is an FAA-recommended graphical tool that estimates how much takeoff distance (to clear a 50-ft obstacle) increases and rate of climb decreases as pressure altitude and temperature rise. You connect temperature and pressure altitude with a line and read the percentages in the center. This calculator is an interactive version of it, extended to include landing distance. It is an approximation for when POH performance data is unavailable."}},
-    {"@type":"Question","name":"How much does climb rate drop with density altitude?","acceptedAnswer":{"@type":"Answer","text":"Rate of climb falls roughly 7 to 8 percent per 1,000 ft of density altitude for a normally-aspirated airplane. At about 9,800 ft density altitude a 500 fpm sea-level climb drops to roughly 130 fpm. Climb performance is usually what pilots notice first on a hot, high day."}}
+    {"@type":"Question","name":"How much does climb rate drop with density altitude?","acceptedAnswer":{"@type":"Answer","text":"On the FAA Koch chart, rate of climb falls about 7 to 8 percent per 1,000 ft of density altitude on average out to about 10,000 ft, and faster than that at first. Your airplane may lose less: check the POH. At about 9,800 ft density altitude a 500 fpm sea-level climb drops to roughly 120 fpm (the FAA Koch chart example). Climb performance is usually what pilots notice first on a hot, high day."}}
   ]
 }
 </script>

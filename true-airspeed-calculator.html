@@ -6,7 +6,7 @@
 <meta name="robots" content="index, follow, max-image-preview:large">
 <meta name="theme-color" content="#05070f">
 <title>True Airspeed Calculator — TAS from IAS &amp; Altitude</title>
-<meta name="description" content="Convert indicated/calibrated airspeed to true airspeed from pressure altitude and temperature — exact density-ratio math plus the 2% per 1,000 ft rule.">
+<meta name="description" content="Convert indicated/calibrated airspeed to true airspeed from pressure altitude and temperature — density-ratio math plus the 2% per 1,000 ft rule.">
 <link rel="canonical" href="https://densityalt.com/true-airspeed-calculator">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <meta property="og:type" content="website">
@@ -107,7 +107,7 @@
     <p class="desc">Uses pressure altitude (29.92 set — or compute it with the <a href="/pressure-altitude-calculator">pressure altitude calculator</a>) and outside air temperature. IAS is assumed equal to CAS — close for most cruise regimes.</p>
     <p class="desc">Educational estimates only — <strong>not for flight planning or dispatch.</strong> Fly your POH numbers.</p>
     <p class="desc"><strong>TAS = CAS ÷ √σ</strong>, where σ is the density ratio — the air density at your <a href="/">density altitude</a> divided by sea-level density. The airspeed indicator is a pressure gauge calibrated for sea-level air; at altitude the same true speed produces less dynamic pressure, so the needle reads low. Dividing by √σ undoes that.</p>
-    <p class="desc"><strong>The rule of thumb:</strong> add roughly <strong>2% per 1,000 ft</strong> of altitude. At 8,000 ft, 120 KIAS ≈ 120 × 1.16 ≈ 139 KTAS. The exact math usually lands a few knots lower than the rule — both are shown above so you can see the spread.</p>
+    <p class="desc"><strong>The rule of thumb:</strong> add roughly <strong>2% per 1,000 ft</strong> of altitude. At 8,000 ft, 120 KIAS ≈ 120 × 1.16 ≈ 139 KTAS. The density-ratio math usually lands a few knots lower than the rule — both are shown above so you can see the spread.</p>
     <p class="desc"><strong>Why it matters:</strong> flight planning runs on TAS (groundspeed = TAS ± wind), cruise tables quote TAS, and the gap between IAS and TAS is exactly why "high density altitude approaches feel fast" — your groundspeed is higher at the same indicated speed. That's also the link to <a href="/learn/density-altitude-takeoff-performance">density altitude's effect on takeoff and landing</a>.</p>
     <div class="tablewrap"><table class="reftable">
       <tr><th>Pressure altitude (ISA)</th><th>120 KIAS ≈ TAS</th><th>σ (density ratio)</th></tr>
@@ -181,7 +181,7 @@
   "@type": "WebApplication",
   "name": "DensityAlt True Airspeed Calculator",
   "url": "https://densityalt.com/true-airspeed-calculator",
-  "description": "True airspeed calculator: TAS from indicated/calibrated airspeed, pressure altitude, and temperature via the exact density ratio, plus density altitude and Mach number.",
+  "description": "True airspeed calculator: TAS from indicated/calibrated airspeed, pressure altitude, and temperature via the density ratio, plus density altitude and Mach number.",
   "applicationCategory": "EducationalApplication",
   "operatingSystem": "Any (web browser)",
   "browserRequirements": "Requires JavaScript",
@@ -190,7 +190,7 @@
   "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
   "featureList": [
     "TAS from IAS/CAS, pressure altitude, and OAT",
-    "Exact density-ratio calculation with rule-of-thumb comparison",
+    "Density-ratio calculation with rule-of-thumb comparison",
     "Density altitude output",
     "Mach number",
     "Celsius and Fahrenheit input"

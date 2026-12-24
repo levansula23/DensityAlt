@@ -1,4 +1,4 @@
-// SVG -> PNG for the badge, so it shows in email apps (Gmail and Outlook drop SVG images).
+// SVG -> PNG for the badge, so it shows in email apps (some do not show SVG images).
 // Uses the vendored resvg WebAssembly build and three subset Inter weights, so the result
 // is the same on any machine and needs no npm install.
 const fs = require("fs");

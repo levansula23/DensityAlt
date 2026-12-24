@@ -12,7 +12,7 @@
 
 ## License
 
-The **code** is released under the [MIT License](LICENSE) — reuse it, learn from it, build on it.
+The **code** is released under the [MIT License](LICENSE) — reuse it, learn from it, build on it. Two bundled parts in `netlify/lib/` keep their own licences: resvg (MPL 2.0) and the Inter fonts (SIL Open Font License).
 
 The **"DensityAlt" name, logo, favicon, and Open Graph image are not covered by the MIT license** and remain trademarks/brand assets of their owner. If you fork this, please ship it under your own name and branding.
 
@@ -24,7 +24,7 @@ The **"DensityAlt" name, logo, favicon, and Open Graph image are not covered by 
 - **Atmosphere & hypoxia explorer**: drag an aircraft up a 0–65,000 ft column and watch pressure, density, temperature, oxygen pressure and blood-oxygen saturation (SpO₂) move together.
 - **Pressure altitude**, **ISA deviation** (with an ISA table), **true airspeed**, **cloud base**, **freezing level**, **crosswind** and **pivotal altitude**.
 - **Oxygen at altitude**: effective oxygen and estimated SpO₂ by altitude.
-- **Cabin altitude**: pressurized cabin altitude from each aircraft's maximum pressure differential.
+- **Cabin altitude**: the lowest cabin altitude a representative maximum pressure differential can hold.
 - **Takeoff & landing distance**: Koch-chart style estimate of the density altitude penalty.
 - **Horsepower at altitude** and **power curve & region of reversed command**.
 
@@ -55,7 +55,8 @@ The **"DensityAlt" name, logo, favicon, and Open Graph image are not covered by 
 - FAA *Pilot's Handbook of Aeronautical Knowledge* (FAA-H-8083-25) and *Airplane Flying Handbook* (FAA-H-8083-3) — density altitude, the FAR 91.211 oxygen rules, and the power curve / region of reversed command.
 - J.D. Anderson, *Introduction to Flight* — parabolic drag polar and the power-required curve.
 - Alveolar gas equation + Severinghaus SpO₂ relation, with acute-exposure SaO₂ figures from high-altitude physiology literature (e.g. J.B. West).
-- Power-curve V-speeds and the narrow trainer reversed-command band cross-checked against Van's Air Force, GoFly, and Boldmethod.
+- Power-curve V-speeds from the aircraft handbooks (Cessna 152 and 172S, Piper Archer, Diamond DA40, Cirrus SR22), in calibrated knots.
+- FAA *Density Altitude* pamphlet (FAA-P-8740-2) — the Koch chart behind the takeoff tool.
 
 ## Contributing
 

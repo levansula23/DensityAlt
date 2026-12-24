@@ -95,9 +95,9 @@
 
   <section class="da" id="how">
     <h2>How pivotal altitude works</h2>
-    <p class="desc">In eights on pylons there's one altitude where your wingtip reference line stays pinned to the pylon — the pivotal altitude. It depends only on groundspeed: <strong>GS² ÷ 11.3</strong>. Enter your groundspeed to get it in feet AGL (and MSL over your terrain), then read why it keeps changing as the wind swings your groundspeed around the turn.</p>
+    <p class="desc">In eights on pylons there's one altitude where your visual reference line — from your eye, parallel to the airplane's lateral axis — stays pinned to the pylon: the pivotal altitude. It depends only on groundspeed: <strong>GS² ÷ 11.3</strong>. Enter your groundspeed to get it in feet AGL (and MSL over your terrain), then read why it keeps changing as the wind swings your groundspeed around the turn.</p>
     <p class="desc">Groundspeed, not airspeed — that's the whole trick of the maneuver. Add your terrain elevation to see the MSL altitude to fly.</p>
-    <p class="desc"><strong>Pivotal altitude (ft AGL) = groundspeed² ÷ 11.3</strong> with groundspeed in knots (÷ 15 for mph). At 100 kt that's 885 ft AGL; at 110 kt, 1,071 ft. The physics: at exactly this height, your angular rate around the pylon matches the rate the pylon's bearing changes, so the lateral reference line appears frozen on it.</p>
+    <p class="desc"><strong>Pivotal altitude (ft AGL) = groundspeed² ÷ 11.3</strong> with groundspeed in knots (÷ 15 for mph). At 100 kt that's 885 ft AGL; at 110 kt, 1,071 ft. The physics (in still air): at exactly this height, the line from your eyes down to the pylon slopes at the same angle as your bank. Height ÷ radius = tan(bank) = V² ÷ (g × radius), so the radius cancels and height = V² ÷ g.</p>
     <h3>Pivotal altitude chart</h3>
     <div class="tablewrap"><table class="reftable">
       <tr><th>Groundspeed</th><th>Pivotal altitude</th></tr>
@@ -107,9 +107,9 @@
       <tr><td><b>120 kt</b></td><td>1,274 ft AGL</td></tr>
       <tr><td><b>130 kt</b></td><td>1,496 ft AGL</td></tr>
     </table></div>
-    <p class="desc"><strong>Why you're always climbing or descending:</strong> the wind changes your groundspeed continuously around the pylon — fastest on the downwind side, slowest upwind. Since pivotal altitude tracks GS², you climb as you accelerate through the downwind side and descend as you slow on the upwind side. The visual cue closes the loop: if the pylon appears to move <em>ahead</em> of your wingtip reference line, you're <strong>above</strong> the pivotal altitude for your current groundspeed — descend. If the pylon appears to fall <em>behind</em> the line, you're <strong>below</strong> it — climb.</p>
-    <p class="desc">Commercial-checkride staple: examiners love asking for the pivotal altitude at your entry groundspeed. Compute a table for your typical maneuvering speeds before the ride — and remember your entry altitude also has to respect minimum-safe-altitude rules over the terrain. High-elevation practice areas change your <a href="/">density altitude</a> and the true airspeed behind any groundspeed — cross-check with the <a href="/true-airspeed-calculator">TAS calculator</a> on hot days.</p>
-    <p class="desc">High, hot practice areas raise the true airspeed behind every groundspeed. Our guide explains <a href="/learn/density-altitude">how to calculate density altitude</a>.</p>
+    <p class="desc"><strong>Why you're always climbing or descending:</strong> the wind changes your groundspeed continuously around the pylon — fastest when heading downwind, slowest when heading upwind. Since pivotal altitude tracks GS², you climb as you accelerate turning toward a downwind heading and descend as you slow turning toward an upwind heading. The visual cue closes the loop: if the pylon appears to move <em>ahead</em> of your visual reference line, you're <strong>above</strong> the pivotal altitude for your current groundspeed — descend. If the pylon appears to fall <em>behind</em> the line, you're <strong>below</strong> it — climb.</p>
+    <p class="desc">Commercial-checkride staple: examiners love asking for the pivotal altitude at your entry groundspeed. Compute a table for your typical maneuvering speeds before the ride — and remember your entry altitude also has to respect minimum-safe-altitude rules over the terrain. High-elevation practice areas raise your <a href="/">density altitude</a>, so the same indicated airspeed gives a higher true airspeed and groundspeed — cross-check with the <a href="/true-airspeed-calculator">TAS calculator</a> on hot days.</p>
+    <p class="desc">High, hot practice areas raise your true airspeed, and so your groundspeed and pivotal altitude, at the same indicated airspeed. Our guide explains <a href="/learn/density-altitude">how to calculate density altitude</a>.</p>
   </section>
 
   <section class="da faq" id="faq">
@@ -118,9 +118,9 @@
       <details class="faq-item"><summary>How do you calculate pivotal altitude?</summary>
       <p class="a">Square the groundspeed in knots and divide by 11.3 to get feet AGL (with mph, divide by 15). At 100 kt groundspeed: 100² ÷ 11.3 ≈ 885 ft AGL. Add terrain elevation for the MSL altitude to fly.</p></details>
       <details class="faq-item"><summary>Why does pivotal altitude change during eights on pylons?</summary>
-      <p class="a">Because it depends on groundspeed squared, and wind changes your groundspeed around each pylon — highest downwind, lowest upwind. You continuously descend into the upwind side and climb on the downwind side to stay on the pivotal altitude.</p></details>
+      <p class="a">Because it depends on groundspeed squared, and wind changes your groundspeed around each pylon — highest when heading downwind, lowest when heading upwind. You climb as you turn downwind and descend as you turn into the wind to stay on the pivotal altitude.</p></details>
       <details class="faq-item"><summary>What do I do if the pylon moves ahead of my reference line?</summary>
-      <p class="a">The pylon appearing to move ahead means you are above the pivotal altitude for your current groundspeed — descend. If the pylon drifts behind the line, you are below pivotal altitude — climb. It ties back to the wind: groundspeed builds on the downwind side, raising the pivotal altitude, so you find yourself below it, the pylon starts slipping behind the line, and you climb.</p></details>
+      <p class="a">The pylon appearing to move ahead means you are above the pivotal altitude for your current groundspeed — descend. If the pylon drifts behind the line, you are below pivotal altitude — climb. It ties back to the wind: groundspeed builds as you turn downwind, raising the pivotal altitude, so you find yourself below it, the pylon starts slipping behind the line, and you climb.</p></details>
       <details class="faq-item"><summary>Does bank angle or airspeed affect pivotal altitude?</summary>
       <p class="a">No — only groundspeed. Bank angle determines how far from the pylon you fly (steeper bank, closer pylon), and indicated airspeed matters only through the groundspeed it produces with the wind. That's what makes the maneuver such a good test of wind awareness.</p></details>
     </div>
@@ -154,7 +154,7 @@
   <footer>
     <h4>How the numbers are computed</h4>
     <div class="calcrefs">
-      <div><b>Pivotal altitude</b> — <code>GS² ÷ 11.3</code> ft AGL with groundspeed in knots (<code>GS² ÷ 15</code> in mph): derived from equating the turn's angular rate to the pylon bearing rate, g ≈ 32.2 ft/s².</div>
+      <div><b>Pivotal altitude</b> — <code>GS² ÷ 11.3</code> ft AGL with groundspeed in knots (<code>GS² ÷ 15</code> in mph): derived by setting the line-of-sight angle down to the pylon equal to the bank angle in a coordinated turn (h/R = V²/gR, so h = V²/g), g ≈ 32.2 ft/s².</div>
       <div><b>References</b> — FAA <i>Airplane Flying Handbook</i> (FAA-H-8083-3), Chapter 7 (eights on pylons and pivotal altitude).</div>
     </div>
     <p class="disclaim">Educational tool. Fly the maneuver per the Airplane Flying Handbook, your POH, and applicable minimum-safe-altitude rules.</p>
@@ -180,7 +180,7 @@
   "author": {"@type": "Person", "name": "Levan Sulakvelidze", "description": "Instrument-rated private pilot", "sameAs": ["https://www.linkedin.com/in/levansula", "https://www.instagram.com/levansula/", "https://github.com/levansula23"]},
   "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
   "featureList": [
-    "Pivotal altitude from groundspeed (knots or mph)",
+    "Pivotal altitude from groundspeed in knots, with the mph equivalent shown",
     "Feet AGL and MSL output",
     "Groundspeed reference table",
     "Eights-on-pylons technique notes"
@@ -194,7 +194,7 @@
   "@type": "FAQPage",
   "mainEntity": [
     {"@type":"Question","name":"How do you calculate pivotal altitude?","acceptedAnswer":{"@type":"Answer","text":"Square the groundspeed in knots and divide by 11.3 to get feet AGL (with mph, divide by 15). At 100 knots groundspeed: 100² ÷ 11.3 ≈ 885 feet AGL. Add terrain elevation for the MSL altitude to fly."}},
-    {"@type":"Question","name":"Why does pivotal altitude change during eights on pylons?","acceptedAnswer":{"@type":"Answer","text":"Because it depends on groundspeed squared, and wind changes your groundspeed around each pylon — highest downwind, lowest upwind. You continuously descend into the upwind side and climb on the downwind side to stay on the pivotal altitude."}},
+    {"@type":"Question","name":"Why does pivotal altitude change during eights on pylons?","acceptedAnswer":{"@type":"Answer","text":"Because it depends on groundspeed squared, and wind changes your groundspeed around each pylon — highest when heading downwind, lowest when heading upwind. You climb as you turn downwind and descend as you turn into the wind to stay on the pivotal altitude."}},
     {"@type":"Question","name":"What do I do if the pylon moves ahead of my reference line?","acceptedAnswer":{"@type":"Answer","text":"The pylon appearing to move ahead means you are above the pivotal altitude for your current groundspeed — descend. If the pylon drifts behind the line, you are below pivotal altitude — climb."}},
     {"@type":"Question","name":"Does bank angle or airspeed affect pivotal altitude?","acceptedAnswer":{"@type":"Answer","text":"No — only groundspeed. Bank angle determines how far from the pylon you fly, and indicated airspeed matters only through the groundspeed it produces with the wind. That is what makes eights on pylons such a good test of wind awareness."}}
   ]

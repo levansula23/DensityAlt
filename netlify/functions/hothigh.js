@@ -19,7 +19,7 @@ exports.handler = async () => {
     headers: {
       "content-type": "application/json; charset=utf-8",
       "cache-control": "public, max-age=300",
-      "netlify-cdn-cache-control": ok ? "public, durable, s-maxage=600, stale-while-revalidate=1200" : "no-store",
+      "netlify-cdn-cache-control": ok ? "public, durable, s-maxage=600, stale-while-revalidate=60" : "no-store",
       "access-control-allow-origin": "*",
     },
     body: JSON.stringify({ updated: new Date().toISOString(), count: stations.length, total: STATIONS.length, stations }),

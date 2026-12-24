@@ -61,7 +61,7 @@
   <header class="hero rd-hero">
     <div class="kicker">Free aviation &amp; aerospace calculators</div>
     <h1>Oxygen at Altitude <span>Calculator</span></h1>
-    <p class="rd-lede">Enter any altitude and see the <b>effective oxygen percentage</b> in each breath, plus estimated blood oxygen (SpO₂).</p>
+    <p class="rd-lede">Enter any altitude up to 40,000 ft and see the <b>effective oxygen percentage</b> in each breath, plus estimated blood oxygen (SpO₂).</p>
     <span class="rd-disc" title="DensityAlt is educational only">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
       Educational only — always fly your POH &amp; current weather
@@ -107,9 +107,9 @@
 
   <section class="da" id="how-it-works">
     <h2>Why there's less oxygen at altitude (it's not the percentage)</h2>
-    <p class="desc">The air is always about 21% oxygen — but with less pressure pushing it into your lungs, every breath at altitude delivers fewer oxygen molecules. Enter any altitude (or tap Denver, Everest, or a jet cabin) to see the air pressure, the <strong>effective oxygen percentage</strong>, and an estimated <strong>blood oxygen saturation (SpO₂)</strong> for an unacclimatized adult. For the full physics-to-physiology chain, drag an aircraft up the <a href="/atmosphere-explorer">atmosphere &amp; hypoxia explorer</a>.</p>
-    <p class="desc">Type an altitude or tap a preset — drag the marker on the chart to explore. SpO₂ estimates are for healthy, unacclimatized adults at acute exposure.</p>
-    <p class="desc"><strong>The oxygen fraction of air stays at 20.9% from sea level to the stratosphere.</strong> What falls is the air pressure — at 10,000 ft it's about 69% of sea level, at Everest's summit about 31%. Fewer air molecules per breath means proportionally fewer oxygen molecules, so breathing at altitude feels like breathing air with a lower oxygen percentage at sea level. That equivalent number is the <strong>effective oxygen percentage</strong> this calculator reports.</p>
+    <p class="desc">The air is always about 21% oxygen — but with less pressure pushing it into your lungs, every breath at altitude delivers fewer oxygen molecules. Enter any altitude up to 40,000&nbsp;ft (or tap Denver, Everest, or a jet cabin) to see the air pressure, the <strong>effective oxygen percentage</strong>, and an estimated <strong>blood oxygen saturation (SpO₂)</strong> for an unacclimatized adult. For the full physics-to-physiology chain, drag an aircraft up the <a href="/atmosphere-explorer">atmosphere &amp; hypoxia explorer</a>.</p>
+    <p class="desc">Type an altitude or tap a preset — drag the marker on the chart to explore. SpO₂ estimates are for healthy, unacclimatized adults at acute exposure. The SpO₂ figure is only estimated up to 30,000&nbsp;ft; above that it is shown as &lt;20%.</p>
+    <p class="desc"><strong>The oxygen fraction of air stays at 20.9% from sea level to the stratosphere.</strong> What falls is the air pressure — at 10,000 ft it's about 69% of sea level, and at the height of Everest's summit about 31% in the standard atmosphere (about 33% as measured there). Fewer air molecules per breath means proportionally fewer oxygen molecules, so breathing at altitude feels like breathing air with a lower oxygen percentage at sea level. That equivalent number is the <strong>effective oxygen percentage</strong> this calculator reports.</p>
     <p class="desc">Your blood doesn't track it linearly. Hemoglobin holds ~90%+ saturation until the oxygen partial pressure drops past a knee in the oxygen–hemoglobin dissociation curve, then falls off fast — that's why you feel roughly fine at 8,000 ft, degraded at 15,000 ft, and lose useful consciousness in minutes at 25,000 ft. Watch that S-curve move in real time in the <a href="/atmosphere-explorer">atmosphere &amp; hypoxia explorer</a>.</p>
   </section>
 
@@ -127,6 +127,7 @@
       <tr><td><b>25,000 ft</b></td><td>"Death zone" begins ~26,000 ft</td><td>37%</td><td><b>7.8%</b></td><td>~50%</td></tr>
       <tr><td><b>29,032 ft</b></td><td>Everest summit</td><td>31%</td><td><b>6.5%</b></td><td>~24%</td></tr>
     </table></div>
+    <p class="desc">Pressures are standard-atmosphere values; actual pressure on high mountains at low latitudes, especially in summer, is usually somewhat higher.</p>
     <p class="desc">SpO₂ is a model estimate for a healthy, <em>unacclimatized</em> adult at rest on acute exposure — individuals vary by several points, and climbers acclimatize over weeks and run meaningfully higher. Values calibrated to published acute-exposure data (see footer).</p>
   </section>
 
@@ -134,7 +135,7 @@
     <h2>For pilots: when the FAA says you need oxygen</h2>
     <div class="tablewrap"><table class="reftable">
       <tr><th>Cabin pressure altitude</th><th>FAR 91.211 requirement</th></tr>
-      <tr><td><b>12,500 – 14,000 ft</b></td><td>Required flight crew must use O₂ for the portion of flight over 30 minutes</td></tr>
+      <tr><td><b>12,500 – 14,000 ft</b></td><td>Required flight crew must use O₂ for any time at those altitudes beyond 30 minutes</td></tr>
       <tr><td><b>Above 14,000 ft</b></td><td>Required flight crew must use O₂ the entire time</td></tr>
       <tr><td><b>Above 15,000 ft</b></td><td>Every occupant must be <em>provided</em> supplemental O₂</td></tr>
     </table></div>
@@ -150,9 +151,9 @@
       <details class="faq-item"><summary>What is the oxygen level on an airliner?</summary>
       <p class="a">Airliner cabins are pressurized to a cabin altitude of roughly 6,000–8,000 ft at cruise, an effective oxygen percentage of about 15.6–16.8%. That's why a long flight can leave you tired and slightly headachy — the calculator puts your SpO₂ at roughly 90–93% instead of 98%.</p></details>
       <details class="faq-item"><summary>At what altitude do pilots need supplemental oxygen?</summary>
-      <p class="a">Under FAR 91.211, required crew use oxygen above 12,500 ft cabin pressure altitude when that portion of the flight exceeds 30 minutes, continuously above 14,000 ft, and every occupant must be provided oxygen above 15,000 ft. The FAA additionally recommends it above 10,000 ft by day and 5,000 ft at night.</p></details>
+      <p class="a">Under FAR 91.211, required crew use oxygen for any time beyond 30 minutes at cabin pressure altitudes above 12,500 ft, continuously above 14,000 ft, and every occupant must be provided oxygen above 15,000 ft. The FAA additionally recommends it above 10,000 ft by day and 5,000 ft at night.</p></details>
       <details class="faq-item"><summary>What is the oxygen level at the top of Mount Everest?</summary>
-      <p class="a">At 29,032 ft the pressure is only about 31% of sea level — an effective oxygen percentage near 6.5%. An unacclimatized person would lose useful consciousness within about one to three minutes; climbers survive through weeks of acclimatization, and most still use bottled oxygen.</p></details>
+      <p class="a">At 29,032 ft the standard atmosphere gives about 31% of sea-level pressure — an effective oxygen percentage near 6.5%. Pressure measured on the summit is a little higher, about 33%, or roughly 7% effective oxygen. An unacclimatized person would lose useful consciousness within about one to three minutes; climbers survive through weeks of acclimatization, and most still use bottled oxygen.</p></details>
       <details class="faq-item"><summary>Is 88% SpO₂ normal at high altitude?</summary>
       <p class="a">Readings in the high 80s are common for visitors above ~10,000 ft and usually improve over days of acclimatization. But numbers that would be alarming at sea level still warrant attention at altitude — descend and seek medical advice for symptoms like severe headache, ataxia, or breathlessness at rest. This tool is educational, not medical guidance.</p></details>
     </div>
@@ -232,8 +233,8 @@
   "mainEntity": [
     {"@type":"Question","name":"How much oxygen is there at 10,000 feet?","acceptedAnswer":{"@type":"Answer","text":"The air is still 20.9% oxygen, but at 10,000 feet the pressure is only about 69% of sea level — so each breath delivers about 69% of the oxygen molecules, equivalent to breathing 14.4% oxygen at sea level. The calculator estimates about 87% SpO2 there for a healthy, unacclimatized adult."}},
     {"@type":"Question","name":"What is the oxygen level on an airliner?","acceptedAnswer":{"@type":"Answer","text":"Airliner cabins are pressurized to a cabin altitude of roughly 6,000–8,000 feet at cruise, an effective oxygen percentage of about 15.6–16.8%. That is why a long flight can leave you tired and slightly headachy — the calculator puts your SpO2 at roughly 90–93% instead of 98%."}},
-    {"@type":"Question","name":"At what altitude do pilots need supplemental oxygen?","acceptedAnswer":{"@type":"Answer","text":"Under FAR 91.211, required crew use oxygen above 12,500 feet cabin pressure altitude when that portion of the flight exceeds 30 minutes, continuously above 14,000 feet, and every occupant must be provided oxygen above 15,000 feet. The FAA additionally recommends oxygen above 10,000 feet by day and 5,000 feet at night."}},
-    {"@type":"Question","name":"What is the oxygen level at the top of Mount Everest?","acceptedAnswer":{"@type":"Answer","text":"At 29,032 feet the pressure is only about 31% of sea level — an effective oxygen percentage near 6.5%. An unacclimatized person would lose useful consciousness within about one to three minutes; climbers survive through weeks of acclimatization, and most still use bottled oxygen."}},
+    {"@type":"Question","name":"At what altitude do pilots need supplemental oxygen?","acceptedAnswer":{"@type":"Answer","text":"Under FAR 91.211, required crew use oxygen for any time beyond 30 minutes at cabin pressure altitudes above 12,500 feet, continuously above 14,000 feet, and every occupant must be provided oxygen above 15,000 feet. The FAA additionally recommends oxygen above 10,000 feet by day and 5,000 feet at night."}},
+    {"@type":"Question","name":"What is the oxygen level at the top of Mount Everest?","acceptedAnswer":{"@type":"Answer","text":"At 29,032 feet the standard atmosphere gives about 31% of sea-level pressure — an effective oxygen percentage near 6.5%. Pressure measured on the summit is a little higher, about 33%, or roughly 7% effective oxygen. An unacclimatized person would lose useful consciousness within about one to three minutes; climbers survive through weeks of acclimatization, and most still use bottled oxygen."}},
     {"@type":"Question","name":"Is 88% SpO2 normal at high altitude?","acceptedAnswer":{"@type":"Answer","text":"Readings in the high 80s are common for visitors above about 10,000 feet and usually improve over days of acclimatization. But numbers that would be alarming at sea level still warrant attention at altitude — descend and seek medical advice for symptoms like severe headache, ataxia, or breathlessness at rest."}}
   ]
 }

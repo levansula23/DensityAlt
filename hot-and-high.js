@@ -185,7 +185,7 @@
       '<td class="rk">' + rank + '</td>' +
       '<td><a class="hh-ap" href="' + calcUrl(s.icao) + '"><b>' + esc(s.icao) + '</b><span>' + esc(s.name) + '</span></a>' +
         '<span class="hh-city">' + place(s) + '</span>' +
-        '<span class="hh-meta">' + num(s.elevFt) + ' ft · ' + temp + ' · ' + alt + ' · ' + obs + (hasObs ? ', ' + shortAge(m) : '') + '</span></td>' +
+        '<span class="hh-meta">' + num(s.elevFt) + ' ft · ' + temp + ' · ' + alt + ' · ' + obs + (hasObs ? ', <span' + (stale ? ' style="color:var(--warn)"' : '') + '>' + shortAge(m) + '</span>' : '') + '</span></td>' +
       '<td class="n c-el">' + num(s.elevFt) + ' ft</td>' +
       '<td class="n c-tp">' + temp + '</td>' +
       '<td class="n c-al">' + alt + '</td>' +
