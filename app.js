@@ -296,26 +296,39 @@ function wxBoxURL(a0,o0,a1,o1){ const b=[a0,o0,a1,o1].map(v=>v.toFixed(2)).join(
   return HOSTED ? '/api/wx?src=metar&bbox='+b : 'https://aviationweather.gov/api/data/metar?bbox='+b+'&format=json'; }
 
 const NEAR_NM=25, LAPSE_C_PER_FT=0.00198;
+// A station that goes quiet keeps returning its last report, sometimes for days, so check the age of every report.
+const METAR_MAX_AGE_S=3*3600;
+const obsAgeS=t=>t?Math.max(0,Date.now()/1000-t):Infinity;
+function ageText(s){ const m=Math.round(s/60), h=Math.floor(m/60);
+  return m<60?m+' min':h<10?h+' h '+(m%60)+' min':h<48?h+' h':Math.round(h/24)+' days'; }
+function obsText(t){ return 'observed '+new Date(t*1000).toISOString().slice(11,16)+'Z, '+ageText(obsAgeS(t))+' ago'; }
 function distNm(a1,o1,a2,o2){ const r=Math.PI/180;
   const h=Math.pow(Math.sin((a2-a1)*r/2),2)+Math.cos(a1*r)*Math.cos(a2*r)*Math.pow(Math.sin((o2-o1)*r/2),2);
   return 2*3440.065*Math.asin(Math.min(1,Math.sqrt(h))); }
 function altimFromSurface(hPa,elevM){ return Math.pow(Math.pow(hPa-0.3,0.190284)+8.4228807e-5*elevM,1/0.190284)*0.0295300; }
 
+// null = the call failed, even after a retry; [] = the service answered and has nothing for this request.
+async function wxJSON(url){
+  for(const ms of [7500,5000]){
+    try{ const r=await fetchT(url,ms); if(r.status===204 || r.status===400) return [];
+      if(r.ok){ const t=await r.text(); return t?JSON.parse(t):[]; } }catch(e){}
+  }
+  return null;
+}
+
+// Nearest current METAR; null if there is none within range, undefined if the feed didn't answer.
 async function nearestMetar(lat,lon,skip){
   const dA=NEAR_NM/60, dO=dA/Math.max(0.3,Math.cos(lat*Math.PI/180));
-  try{
-    const r=await fetchT(wxBoxURL(lat-dA,lon-dO,lat+dA,lon+dO),5000);
-    const d=r.ok?await r.json():null; if(!Array.isArray(d)) return null;
-    const now=Date.now()/1000; let best=null;
-    for(const m of d){
-      if(m.altim==null || m.lat==null || m.lon==null || m.icaoId===skip) continue;
-      if(m.obsTime && now-m.obsTime>3*3600) continue;
-      const nm=distNm(lat,lon,m.lat,m.lon);
-      if(nm<=NEAR_NM && (!best || nm<best.nm)) best={ id:m.icaoId, name:m.name?m.name.trim():'', nm,
-        elevFt:m.elev!=null?m.elev*FT_PER_M:null, tempC:m.temp!=null?m.temp:null, altInHg:m.altim*0.0295300 };
-    }
-    return best;
-  }catch(e){ return null; }
+  const d=await wxJSON(wxBoxURL(lat-dA,lon-dO,lat+dA,lon+dO)); if(!Array.isArray(d)) return undefined;
+  let best=null;
+  for(const m of d){
+    if(m.altim==null || m.lat==null || m.lon==null || m.icaoId===skip) continue;
+    if(obsAgeS(m.obsTime)>METAR_MAX_AGE_S) continue;
+    const nm=distNm(lat,lon,m.lat,m.lon);
+    if(nm<=NEAR_NM && (!best || nm<best.nm)) best={ id:m.icaoId, name:m.name?m.name.trim():'', nm, obsTime:m.obsTime,
+      elevFt:m.elev!=null?m.elev*FT_PER_M:null, tempC:m.temp!=null?m.temp:null, altInHg:m.altim*0.0295300 };
+  }
+  return best;
 }
 
 async function modelWxAt(lat,lon){
@@ -342,7 +355,7 @@ async function nearbyWx(lat,lon,elevFt,tempC,altInHg,skip){
     tempAdjusted=Math.abs(dh)>=500; tempC=met.tempC+(tempAdjusted?dh*LAPSE_C_PER_FT:0); from.temp=met.id; }
   if(altInHg==null && mod && mod.altInHg!=null){ altInHg=mod.altInHg; from.altimeter='model'; }
   if(tempC==null && mod && mod.tempC!=null){ tempC=mod.tempC; from.temp='model'; }
-  return { elevFt, tempC, altInHg, met, mod, from, tempAdjusted };
+  return { elevFt, tempC, altInHg, met, mod, from, tempAdjusted, feedDown:met===undefined };
 }
 
 function wxSourceNote(w){
@@ -350,8 +363,8 @@ function wxSourceNote(w){
   ['temp','altimeter'].forEach(k=>{ const s=w.from[k]; if(s) (by[s]=by[s]||[]).push(k); });
   const parts=[];
   for(const s in by){ const f=by[s].join(' &amp; ');
-    parts.push(s==='model' ? f+' from a weather model (no METAR within '+NEAR_NM+' nm)'
-      : f+' from nearest METAR <strong>'+s+'</strong>'+(w.met.name?' · '+w.met.name:'')+', '+Math.max(1,Math.round(w.met.nm))+' nm'); }
+    parts.push(s==='model' ? f+' from a weather model ('+(w.feedDown?'the METAR feed didn’t answer':'no current METAR within '+NEAR_NM+' nm')+')'
+      : f+' from nearest METAR <strong>'+s+'</strong>'+(w.met.name?' · '+w.met.name:'')+', '+Math.max(1,Math.round(w.met.nm))+' nm away, '+obsText(w.met.obsTime)); }
   let s=parts.length?' '+parts.join('; ').replace(/^./,c=>c.toUpperCase())+'.':'';
   if(w.tempAdjusted) s+=' '+w.met.id+' reports '+Math.round(w.met.tempC)+'°C at '+fmt(w.met.elevFt)+' ft — adjusted to this elevation.';
   if(w.from.altimeter==='model') s+=' Model altimeter is an estimate: pressure altitude typically ±200 ft, more at very high fields.';
@@ -363,56 +376,69 @@ function icaoFor(id){ return /^[A-Z0-9]{3}$/.test(id) && AIRPORTS[id]==null ? 'K
 const NOT_US_HINT=' Outside the lower 48, enter the 4-letter ICAO code (e.g. PANC, PHNL).';
 
 async function wxFetchStation(raw){
-  let elevFt=AIRPORTS[raw]!=null?AIRPORTS[raw]:null, tempC=null, altInHg=null, name=null, lat=null, lon=null, stnElevFt=null;
+  let elevFt=AIRPORTS[raw]!=null?AIRPORTS[raw]:null, tempC=null, altInHg=null, name=null, lat=null, lon=null, stnElevFt=null, obsTime=null, oldObs=null;
 
-  try{
-    const r=await fetchT(wxURL('metar',raw),5000);
-    if(r.ok){ const d=await r.json(); if(d && d[0]){
-      if(d[0].name) name=d[0].name.trim();
-      if(d[0].elev!=null) stnElevFt=d[0].elev*FT_PER_M;
-      if(d[0].temp!=null) tempC=d[0].temp;
-      if(d[0].altim!=null) altInHg=d[0].altim*0.0295300;
-      if(d[0].lat!=null){ lat=d[0].lat; lon=d[0].lon; }
-    }}
-  }catch(e){}
-
-  if(elevFt==null || lat==null){
-    try{
-      const r=await fetchT(wxURL('airport',raw),5000);
-      if(r.ok){ const d=await r.json(); if(d && d[0]){
-        if(elevFt==null && d[0].elev!=null) elevFt=d[0].elev*FT_PER_M;
-        if(!name && d[0].name) name=d[0].name.trim();
-        if(lat==null && d[0].lat!=null){ lat=d[0].lat; lon=d[0].lon; }
-      } }
-    }catch(e){}
+  const askApt=()=>wxJSON(wxURL('airport',raw));
+  let [mets,apts]=await Promise.all([wxJSON(wxURL('metar',raw)), elevFt==null?askApt():null]);
+  const m=mets && mets[0];
+  if(m){
+    if(m.name) name=m.name.trim();
+    if(m.elev!=null) stnElevFt=m.elev*FT_PER_M;
+    if(m.lat!=null){ lat=m.lat; lon=m.lon; }
+    if(obsAgeS(m.obsTime)>METAR_MAX_AGE_S) oldObs=m.obsTime;
+    else { obsTime=m.obsTime; if(m.temp!=null) tempC=m.temp; if(m.altim!=null) altInHg=m.altim*0.0295300; }
   }
 
-  if(elevFt==null) elevFt=stnElevFt;
+  if(apts==null && lat==null) apts=await askApt();
+  const a=apts && apts[0];
+  if(a){
+    if(elevFt==null && a.elev!=null) elevFt=a.elev*FT_PER_M;
+    if(!name && a.name) name=a.name.trim();
+    if(lat==null && a.lat!=null){ lat=a.lat; lon=a.lon; }
+  }
+
+  let elevNote='';
+  if(elevFt==null && stnElevFt!=null){ elevFt=stnElevFt; elevNote=' Elevation is the weather station’s, which can differ from the field’s.'; }
   if(lat==null && COORDS[raw]){ lat=COORDS[raw][0]; lon=COORDS[raw][1]; }
 
-  let note='', estimated=false;
+  // caution: the numbers aren't this field's own current report, so the status line isn't shown as a plain OK
+  let note='', caution=false;
+  if(tempC!=null || altInHg!=null) note=' METAR '+obsText(obsTime)+'.';
+  if(oldObs){ note=' '+raw+'’s own last report is '+ageText(obsAgeS(oldObs))+' old, so it isn’t used.'; caution=true; }
   if((tempC==null || altInHg==null) && lat!=null && lon!=null){
-    const w=await nearbyWx(lat,lon,elevFt,tempC,altInHg,raw);
-    tempC=w.tempC; altInHg=w.altInHg; note=wxSourceNote(w); estimated=w.from.altimeter==='model';
+    // if this field's own call failed, let the area search pick its report up
+    const w=await nearbyWx(lat,lon,elevFt,tempC,altInHg,mets?raw:null);
+    tempC=w.tempC; altInHg=w.altInHg; note+=wxSourceNote(w); if(w.from.altimeter==='model') caution=true;
   }
+  note+=elevNote;
 
-  return {elevFt,tempC,altInHg,name,note,estimated};
+  return {elevFt,tempC,altInHg,name,note,caution};
 }
+
+// The newest lookup wins: a slow answer for one airport must not overwrite the next one's.
+// wxBusy also stops one tap from looking up twice (the field's blur and the button's click both fire).
+let wxTok=0, wxBusy='';
+// Fade the result while its numbers aren't this airport's yet: during a lookup, and after one that came back incomplete.
+function wxPending(on){ document.querySelectorAll('.rd-result,#daNote,#pacNote').forEach(e=>e.classList.toggle('pending',on)); }
 
 async function lookupICAO(){
   const typed=$('icao').value.trim().toUpperCase(), raw=icaoFor(typed);
+  if(raw && raw===wxBusy) return;
   if(raw!==typed) $('icao').value=$('icao').dataset.k=raw;
   $('icao').dataset.done=raw;
   const st=$('icaoStatus');
   if(!raw){ st.className='icao-status'; st.textContent=''; return; }
+  const tok=++wxTok; wxBusy=raw; wxPending(true);
   st.className='icao-status loading'; st.innerHTML='<span class="spin"></span>Looking up '+raw+' — fetching live elevation, temperature &amp; altimeter…';
   if(HOSTED && history.replaceState){ const u=new URL(location.href); u.searchParams.set('icao',raw); history.replaceState(null,'',u); }
-  const {elevFt,tempC,altInHg,name,note,estimated}=await wxFetchStation(raw);
+  const {elevFt,tempC,altInHg,name,note,caution}=await wxFetchStation(raw);
+  if(tok!==wxTok) return;
+  wxBusy='';
   const got=[], missing=[];
   if(elevFt!=null){ $('elev').value=fmt(elevFt); got.push('elevation '+Math.round(elevFt).toLocaleString('en-US')+' ft'); } else missing.push('elevation');
   if(tempC!=null){ $('oat').value=(tempUnit==='F')?Math.round(tempC*9/5+32):Math.round(tempC); got.push('temp '+Math.round(tempC)+'°C'); } else missing.push('temp');
   if(altInHg!=null){ $('altim').value=altInHg.toFixed(2); got.push('altimeter '+altInHg.toFixed(2)+'"'); } else missing.push('altimeter');
-  calcDA();
+  calcDA(); wxPending(missing.length>0);
 
   if(!got.length){
     st.className='icao-status err';
@@ -425,29 +451,34 @@ async function lookupICAO(){
     st.className='icao-status '+(noElev?'err':'info');
     msg+=' No live '+missing.join(' & ')+' published for this field — enter '+(missing.length>1?'them':'it')+' manually.';
   }
-  else st.className='icao-status '+(estimated?'info':'ok');
+  else st.className='icao-status '+(caution?'info':'ok');
   st.innerHTML=msg;
 }
 
 function useMyLocation(){
   const st=$('icaoStatus');
   if(!navigator.geolocation){ st.className='icao-status err'; st.textContent='Geolocation isn’t available in this browser.'; return; }
+  const tok=++wxTok; wxBusy=''; wxPending(true);
   st.className='icao-status loading'; st.innerHTML='<span class="spin"></span>Getting your location…';
   navigator.geolocation.getCurrentPosition(async pos=>{
+    if(tok!==wxTok) return;
     const lat=pos.coords.latitude, lon=pos.coords.longitude, got=[], missing=[];
     st.innerHTML='<span class="spin"></span>Finding the nearest METAR &amp; your elevation…';
     const w=await nearbyWx(lat,lon,null,null,null,null);
+    if(tok!==wxTok) return;
     const elevFt=w.elevFt, fieldId=w.from.elevation!=='model'?w.from.elevation:null;
     if(elevFt!=null){ $('elev').value=fmt(elevFt); got.push('elevation '+fmt(elevFt)+' ft'+(fieldId?' ('+fieldId+' field)':'')); } else missing.push('elevation');
     if(w.tempC!=null){ const c=w.tempC; $('oat').value=(tempUnit==='F')?Math.round(c*9/5+32):Math.round(c); got.push('temp '+Math.round(c)+'°C'); } else missing.push('temp');
     if(w.altInHg!=null){ $('altim').value=w.altInHg.toFixed(2); got.push('altimeter '+w.altInHg.toFixed(2)+'"'); } else missing.push('altimeter');
-    calcDA();
+    calcDA(); wxPending(missing.length>0);
     if(!got.length){ st.className='icao-status err'; st.textContent='Got your location, but couldn’t fetch its data — enter values manually.'; return; }
     let msg='Current conditions at your location ('+lat.toFixed(2)+', '+lon.toFixed(2)+') — set '+got.join(', ')+'.'+wxSourceNote(w);
     if(missing.length){ st.className='icao-status err'; msg+=' Couldn’t get '+missing.join(' &amp; ')+' — set '+(missing.length>1?'those':'it')+' manually.'; }
     else st.className='icao-status '+(w.from.altimeter==='model'?'info':'ok');
     st.innerHTML=msg;
   }, err=>{
+    if(tok!==wxTok) return;
+    wxPending(false);
     st.className='icao-status err';
     st.textContent = (err && err.code===1) ? 'Location permission denied — type the values, or use the ICAO lookup.' : 'Couldn’t get your location (needs a secure HTTPS connection once hosted) — enter values manually.';
   }, {timeout:8000, maximumAge:600000});
@@ -1026,10 +1057,10 @@ function setupDA(){
   daChart=$('daChart'); if(!daChart) return false;
   dac=daChart.getContext('2d'); daDim=fit(daChart,dac);
   document.querySelectorAll('.apchip').forEach(c=>c.addEventListener('click',()=>{ $('icao').value=c.dataset.icao; lookupICAO(); }));
-  ['elev','oat','altim'].forEach(id=>$(id).addEventListener('input',calcDA));
+  ['elev','oat','altim'].forEach(id=>$(id).addEventListener('input',()=>{ wxPending(false); calcDA(); }));
   (function(){ let drag=false;
     const toOAT=e=>{ const r=daChart.getBoundingClientRect(),padL=46,padR=14; let f=(e.clientX-r.left-padL)/(r.width-padL-padR); f=Math.max(0,Math.min(1,f)); return -25+f*75; };
-    const set=e=>{ const tC=toOAT(e); $('oat').value=(tempUnit==='F')?Math.round(tC*9/5+32):Math.round(tC); calcDA(); };
+    const set=e=>{ const tC=toOAT(e); $('oat').value=(tempUnit==='F')?Math.round(tC*9/5+32):Math.round(tC); wxPending(false); calcDA(); };
     daChart.addEventListener('pointerdown',e=>{drag=true;daChart.setPointerCapture(e.pointerId);set(e);});
     daChart.addEventListener('pointermove',e=>{if(drag)set(e);});
     daChart.addEventListener('pointerup',()=>drag=false);
@@ -1129,28 +1160,32 @@ function calcPAC(){
 }
 async function lookupPAC(){
   const typed=$('pacIcao').value.trim().toUpperCase(), raw=icaoFor(typed);
+  if(raw && raw===wxBusy) return;
   if(raw!==typed) $('pacIcao').value=$('pacIcao').dataset.k=raw;
   $('pacIcao').dataset.done=raw;
   const st=$('pacIcaoStatus');
   if(!raw){ st.className='icao-status'; st.textContent=''; return; }
+  const tok=++wxTok; wxBusy=raw; wxPending(true);
   st.className='icao-status loading'; st.innerHTML='<span class="spin"></span>Looking up '+raw+' — fetching live elevation, altimeter &amp; temperature…';
-  const {elevFt,tempC,altInHg,name,note,estimated}=await wxFetchStation(raw);
+  const {elevFt,tempC,altInHg,name,note,caution}=await wxFetchStation(raw);
+  if(tok!==wxTok) return;
+  wxBusy='';
   const got=[], missing=[];
   if(elevFt!=null){ $('pacElev').value=fmt(elevFt); got.push('elevation '+Math.round(elevFt).toLocaleString('en-US')+' ft'); } else missing.push('elevation');
   if(altInHg!=null){ $('pacSet').value=pacUnit==='hPa'?Math.round(altInHg/0.0295300):altInHg.toFixed(2); got.push('altimeter '+altInHg.toFixed(2)+'"'); } else missing.push('altimeter');
-  if(tempC!=null){ $('pacOat').value=pacTempU==='F'?Math.round(tempC*9/5+32):Math.round(tempC); got.push('temp '+Math.round(tempC)+'°C'); } else missing.push('temp');
-  calcPAC();
+  if(tempC!=null){ $('pacOat').value=pacTempU==='F'?Math.round(tempC*9/5+32):Math.round(tempC); got.push('temp '+Math.round(tempC)+'°C'); } else { $('pacOat').value=''; missing.push('temp'); }
+  calcPAC(); wxPending(elevFt==null || altInHg==null);
   if(!got.length){
     st.className='icao-status err';
     st.textContent='Couldn’t reach live data for '+raw+'. '+(HOSTED?'The station may be unlisted or the weather service is momentarily down.':'Live data needs the hosted site.')+($('pacIcao').dataset.k===raw?NOT_US_HINT:'')+' Enter values manually.';
     return;
   }
-  st.className='icao-status '+(missing.length||estimated?'info':'ok');
+  st.className='icao-status '+(missing.length||caution?'info':'ok');
   st.innerHTML='<strong>'+raw+'</strong>'+(name?' · '+name:'')+' — set '+got.join(', ')+'.'+note+(missing.length?' Enter '+missing.join(' & ')+' manually.':'');
 }
 function setupPAC(){
   if(!$('pacPA')) return false;
-  ['pacElev','pacSet','pacOat'].forEach(id=>$(id).addEventListener('input',calcPAC));
+  ['pacElev','pacSet','pacOat'].forEach(id=>$(id).addEventListener('input',()=>{ wxPending(false); calcPAC(); }));
   $('pacUnit').addEventListener('click',()=>{ const i=$('pacSet'); const v=parseFloat(i.value);
     if(pacUnit==='inHg'){ pacUnit='hPa'; if(!isNaN(v)) i.value=Math.round(v/0.0295300); $('pacUnit').textContent='hPa'; }
     else { pacUnit='inHg'; if(!isNaN(v)) i.value=(v*0.0295300).toFixed(2); $('pacUnit').textContent='inHg'; }

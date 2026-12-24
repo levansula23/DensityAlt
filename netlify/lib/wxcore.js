@@ -7,20 +7,25 @@ const UA = { "User-Agent": "densityalt.com (+https://densityalt.com)" };
 const FT_PER_M = 3.28084, HPA_TO_INHG = 0.02953, NEAR_NM = 25, LAPSE_C_PER_FT = 0.00198, STALE_S = 3 * 3600;
 const FIELD_ELEV_FT = Object.fromEntries(require("./stations.json").map((s) => [s[0], s[4]]));
 
+// null = the call failed and is worth retrying; [] = the service answered and has nothing for this request (204).
 async function getJSON(url, ms = 6000) {
   const c = new AbortController();
   const t = setTimeout(() => c.abort(), ms);
   try {
     const r = await fetch(url, { headers: UA, signal: c.signal });
-    if (r.status === 204 || !r.ok) return null;
+    if (r.status === 204) return [];
+    if (!r.ok) return null;
     const txt = await r.text();
-    return txt ? JSON.parse(txt) : null;
+    return txt ? JSON.parse(txt) : [];
   } catch (e) {
     return null;
   } finally {
     clearTimeout(t);
   }
 }
+
+// One dropped call shouldn't blank or degrade a badge for as long as the CDN holds it.
+const getTwice = async (url) => (await getJSON(url, 4000)) || (await getJSON(url, 3000));
 
 const fresh = (m) => m && m.obsTime && Date.now() / 1000 - m.obsTime <= STALE_S;
 
@@ -89,14 +94,14 @@ async function metarsBulk() {
   }
 }
 
+// Nearest current METAR; null if there is none within range, undefined if the feed didn't answer.
 async function nearestMetar(lat, lon, skip) {
   const dA = NEAR_NM / 60, dO = dA / Math.max(0.3, Math.cos((lat * Math.PI) / 180));
   const box = [lat - dA, lon - dO, lat + dA, lon + dO].map((v) => v.toFixed(2)).join(",");
-  const url = `${AWC}/metar?bbox=${box}&format=json`;
-  // one retry: a dropped call here would otherwise demote the badge to a model estimate for 10 minutes
-  const d = (await getJSON(url)) || (await getJSON(url));
+  const d = await getTwice(`${AWC}/metar?bbox=${box}&format=json`);
+  if (!d) return undefined;
   let best = null;
-  for (const m of d || []) {
+  for (const m of d) {
     if (m.altim == null || m.lat == null || m.icaoId === skip || !fresh(m)) continue;
     const nm = distNm(lat, lon, m.lat, m.lon);
     if (nm <= NEAR_NM && (!best || nm < best.nm)) best = { m, nm };
@@ -116,18 +121,22 @@ const tidyName = (s) => (s || "").replace(/,\s*[A-Z]{2},\s*US$/, "").replace(/\b
 
 // Current density altitude at one airport: its own METAR, else the nearest METAR within 25 nm
 // (temperature lapse-adjusted when the elevations differ by 500 ft or more), else a weather model.
+// Returns null for an unknown airport and { unavailable: true } when the weather services don't answer.
+// feedDown marks a result built without the METAR feed, so it isn't cached for long.
 async function stationWx(icao) {
   icao = String(icao || "").toUpperCase();
   if (!/^[A-Z0-9]{3,4}$/.test(icao)) return null;
   // AWC only takes ICAO codes: a bare 3-character US identifier (LXV, L35) is the K-prefixed one.
   if (icao.length === 3 && FIELD_ELEV_FT[icao] == null) icao = "K" + icao;
-  const own = ((await getJSON(`${AWC}/metar?ids=${icao}&format=json`)) || [])[0];
+  const metars = await getTwice(`${AWC}/metar?ids=${icao}&format=json`);
+  const own = (metars || [])[0];
   let name = own && own.name ? tidyName(own.name) : null;
   // Field elevation, not the METAR sensor's: bundled list first, then the AWC airport record.
   let elevFt = FIELD_ELEV_FT[icao] != null ? FIELD_ELEV_FT[icao] : null;
-  let lat = own ? own.lat : null, lon = own ? own.lon : null;
+  let lat = own ? own.lat : null, lon = own ? own.lon : null, apts = [];
   if (elevFt == null || lat == null) {
-    const apt = ((await getJSON(`${AWC}/airport?ids=${icao}&format=json`)) || [])[0];
+    apts = await getTwice(`${AWC}/airport?ids=${icao}&format=json`);
+    const apt = (apts || [])[0];
     if (apt) {
       if (!name && apt.name) name = tidyName(apt.name.replace(/\b\w+/g, (w) => w[0] + w.slice(1).toLowerCase()));
       if (elevFt == null && apt.elev != null) elevFt = apt.elev * FT_PER_M;
@@ -135,11 +144,12 @@ async function stationWx(icao) {
     }
   }
   if (elevFt == null && own && own.elev != null) elevFt = own.elev * FT_PER_M;
-  if (elevFt == null || lat == null) return null;
+  if (elevFt == null || lat == null) return metars && apts ? null : { unavailable: true };
   if (fresh(own) && own.temp != null && own.altim != null) {
     return finish({ icao, name, elevFt, lat, lon, tempC: own.temp, altInHg: own.altim * HPA_TO_INHG, obsTime: own.obsTime, source: "metar", sourceId: icao, rawOb: own.rawOb });
   }
-  const near = await nearestMetar(lat, lon, icao);
+  // if this field's own call failed, let the area search pick its report up
+  const near = await nearestMetar(lat, lon, metars ? icao : null);
   if (near && near.m.temp != null) {
     const sElevFt = near.m.elev != null ? near.m.elev * FT_PER_M : elevFt;
     const dh = sElevFt - elevFt;
@@ -147,8 +157,8 @@ async function stationWx(icao) {
     return finish({ icao, name, elevFt, lat, lon, tempC, altInHg: near.m.altim * HPA_TO_INHG, obsTime: near.m.obsTime, source: "nearby", sourceId: near.m.icaoId, sourceNm: Math.max(1, Math.round(near.nm)) });
   }
   const mod = await modelAt(lat, lon);
-  if (!mod) return null;
-  return finish({ icao, name, elevFt, lat, lon, tempC: mod.tempC, altInHg: mod.altInHg, obsTime: Math.floor(Date.now() / 1000), source: "model" });
+  if (!mod) return { unavailable: true };
+  return finish({ icao, name, elevFt, lat, lon, tempC: mod.tempC, altInHg: mod.altInHg, obsTime: Math.floor(Date.now() / 1000), source: "model", feedDown: near === undefined });
 }
 
 // Round the inputs exactly as lookupICAO() fills the calculator (ft, whole °C, 0.01 inHg),

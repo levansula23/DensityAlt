@@ -30,7 +30,7 @@
   function sourceLong(w) {
     if (w.source === 'metar') return 'from the ' + w.icao + ' METAR at ' + zulu(w.obsTime);
     if (w.source === 'nearby') return 'from the nearest METAR, ' + w.sourceId + ' (' + w.sourceNm + ' nm away), at ' + zulu(w.obsTime);
-    return 'weather-model estimate (no METAR within 25 nm)';
+    return 'weather-model estimate (' + (w.feedDown ? 'the METAR feed didn’t answer' : 'no current METAR within 25 nm') + ')';
   }
 
   function norm(v) { return String(v || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4); }

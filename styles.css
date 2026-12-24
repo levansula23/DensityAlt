@@ -306,6 +306,8 @@
   .rd-tool .icao-status{font-size:12px}
 
   /* Result: density altitude dominant, PA + ISA as supporting stats */
+  .rd-result,.da-note{transition:opacity .2s}
+  .rd-result.pending,.da-note.pending{opacity:.25}
   .rd-result{margin-top:22px;display:flex;flex-direction:column;align-items:center;text-align:center;
     gap:16px;padding:28px 18px 24px;border:1px solid var(--panel-brd);border-radius:16px;
     background:radial-gradient(240px 140px at 50% 18%,rgba(255,184,77,.15),transparent 70%),rgba(0,0,0,.24)}

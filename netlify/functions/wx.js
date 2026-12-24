@@ -16,23 +16,33 @@ exports.handler = async (event) => {
   const url = ids
     ? `${base}?ids=${encodeURIComponent(ids.toUpperCase())}&format=json`
     : `${base}?bbox=${box.join(",")}&format=json`;
-  try {
-    const r = await fetch(url, {
-      headers: { "User-Agent": "densityalt.com weather proxy (+https://densityalt.com)" },
-    });
-    const body = await r.text();
-    return {
-      statusCode: r.status,
-      headers: {
-        "content-type": "application/json; charset=utf-8",
-        "cache-control": "public, max-age=120, s-maxage=300",
-        "access-control-allow-origin": "*",
-      },
-      body,
-    };
-  } catch (e) {
-    return json(502, { error: "upstream weather fetch failed", detail: String(e) });
+  // The weather service drops or stalls the odd call, so try twice before giving up.
+  let detail = "";
+  for (const ms of [3000, 3500]) {
+    try {
+      const r = await fetch(url, {
+        headers: { "User-Agent": "densityalt.com weather proxy (+https://densityalt.com)" },
+        signal: AbortSignal.timeout(ms),
+      });
+      if (r.ok) {
+        return {
+          statusCode: r.status,
+          headers: {
+            "content-type": "application/json; charset=utf-8",
+            "cache-control": "public, max-age=120, s-maxage=300",
+            "access-control-allow-origin": "*",
+          },
+          body: await r.text(),
+        };
+      }
+      detail = "HTTP " + r.status;
+      if (r.status === 400) break;
+    } catch (e) {
+      detail = String(e);
+    }
   }
+  // Never let the CDN keep a failure: the next lookup should get a fresh try.
+  return json(502, { error: "upstream weather fetch failed", detail });
 };
 
 function parseBox(s) {
@@ -47,7 +57,7 @@ function parseBox(s) {
 function json(statusCode, obj) {
   return {
     statusCode,
-    headers: { "content-type": "application/json; charset=utf-8", "access-control-allow-origin": "*" },
+    headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", "access-control-allow-origin": "*" },
     body: JSON.stringify(obj),
   };
 }
