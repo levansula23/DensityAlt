@@ -1,6 +1,6 @@
 // Live density altitude badge for any airport.
 //   /badge/KLXV.svg[?theme=light]   image badge (works anywhere an <img> does)
-//   /badge/KLXV.png[?theme=light]   the same badge as a PNG, for email (Gmail and Outlook drop SVG)
+//   /badge/KLXV.png[?theme=light]   the same badge as a PNG, for email (some apps don't show SVG)
 //   /badge/KLXV.json                the numbers behind it
 //   /embed/KLXV[?theme=light]       small HTML card for an <iframe>
 const { stationWx } = require("../lib/wxcore");
@@ -24,11 +24,14 @@ exports.handler = async (event) => {
 
   const icao = m[1].toUpperCase();
   const w = await stationWx(icao);
-  if (!w) {
-    return send(404, kind, kind === "json" ? JSON.stringify({ icao, error: "no airport or weather found" }) : errorBody(kind, icao, t), 300);
+  if (!w || w.unavailable) {
+    // An unknown airport can be cached. A weather outage can't, so the next visitor tries again.
+    const error = w ? "weather temporarily unavailable" : "no such airport found";
+    return send(w ? 503 : 404, kind, kind === "json" ? JSON.stringify({ icao, error }) : errorBody(kind, icao, t), w ? 0 : 300);
   }
-  if (kind === "json") return send(200, kind, JSON.stringify(w), 600);
-  return send(200, kind, kind === "html" ? card(w, t) : svg(w, t), 600);
+  const ttl = w.feedDown ? 60 : 600;
+  if (kind === "json") return send(200, kind, JSON.stringify(w), ttl);
+  return send(200, kind, kind === "html" ? card(w, t) : svg(w, t), ttl);
 };
 
 // PNG is the SVG badge rasterized, so the two always match. The renderer loads only when a
@@ -51,8 +54,8 @@ function send(statusCode, kind, body, maxAge) {
     statusCode,
     headers: {
       "content-type": type,
-      "cache-control": `public, max-age=${maxAge}`,
-      "netlify-cdn-cache-control": `public, durable, s-maxage=${maxAge}, stale-while-revalidate=${maxAge * 2}`,
+      "cache-control": maxAge ? `public, max-age=${maxAge}` : "no-store",
+      "netlify-cdn-cache-control": maxAge ? `public, durable, s-maxage=${maxAge}, stale-while-revalidate=60` : "no-store",
       "access-control-allow-origin": "*",
       ...(kind === "html" ? {} : { "x-robots-tag": "noindex" }),
     },
@@ -90,7 +93,7 @@ function svg(w, t) {
 <g font-family="${FONT}">
 <text x="18" y="21" font-size="10.5" font-weight="700" letter-spacing=".8" fill="${c.head}">DENSITY ALTITUDE · ${esc(w.icao)}</text>
 <text x="18" y="49" font-size="26" font-weight="700" fill="${c.big}">${fmt(w.daFt)}<tspan font-size="13" font-weight="600" fill="${c.unit}" dx="4">ft</tspan></text>
-<text x="18" y="64" font-size="10" fill="${c.small}">${w.tempC}°C · ${w.altInHg.toFixed(2)} inHg · field ${fmt(w.elevFt)} ft</text>
+<text x="18" y="64" font-size="10" fill="${c.small}">${String(w.tempC).replace("-", "−")} °C · ${w.altInHg.toFixed(2)} inHg · field ${fmt(w.elevFt)} ft</text>
 <text x="288" y="21" text-anchor="end" font-size="10" fill="${c.head}">${esc(sourceText(w))}</text>
 <text x="288" y="43" text-anchor="end" font-size="12.5" font-weight="700" fill="${bandText(b, t)}">${signed(w.excessFt)} ft</text>
 <text x="288" y="55" text-anchor="end" font-size="9.5" fill="${c.small}">vs field elevation</text>
@@ -103,8 +106,8 @@ function card(w, t) {
   const c = THEMES[t], b = band(w.excessFt);
   const href = `${SITE}/?icao=${encodeURIComponent(w.icao)}`;
   const src = w.source === "metar" ? `${w.icao} METAR at ${zulu(w.obsTime)}`
-    : w.source === "nearby" ? `nearest METAR ${w.sourceId} (${w.sourceNm} nm) at ${zulu(w.obsTime)}`
-    : "weather-model estimate (no METAR within 25 nm)";
+    : w.source === "nearby" ? `${w.ownPart ? `own ${w.ownPart}, rest from ` : ""}nearest METAR ${w.sourceId} (${w.sourceNm} nm) at ${zulu(w.obsTime)}`
+    : `${w.ownPart ? `own ${w.ownPart}, rest ` : ""}weather-model estimate (${w.feedDown ? "the METAR feed didn't answer" : w.altimId ? `altimeter from ${w.altimId}` : "no current METAR within 25 nm"})`;
   return `<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
@@ -132,7 +135,7 @@ a{color:inherit}
 <div><div class="da">${fmt(w.daFt)}<small>ft</small></div>
 <div class="x">${signed(w.excessFt)} ft vs field elevation</div></div>
 <div class="g"><span>Field <b>${fmt(w.elevFt)} ft</b></span><span>Pressure alt <b>${fmt(w.paFt)} ft</b></span>
-<span>OAT <b>${w.tempC}°C</b> (ISA ${w.isaDevC >= 0 ? "+" : ""}${Math.round(w.isaDevC)})</span><span>Altimeter <b>${w.altInHg.toFixed(2)}</b></span></div>
+<span>OAT <b>${String(w.tempC).replace("-", "−")} °C</b> (ISA ${w.isaDevC >= 0 ? "+" : ""}${Math.round(w.isaDevC)})</span><span>Altimeter <b>${w.altInHg.toFixed(2)}</b></span></div>
 <div class="f"><span title="${esc(src)}">From ${esc(src)}. Not for flight planning.</span><a href="${href}" target="_blank" rel="noopener">DensityAlt ↗</a></div>
 </div></body></html>`;
 }
