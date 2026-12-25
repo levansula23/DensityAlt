@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <meta name="theme-color" content="#05070f">
-<title>Pivotal Altitude Calculator, Chart &amp; Formula</title>
-<meta name="description" content="Enter groundspeed for pivotal altitude in feet AGL and MSL, with the formula and a groundspeed chart for eights-on-pylons prep.">
+<title>Pivotal Altitude Chart, Calculator &amp; Formula</title>
+<meta name="description" content="Pivotal altitude chart for 70–130 kt groundspeed with mph equivalents, plus a calculator that adds terrain elevation. For eights on pylons.">
 <link rel="canonical" href="https://densityalt.com/pivotal-altitude-calculator">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <meta property="og:type" content="website">
@@ -93,20 +93,35 @@
 
   <div class="rd-explore-wrap"><a class="rd-explore" href="#more-tools">More free tools →</a></div>
 
+  <section class="da" id="chart">
+    <h2>Pivotal altitude chart (knots and mph)</h2>
+    <p class="desc">Heights are above the pylon (AGL). Add the pylon's ground elevation for the MSL altitude. Use groundspeed, not airspeed.</p>
+    <div class="tablewrap"><table class="reftable">
+      <tr><th>Groundspeed (kt)</th><th>About mph</th><th>Pivotal altitude (ft AGL)</th></tr>
+      <tr><td><b>70 kt</b></td><td>81</td><td><b>434 ft</b></td></tr>
+      <tr><td><b>75 kt</b></td><td>86</td><td><b>498 ft</b></td></tr>
+      <tr><td><b>80 kt</b></td><td>92</td><td><b>566 ft</b></td></tr>
+      <tr><td><b>85 kt</b></td><td>98</td><td><b>639 ft</b></td></tr>
+      <tr><td><b>90 kt</b></td><td>104</td><td><b>717 ft</b></td></tr>
+      <tr><td><b>95 kt</b></td><td>109</td><td><b>799 ft</b></td></tr>
+      <tr><td><b>100 kt</b></td><td>115</td><td><b>885 ft</b></td></tr>
+      <tr><td><b>105 kt</b></td><td>121</td><td><b>976 ft</b></td></tr>
+      <tr><td><b>110 kt</b></td><td>127</td><td><b>1,071 ft</b></td></tr>
+      <tr><td><b>115 kt</b></td><td>132</td><td><b>1,170 ft</b></td></tr>
+      <tr><td><b>120 kt</b></td><td>138</td><td><b>1,274 ft</b></td></tr>
+      <tr><td><b>125 kt</b></td><td>144</td><td><b>1,383 ft</b></td></tr>
+      <tr><td><b>130 kt</b></td><td>150</td><td><b>1,496 ft</b></td></tr>
+    </table></div>
+    <p class="desc">Heights are calculated from knots. The mph version of the rule can differ by a few feet.</p>
+    <h2>Pivotal altitude formula</h2>
+    <p class="desc"><strong>Pivotal altitude (ft AGL) = groundspeed² ÷ 11.3</strong> with groundspeed in knots, or groundspeed² ÷ 15 in mph. Example: at 95&nbsp;kt, 95² = 9,025, and 9,025 ÷ 11.3 = <strong>799&nbsp;ft</strong> above the pylon. If the pylon stands at 650&nbsp;ft MSL, fly 1,449&nbsp;ft MSL.</p>
+  </section>
+
   <section class="da" id="how">
     <h2>How pivotal altitude works</h2>
     <p class="desc">In eights on pylons there's one altitude where your visual reference line — from your eye, parallel to the airplane's lateral axis — stays pinned to the pylon: the pivotal altitude. It depends only on groundspeed: <strong>GS² ÷ 11.3</strong>. Enter your groundspeed to get it in feet AGL (and MSL over your terrain), then read why it keeps changing as the wind swings your groundspeed around the turn.</p>
     <p class="desc">Groundspeed, not airspeed — that's the whole trick of the maneuver. Add your terrain elevation to see the MSL altitude to fly.</p>
-    <p class="desc"><strong>Pivotal altitude (ft AGL) = groundspeed² ÷ 11.3</strong> with groundspeed in knots (÷ 15 for mph). At 100 kt that's 885 ft AGL; at 110 kt, 1,071 ft. The physics (in still air): at exactly this height, the line from your eyes down to the pylon slopes at the same angle as your bank. Height ÷ radius = tan(bank) = V² ÷ (g × radius), so the radius cancels and height = V² ÷ g.</p>
-    <h3>Pivotal altitude chart</h3>
-    <div class="tablewrap"><table class="reftable">
-      <tr><th>Groundspeed</th><th>Pivotal altitude</th></tr>
-      <tr><td><b>90 kt</b></td><td>717 ft AGL</td></tr>
-      <tr><td><b>100 kt</b></td><td>885 ft AGL</td></tr>
-      <tr><td><b>110 kt</b></td><td>1,071 ft AGL</td></tr>
-      <tr><td><b>120 kt</b></td><td>1,274 ft AGL</td></tr>
-      <tr><td><b>130 kt</b></td><td>1,496 ft AGL</td></tr>
-    </table></div>
+    <p class="desc"><strong>The physics</strong> (in still air): at exactly this height, the line from your eyes down to the pylon slopes at the same angle as your bank. Height ÷ radius = tan(bank) = V² ÷ (g × radius), so the radius cancels and height = V² ÷ g.</p>
     <p class="desc"><strong>Why you're always climbing or descending:</strong> the wind changes your groundspeed continuously around the pylon — fastest when heading downwind, slowest when heading upwind. Since pivotal altitude tracks GS², you climb as you accelerate turning toward a downwind heading and descend as you slow turning toward an upwind heading. The visual cue closes the loop: if the pylon appears to move <em>ahead</em> of your visual reference line, you're <strong>above</strong> the pivotal altitude for your current groundspeed — descend. If the pylon appears to fall <em>behind</em> the line, you're <strong>below</strong> it — climb.</p>
     <p class="desc">Commercial-checkride staple: examiners love asking for the pivotal altitude at your entry groundspeed. Compute a table for your typical maneuvering speeds before the ride — and remember your entry altitude also has to respect minimum-safe-altitude rules over the terrain. High-elevation practice areas raise your <a href="/">density altitude</a>, so the same indicated airspeed gives a higher true airspeed and groundspeed — cross-check with the <a href="/true-airspeed-calculator">TAS calculator</a> on hot days.</p>
     <p class="desc">High, hot practice areas raise your true airspeed, and so your groundspeed and pivotal altitude, at the same indicated airspeed. Our guide explains <a href="/learn/density-altitude">how to calculate density altitude</a>.</p>

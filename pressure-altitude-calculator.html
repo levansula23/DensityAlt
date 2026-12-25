@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <meta name="theme-color" content="#05070f">
-<title>Pressure Altitude Calculator (PA + DA) | DensityAlt</title>
-<meta name="description" content="Free pressure altitude calculator with live METAR autofill — altimeter setting + field elevation, the 29.92 formula, worked examples, and density altitude.">
+<title>Pressure Altitude Calculator — Live at Any Airport</title>
+<meta name="description" content="Current pressure altitude at your location or any airport from live METAR, with the FAA conversion chart, the 29.92 formula and worked examples. Free.">
 <link rel="canonical" href="https://densityalt.com/pressure-altitude-calculator">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <meta property="og:type" content="website">
@@ -61,7 +61,7 @@
   <header class="hero rd-hero">
     <div class="kicker">Free aviation &amp; aerospace calculators</div>
     <h1>Pressure Altitude <span>Calculator</span></h1>
-    <p class="rd-lede">Enter an altimeter setting and elevation, or any airport ID, and get <b>pressure altitude instantly</b> — plus density altitude with a temperature.</p>
+    <p class="rd-lede">Use your location, type any airport, or enter an altimeter setting and elevation to get <b>pressure altitude instantly</b>. Add a temperature for density altitude.</p>
     <span class="rd-disc" title="DensityAlt is educational only">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
       Educational only — always fly your POH &amp; current weather
@@ -70,21 +70,20 @@
 
   <section class="rd-tool" id="pressure-altitude" aria-labelledby="rd-toolhead">
     <h2 id="rd-toolhead" class="rd-toolhead">Calculate pressure altitude</h2>
-    <div class="da-grid airport-row">
-      <div class="field" style="flex:1 1 100%">
-        <label for="pacIcao">Airport lookup (optional)</label>
-        <div class="lookup-wrap" style="display:flex;gap:8px;flex-wrap:wrap">
-          <div class="in" style="flex:1;min-width:260px"><input id="pacIcao" type="text" placeholder="e.g. KGAI, KDEN, KASE" maxlength="4"></div>
-          <button id="pacBtn" class="lookup">Look&nbsp;up</button>
-        </div>
-        <div class="icao-status" id="pacIcaoStatus">Type an ICAO code or US FAA ID — fills in field elevation and the current altimeter setting from the live METAR.</div>
-        <div class="presets apset">
-          <button class="chip pacchip" data-icao="KDEN">Denver</button>
-          <button class="chip pacchip" data-icao="KASE">Aspen</button>
-          <button class="chip pacchip" data-icao="KLXV">Leadville</button>
-          <button class="chip pacchip" data-icao="KMYF">San Diego</button>
-          <button class="chip pacchip" data-icao="EGLL">London Heathrow</button>
-        </div>
+    <div class="field airport-row">
+      <label for="pacIcao">Airport lookup (optional)</label>
+      <div class="lookup-wrap">
+        <div class="in" style="flex:1;min-width:260px"><input id="pacIcao" type="text" placeholder="e.g. KGAI, KDEN, KASE" maxlength="4"></div>
+        <button id="pacBtn" class="lookup">Look&nbsp;up</button>
+        <button id="pacGeo" class="lookup" type="button">Use my location</button>
+      </div>
+      <div class="icao-status" id="pacIcaoStatus">Type an ICAO code or US FAA ID — fills in field elevation and the current altimeter setting from the live METAR.</div>
+      <div class="presets apset">
+        <button class="chip pacchip" data-icao="KDEN">Denver</button>
+        <button class="chip pacchip" data-icao="KASE">Aspen</button>
+        <button class="chip pacchip" data-icao="KLXV">Leadville</button>
+        <button class="chip pacchip" data-icao="KMYF">San Diego</button>
+        <button class="chip pacchip" data-icao="EGLL">London Heathrow</button>
       </div>
     </div>
     <div class="da-grid">
@@ -103,6 +102,7 @@
       </div>
     </div>
     <div class="rd-result">
+      <div class="rd-eg" id="wxEg">Example: 5,434&nbsp;ft field, 29.92&nbsp;inHg</div>
       <div class="rd-da">
         <div class="lbl">Pressure Altitude</div>
         <div class="rd-da-v"><span id="pacPA">5,434</span> <span class="rd-unit">ft</span></div>
@@ -114,7 +114,7 @@
     </div>
     <div class="da-note" id="pacNote"></div>
 
-    <p class="rd-toolnote">Educational estimates only — <strong>not for flight planning or dispatch.</strong> Fly your POH numbers and official weather sources.</p>
+    <p class="rd-toolnote">Educational estimates only — <strong>not for flight planning or dispatch.</strong> No weather warnings, SIGMETs or NOTAMs are shown here, so get a briefing before you fly.</p>
   </section>
 
   <div class="rd-explore-wrap"><a class="rd-explore" href="#more-tools">More free tools →</a></div>
@@ -125,7 +125,7 @@
     <p class="desc">Type an airport for live data, or enter the altimeter setting and elevation yourself. Add the outside air temperature to also get density altitude — the "PA + DA" combo.</p>
     <p class="desc">Educational estimates only — <strong>not for flight planning or dispatch.</strong> Fly your POH numbers and official weather sources.</p>
     <p class="desc"><strong>Pressure altitude is the altitude indicated when the altimeter is set to 29.92 inHg (1013.25 hPa)</strong> — your height above the standard datum plane rather than above sea level. It's the altitude aviation performance data is built on: POH takeoff and landing charts, <a href="/true-airspeed-calculator">true airspeed</a> math, and all flight levels above the transition altitude use pressure altitude.</p>
-    <p class="desc">The rule of thumb every student pilot memorizes (an approximation — the exact conversion differs slightly):</p>
+    <p class="desc">The rule of thumb every student pilot memorizes (an approximation — the <a href="#conversion">FAA conversion chart</a> below is exact):</p>
     <p class="desc" style="font-family:var(--mono)"><code>Pressure Altitude ≈ Field Elevation + (29.92 − Altimeter Setting) × 1,000</code></p>
     <p class="desc"><strong>Worked example 1:</strong> Denver (field elevation 5,434 ft) with an altimeter setting of 29.62: PA ≈ 5,434 + (29.92 − 29.62) × 1,000 = 5,434 + 300 = <strong>5,734 ft</strong>. Low pressure raises pressure altitude.</p>
     <p class="desc"><strong>Worked example 2:</strong> The same field on a high-pressure day, altimeter 30.22: PA ≈ 5,434 + (29.92 − 30.22) × 1,000 = 5,434 − 300 = <strong>5,134 ft</strong>. When the setting is above 29.92, the correction is negative — pressure altitude can even be below sea level.</p>
@@ -147,16 +147,44 @@
   </section>
 
   <section class="da" id="conversion">
-    <h2>Quick reference — altimeter setting → pressure altitude correction</h2>
+    <h2>Pressure altitude conversion chart (FAA)</h2>
+    <p class="desc">Find the altimeter setting and add the correction to field elevation. This is the FAA's table from the <em>Pilot's Handbook of Aeronautical Knowledge</em> (Figure 11-3); the hPa column is converted from inches.</p>
     <div class="tablewrap"><table class="reftable">
-      <tr><th>Altimeter (inHg)</th><th>≈ hPa</th><th>≈ Correction to field elevation</th></tr>
-      <tr><td><b>28.92</b></td><td>979</td><td><b>+1,000 ft</b></td></tr>
-      <tr><td><b>29.42</b></td><td>996</td><td><b>+500 ft</b></td></tr>
-      <tr><td><b>29.92</b></td><td>1013</td><td><b>0 ft</b> (standard pressure)</td></tr>
-      <tr><td><b>30.42</b></td><td>1030</td><td><b>−500 ft</b></td></tr>
-      <tr><td><b>30.92</b></td><td>1047</td><td><b>−1,000 ft</b></td></tr>
+      <tr><th>Altimeter (inHg)</th><th>hPa</th><th>Correction</th></tr>
+      <tr><td><b>28.0</b></td><td>948</td><td><b>+1,824 ft</b></td></tr>
+      <tr><td><b>28.1</b></td><td>952</td><td><b>+1,727 ft</b></td></tr>
+      <tr><td><b>28.2</b></td><td>955</td><td><b>+1,630 ft</b></td></tr>
+      <tr><td><b>28.3</b></td><td>958</td><td><b>+1,533 ft</b></td></tr>
+      <tr><td><b>28.4</b></td><td>962</td><td><b>+1,436 ft</b></td></tr>
+      <tr><td><b>28.5</b></td><td>965</td><td><b>+1,340 ft</b></td></tr>
+      <tr><td><b>28.6</b></td><td>969</td><td><b>+1,244 ft</b></td></tr>
+      <tr><td><b>28.7</b></td><td>972</td><td><b>+1,148 ft</b></td></tr>
+      <tr><td><b>28.8</b></td><td>975</td><td><b>+1,053 ft</b></td></tr>
+      <tr><td><b>28.9</b></td><td>979</td><td><b>+957 ft</b></td></tr>
+      <tr><td><b>29.0</b></td><td>982</td><td><b>+863 ft</b></td></tr>
+      <tr><td><b>29.1</b></td><td>985</td><td><b>+768 ft</b></td></tr>
+      <tr><td><b>29.2</b></td><td>989</td><td><b>+673 ft</b></td></tr>
+      <tr><td><b>29.3</b></td><td>992</td><td><b>+579 ft</b></td></tr>
+      <tr><td><b>29.4</b></td><td>996</td><td><b>+485 ft</b></td></tr>
+      <tr><td><b>29.5</b></td><td>999</td><td><b>+392 ft</b></td></tr>
+      <tr><td><b>29.6</b></td><td>1002</td><td><b>+298 ft</b></td></tr>
+      <tr><td><b>29.7</b></td><td>1006</td><td><b>+205 ft</b></td></tr>
+      <tr><td><b>29.8</b></td><td>1009</td><td><b>+112 ft</b></td></tr>
+      <tr><td><b>29.9</b></td><td>1013</td><td><b>+20 ft</b></td></tr>
+      <tr><td><b>29.92</b></td><td>1013</td><td><b>0 ft</b> (standard)</td></tr>
+      <tr><td><b>30.0</b></td><td>1016</td><td><b>−73 ft</b></td></tr>
+      <tr><td><b>30.1</b></td><td>1019</td><td><b>−165 ft</b></td></tr>
+      <tr><td><b>30.2</b></td><td>1023</td><td><b>−257 ft</b></td></tr>
+      <tr><td><b>30.3</b></td><td>1026</td><td><b>−348 ft</b></td></tr>
+      <tr><td><b>30.4</b></td><td>1029</td><td><b>−440 ft</b></td></tr>
+      <tr><td><b>30.5</b></td><td>1033</td><td><b>−531 ft</b></td></tr>
+      <tr><td><b>30.6</b></td><td>1036</td><td><b>−622 ft</b></td></tr>
+      <tr><td><b>30.7</b></td><td>1040</td><td><b>−712 ft</b></td></tr>
+      <tr><td><b>30.8</b></td><td>1043</td><td><b>−803 ft</b></td></tr>
+      <tr><td><b>30.9</b></td><td>1046</td><td><b>−893 ft</b></td></tr>
+      <tr><td><b>31.0</b></td><td>1050</td><td><b>−983 ft</b></td></tr>
     </table></div>
-    <p class="desc">Rule of thumb: every 0.10 inHg away from 29.92 moves pressure altitude about 100 ft — lower pressure, higher PA. The exact standard-atmosphere conversion (see the FAA's correction table in the Pilot's Handbook of Aeronautical Knowledge) differs a little — about +940 ft rather than +1,000 ft at 28.92 — so set 29.92 and read the altimeter when you need the exact figure.</p>
+    <p class="desc"><strong>Example:</strong> Denver, field elevation 5,434&nbsp;ft, altimeter 30.30. The table gives 5,434 − 348 = <strong>5,086&nbsp;ft</strong>. The calculator above uses the pilot's rule of thumb, 1,000&nbsp;ft per inch, which gives 5,434 − 380 = 5,054&nbsp;ft. The two agree within about 30&nbsp;ft from 29.5 to 30.3&nbsp;inHg, and within 100&nbsp;ft across the whole table. When you need the exact figure, set 29.92 and read the altimeter.</p>
   </section>
 
   <section class="da faq" id="faq">

@@ -68,7 +68,7 @@
     <h2 id="rd-toolhead" class="rd-toolhead">Calculate density altitude</h2>
 
     <div class="field airport-row">
-      <label for="icao">Airport (ICAO) — autofills field elevation</label>
+      <label for="icao">Airport code (ICAO or FAA ID) — autofills elevation and weather</label>
       <div class="lookup-wrap">
         <div class="in" style="flex:1;min-width:260px"><input id="icao" type="text" placeholder="e.g. KGAI, KMYF, KASE" maxlength="4"></div>
         <button id="icaoBtn" class="lookup">Look&nbsp;up</button>
@@ -102,7 +102,7 @@
     </div>
 
     <div class="rd-result">
-      <div class="rd-eg" id="daEg">Example: 5,000&nbsp;ft field, 30&nbsp;°C, 29.92&nbsp;inHg</div>
+      <div class="rd-eg" id="wxEg">Example: 5,000&nbsp;ft field, 30&nbsp;°C, 29.92&nbsp;inHg</div>
       <div class="rd-da">
         <div class="lbl">Density Altitude</div>
         <div class="rd-da-v"><span id="daOut">7,988</span> <span class="rd-unit">ft</span></div>
@@ -117,7 +117,7 @@
     <p class="rd-cap">Drag the chart to set temperature — density altitude climbs ~120 ft per °C above standard.</p>
     <div class="da-note" id="daNote"></div>
 
-    <p class="rd-toolnote">Educational estimates only — not for flight planning, dispatch, or weight-and-balance.</p>
+    <p class="rd-toolnote">Educational estimates only — not for flight planning, dispatch, or weight-and-balance. No weather warnings, SIGMETs or NOTAMs are shown here, so get a briefing before you fly.</p>
   </section>
 
   <div class="rd-explore-wrap"><a class="rd-explore" href="#more-tools">Explore all the free tools →</a></div>

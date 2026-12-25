@@ -154,7 +154,7 @@
     <p class="desc">Density altitude is the altitude your aircraft <em>thinks</em> it's at. On a hot day at a high-elevation field, thin air robs lift, propeller thrust, and engine power — even though your altimeter reads field elevation.</p>
     <p class="calc-disclaimer">Educational estimates only — <strong>not for flight planning, dispatch, or weight-and-balance.</strong> Always fly the numbers in your POH and current official weather.</p>
     <div class="field airport-row">
-      <label for="icao">Airport (ICAO) — autofills field elevation</label>
+      <label for="icao">Airport code (ICAO or FAA ID) — autofills elevation and weather</label>
       <div class="lookup-wrap">
         <div class="in" style="flex:1;min-width:260px"><input id="icao" type="text" placeholder="e.g. KGAI, KMYF, KASE" maxlength="4"></div>
         <button id="icaoBtn" class="lookup">Look&nbsp;up</button>
@@ -186,6 +186,7 @@
         <div class="in"><input id="altim" type="number" step="0.01" value="29.92"><span class="unit" id="altimUnit">inHg</span></div>
       </div>
     </div>
+    <div class="rd-eg" id="wxEg" style="width:fit-content;margin-top:14px">Example: 5,000&nbsp;ft field, 30&nbsp;°C, 29.92&nbsp;inHg</div>
     <div class="da-out">
       <div class="out"><div class="lbl">Pressure Altitude</div><div class="v"><span id="paOut">5,000</span> ft</div></div>
       <div class="out"><div class="lbl">ISA Temp Deviation</div><div class="v"><span id="isaDev">+25</span> °C</div></div>
