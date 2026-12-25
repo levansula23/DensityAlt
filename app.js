@@ -535,20 +535,25 @@ function useMyAltitude(){
   }, ()=>{ btn.textContent='needs HTTPS / allow location'; setTimeout(()=>btn.textContent=orig,2600); }, {timeout:8000,maximumAge:600000});
 }
 
+// Altimeter setting in inHg from what was typed: 29.92, 2992 (as METARs write it) or 1013 hPa. NaN if it can't be one.
+function altimInHg(v){ const x=parseFloat(v); return x>=25&&x<=33?x:x>=2500&&x<=3300?x/100:x>=800&&x<=1100?x*0.0295300:NaN; }
+const ALTIM_HINT='Check the altimeter setting: it should look like 29.92 inHg or 1013 hPa.';
+// The hottest air ever measured near the ground is about 57 °C, so 86 in the °C box means 86 °F.
+function tempHint(c,unit){ return c>60||c<-90 ? 'Check the temperature: '+Math.round(unit==='F'?c*9/5+32:c)+' °'+unit+' is outside anything seen near the ground.'+(unit==='C'&&c>60&&c<=140?' If you meant °F, tap the °C button.':'') : ''; }
 function calcDA(){
   const noElev=$('elev').value.trim()==='', elev=commaInt($('elev').value);
   let oat=parseFloat($('oat').value);
   if(tempUnit==='F' && !isNaN(oat)) oat=(oat-32)*5/9;
-  const altRaw=parseFloat($('altim').value), altHpa=altRaw>=800&&altRaw<=1100;
-  const altim=(altHpa?altRaw*0.0295300:altRaw)||29.92;
-  const au=$('altimUnit'); if(au) au.textContent=altHpa?'hPa':'inHg';
+  const altRaw=parseFloat($('altim').value), altim=isNaN(altRaw)?29.92:altimInHg(altRaw);
+  const au=$('altimUnit'); if(au) au.textContent=altRaw>=800&&altRaw<=1100?'hPa':'inHg';
   const pa=elev+(29.92-altim)*1000;
   const isaT=15-1.98*(pa/1000);
-  $('paOut').textContent=noElev?'—':fmt(pa);
-  if(noElev || isNaN(oat)){
+  $('paOut').textContent=noElev||isNaN(pa)?'—':fmt(pa);
+  const hint=isNaN(altim)?ALTIM_HINT:tempHint(oat,tempUnit);
+  if(noElev || isNaN(oat) || hint){
     $('isaDev').textContent=$('daOut').textContent='—';
-    $('daNote').textContent='Enter the '+[noElev?'field elevation':'',isNaN(oat)?'outside air temperature':''].filter(Boolean).join(' and ')+' to get density altitude.';
-    drawDA(noElev?null:pa,isaT,null,elev); return;
+    $('daNote').textContent=hint || 'Enter the '+[noElev?'field elevation':'',isNaN(oat)?'outside air temperature':''].filter(Boolean).join(' and ')+' to get density altitude.';
+    drawDA(noElev||isNaN(pa)?null:pa,isaT,null,elev); return;
   }
   const dev=oat-isaT;
   const da=pa+120*dev;
@@ -698,7 +703,7 @@ const AIRCRAFT_HP={
  pa28w:{n:'Piper PA-28 Warrior',hp:160},
  pa28a:{n:'Piper PA-28 Archer',hp:180},
  arrow:{n:'Piper Arrow',hp:200},
- sr20:{n:'Cirrus SR20',hp:215},
+ sr20:{n:'Cirrus SR20 (2017 on)',hp:215},
  sr22:{n:'Cirrus SR22',hp:310},
  sr22t:{n:'Cirrus SR22T (turbo)',hp:315,turbo:true,crit:19000},
  a36:{n:'Beechcraft Bonanza A36',hp:300},
@@ -771,7 +776,7 @@ function drawHP(turbo,crit,curDa){
 const AIRCRAFT_PC={
  c152:{n:'Cessna 152', W:1670, S:160, b:33.4, cd0:0.035, e:0.75, hp:110, vs:48, va:101, vno:108, vne:145},
  c172:{n:'Cessna 172S', W:2550, S:174, b:36.0, cd0:0.033, e:0.75, hp:180, vs:53, va:102, vno:126, vne:160},
- pa28:{n:'Piper PA-28 Archer', W:2550, S:170, b:35.0, cd0:0.035, e:0.74, hp:180, vs:55, va:111, vno:121, vne:148},
+ pa28:{n:'Piper PA-28 Archer', W:2550, S:170, b:35.5, cd0:0.035, e:0.74, hp:180, vs:55, va:111, vno:121, vne:148},
  da40:{n:'Diamond DA40', W:2646, S:145, b:39.2, cd0:0.026, e:0.78, hp:180, vs:60, va:112, vno:129, vne:173},
  sr22:{n:'Cirrus SR22', W:3400, S:145, b:38.3, cd0:0.027, e:0.77, hp:310, vs:70, va:135, vno:180, vne:204},
  custom:{n:'Custom…', W:2400, S:170, b:36, cd0:0.033, e:0.75, hp:180, vs:48, va:100, vno:125, vne:160}
@@ -937,7 +942,13 @@ function calcKoch(){
   const pa=commaInt($('kPa').value);
   let oat=parseFloat($('kOat').value);
   if(kTempUnit==='F' && !isNaN(oat)) oat=(oat-32)*5/9;
-  if(isNaN(oat)) oat=15-1.9812*(pa/1000);
+  const hint=tempHint(oat,kTempUnit);
+  if(isNaN(oat) || hint){
+    // no temperature, no answer: assuming a standard day would hide the penalty on a hot one
+    ['kDa','kToPct','kLdPct','kRocPct','kToOut','kLdOut','kRocOut'].forEach(id=>{ $(id).textContent='—'; });
+    $('kNote').textContent=hint || 'Enter the outside air temperature to see the takeoff and landing penalty.';
+    kc.clearRect(0,0,kDim.w,kDim.h); return;
+  }
   const cs=$('kProp').value==='cs';
   const sigma=kochSigma(pa,oat), da=kochDA(sigma);
   const toPct=kochTOpct(sigma,cs), ldPct=kochLDpct(sigma), climbLoss=kochClimbLoss(da,cs);
@@ -1186,9 +1197,10 @@ function calcPAC(){
   const rawSet=parseFloat($('pacSet').value);
   if(pacUnit==='inHg'&&rawSet>=800&&rawSet<=1100){ pacUnit='hPa'; $('pacUnit').textContent='hPa'; }
   else if(pacUnit==='hPa'&&rawSet>=25&&rawSet<=33){ pacUnit='inHg'; $('pacUnit').textContent='inHg'; }
-  const inHg=isNaN(rawSet)?29.92:(pacUnit==='hPa'?rawSet*0.0295300:rawSet);
+  const inHg=isNaN(rawSet)?29.92:altimInHg(rawSet);
   const corr=(29.92-inHg)*1000;
   const pa=elev+corr;
+  if(isNaN(inHg)){ $('pacCorr').textContent=$('pacPA').textContent=$('pacDA').textContent='—'; $('pacNote').textContent=ALTIM_HINT; return; }
   $('pacCorr').textContent=(corr>=0?'+':'')+fmt(corr);
   if($('pacElev').value.trim()===''){ $('pacPA').textContent=$('pacDA').textContent='—'; $('pacNote').textContent='Enter the field elevation to get pressure altitude.'; return; }
   $('pacPA').textContent=fmt(pa);
@@ -1196,8 +1208,8 @@ function calcPAC(){
   let oat=parseFloat($('pacOat').value);
   if(pacTempU==='F'&&!isNaN(oat)) oat=(oat-32)*5/9;
   let daTxt;
-  if(isNaN(oat)){ $('pacDA').textContent='—';
-    daTxt=' Add the outside air temperature to also get density altitude.'; }
+  if(isNaN(oat) || tempHint(oat,pacTempU)){ $('pacDA').textContent='—';
+    daTxt=' '+(isNaN(oat)?'Add the outside air temperature to also get density altitude.':tempHint(oat,pacTempU)); }
   else { const da=pa+120*(oat-isaT); $('pacDA').textContent=fmt(da);
     daTxt=' With OAT '+Math.round(pacTempU==='F'?oat*9/5+32:oat)+'°'+pacTempU+' (ISA '+(oat-isaT>=0?'+':'')+Math.round(oat-isaT)+' °C), density altitude is <strong>'+fmt(da)+' ft</strong> — the altitude your aircraft <em>performs</em> at.'; }
   $('pacNote').innerHTML='PA = '+fmt(elev)+' ft + (29.92 − '+inHg.toFixed(pacUnit==='hPa'?3:2)+') × 1,000 = <strong>'+fmt(pa)+' ft</strong>.'+(isNaN(rawSet)?' No altimeter setting is entered, so the standard 29.92 is assumed.':'')+daTxt;
@@ -1303,6 +1315,7 @@ function calcCB(){
     $('cbNote').innerHTML='Enter the surface temperature and dew point to estimate the cumulus cloud base.'; drawCB(null,elev); return; }
   let tC=tRaw, tdC=tdRaw;
   if(cbTempU==='F'){ tC=(tRaw-32)*5/9; tdC=(tdRaw-32)*5/9; }
+  const hint=tempHint(tC,cbTempU); if(hint){ $('cbAgl').textContent=$('cbMsl').textContent=$('cbSpread').textContent='—'; $('cbNote').textContent=hint; drawCB(null,elev); return; }
   const spread=tC-tdC;
   $('cbSpread').textContent=(cbTempU==='F'?(spread*9/5).toFixed(1)+' °F':spread.toFixed(1)+' °C');
   if(spread<=0){ $('cbAgl').textContent='0'; $('cbMsl').textContent=fmt(elev);
@@ -1314,12 +1327,12 @@ function calcCB(){
   drawCB(agl,elev);
 }
 function drawCB(agl,elev){
-  const w=cldDim.w,h=cldDim.h,padL=44,padR=14,padT=14,padB=26,aMax=12000;
+  const w=cldDim.w,h=cldDim.h,padL=44,padR=14,padT=14,padB=26,step=agl>12000?4000:2000,aMax=agl>12000?Math.ceil(agl/4000+0.25)*4000:12000;
   cldc.clearRect(0,0,w,h);
   const Y=a=>padT+(1-Math.max(0,Math.min(aMax,a))/aMax)*(h-padT-padB);
   cldc.font='9px ui-monospace,Menlo,monospace';cldc.textBaseline='alphabetic';
   cldc.strokeStyle='rgba(255,255,255,.08)';cldc.fillStyle='rgba(255,255,255,.5)';cldc.lineWidth=1;
-  for(let a=0;a<=aMax;a+=2000){ const yy=Y(a); cldc.beginPath();cldc.moveTo(padL,yy);cldc.lineTo(w-padR,yy);cldc.stroke(); if(a<aMax) cldc.fillText(fmt(a),6,yy+3); }
+  for(let a=0;a<=aMax;a+=step){ const yy=Y(a); cldc.beginPath();cldc.moveTo(padL,yy);cldc.lineTo(w-padR,yy);cldc.stroke(); if(a<aMax) cldc.fillText(fmt(a),6,yy+3); }
   cldc.fillStyle='rgba(255,255,255,.55)';cldc.fillText('ft AGL',6,padT+3);
   cldc.fillStyle='rgba(102,210,131,.25)';
   cldc.fillRect(padL,Y(0),w-padL-padR,h-padB-Y(0)+2);
@@ -1366,6 +1379,7 @@ function calcISADev(){
   $('isadTempF').textContent=(t*9/5+32).toFixed(1);
   let oat=parseFloat($('isadOat').value);
   if(isadTempU==='F'&&!isNaN(oat)) oat=(oat-32)*5/9;
+  const hint=tempHint(oat,isadTempU); if(hint){ $('isadDev').textContent='—'; $('isadNote').textContent=hint; return; }
   if(isNaN(oat)){ $('isadDev').textContent='—';
     $('isadNote').innerHTML=(pa>36089
       ? 'ISA temperature at '+fmt(pa)+' ft is <strong>'+t.toFixed(1)+' °C</strong> — from the tropopause (36,089 ft) to about 65,600 ft the standard atmosphere holds a constant −56.5 °C.'
@@ -1394,7 +1408,8 @@ function calcFZ(){
   const elev=commaInt($('fzElev').value);
   if(isNaN(raw)){ $('fzMsl').textContent='—'; $('fzAgl').textContent='—';
     $('fzNote').innerHTML='Enter the surface temperature to estimate the freezing level.'; return; }
-  const tC=fzTempU==='F'?(raw-32)*5/9:raw;
+  const tC=fzTempU==='F'?(raw-32)*5/9:raw, hint=tempHint(tC,fzTempU);
+  if(hint){ $('fzMsl').textContent=$('fzAgl').textContent='—'; $('fzNote').textContent=hint; return; }
   if(tC<=0){ $('fzMsl').textContent=fmt(elev); $('fzAgl').textContent='0';
     $('fzNote').innerHTML='It’s already at or below freezing at the surface, so structural icing is possible from the ground up <strong>in any visible moisture</strong>. A warmer layer can still sit aloft (an inversion, or a freezing-rain setup), so check winds &amp; temps aloft (FB) and freezing-level graphics.'; return; }
   const agl=tC/2*1000;
@@ -1421,6 +1436,7 @@ function calcTAS(){
   const pa=commaInt($('tasPa').value);
   let oat=parseFloat($('tasOat').value);
   if(tasTempU==='F'&&!isNaN(oat)) oat=(oat-32)*5/9;
+  const hint=tempHint(oat,tasTempU); if(hint){ $('tasOut').textContent=$('tasDa').textContent=$('tasMach').textContent='—'; $('tasNote').textContent=hint; return; }
   const isaT=isaTempC(pa);
   const dev=(isNaN(oat)?isaT:oat)-isaT;
   const da=pa+120*dev;
