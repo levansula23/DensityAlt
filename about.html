@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="theme-color" content="#070b16">
+<title>About DensityAlt and Its Sources</title>
+<meta name="description" content="Who makes DensityAlt, where its weather, airport data and formulas come from, and how to send feedback.">
+<link rel="canonical" href="https://densityalt.com/about">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="DensityAlt">
+<meta property="og:url" content="https://densityalt.com/about">
+<meta property="og:title" content="About DensityAlt and Its Sources">
+<meta property="og:description" content="Who makes DensityAlt, where its weather, airport data and formulas come from, and how to send feedback.">
+<meta property="og:image" content="https://densityalt.com/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<nav class="topnav" aria-label="Main"><div class="navin">
+  <a class="brand" href="/" aria-label="DensityAlt home"><img src="/favicon.svg" alt="" width="24" height="24"><span>DensityAlt</span></a>
+  <a class="nl home" href="/">Density altitude</a>
+  <a class="nl" href="/atmosphere-explorer"><span aria-hidden="true">✨ </span>Explorer</a>
+  <a class="nl" href="/hot-and-high">Hot &amp; high</a>
+  <a class="nl" href="/calculators">All calculators</a>
+  <a class="nl" href="/learn/">Learn</a>
+</div></nav>
+
+<main class="wrap">
+<h1>About</h1>
+<p class="lede">Free tools for pilots, built by a pilot.</p>
+<div class="me"><img src="/headshot.jpg" alt="Levan Sulakvelidze" width="104" height="104">
+<p>I’m Levan Sulakvelidze, an instrument-rated private pilot based in the San Francisco Bay Area. I built DensityAlt out of curiosity about what thin air does to airplanes and people, and because I wanted free tools that get the physics right.</p></div>
+<p><a href="https://github.com/levansula23/DensityAlt" rel="noopener">Source code on GitHub</a> · <a href="https://www.linkedin.com/in/levansula" rel="me noopener">LinkedIn</a> · <a href="https://www.instagram.com/levansula/" rel="me noopener">Instagram</a></p>
+<p class="fine">DensityAlt is educational only. Don’t use it for flight planning, dispatch or medical decisions. Always use your POH and official weather.</p>
+
+<h2 id="sources">Where the numbers come from</h2>
+<div class="tablewrap"><table class="reftable"><tbody>
+<tr><td>Live weather</td><td>METARs from <a href="https://aviationweather.gov/">aviationweather.gov</a>. If a field has no report from the last 3 hours, the nearest station within 25&nbsp;nm. If there is none, an <a href="https://open-meteo.com/">Open-Meteo</a> weather-model estimate, clearly marked.</td></tr>
+<tr><td>Airport elevations</td><td>FAA data in the US. Elsewhere <a href="https://ourairports.com/">OurAirports</a>, which can differ from the official figure by tens of feet.</td></tr>
+<tr><td>Standard atmosphere</td><td>ISA: 15&nbsp;°C at sea level, 1.98&nbsp;°C cooler per 1,000&nbsp;ft up to 36,089&nbsp;ft, then steady at −56.5&nbsp;°C.</td></tr>
+<tr><td>Density altitude</td><td>Pressure altitude + 120&nbsp;ft for every °C above ISA. Humidity isn’t included; it can add a few hundred feet.</td></tr>
+<tr><td>Takeoff and climb</td><td>The Koch chart in the FAA’s <a href="https://www.faasafety.gov/files/gslac/library/documents/2011/Aug/56396/FAA%20P-8740-02%20DensityAltitude%5Bhi-res%5D%20branded.pdf">Density Altitude pamphlet</a> (FAA-P-8740-2).</td></tr>
+<tr><td>Engine power</td><td>The Gagg–Farrar formula: rated power × (1.132 × air density ratio − 0.132).</td></tr>
+<tr><td>Power curve</td><td>A parabolic drag polar with typical drag figures for each airplane, and 80% propeller efficiency.</td></tr>
+<tr><td>Blood oxygen</td><td>The alveolar gas equation and the Severinghaus curve, fitted to published data for healthy people at rest who aren’t acclimatized.</td></tr>
+<tr><td>Cabin altitude</td><td>Each type’s maximum pressure difference. Exact limits vary by variant.</td></tr>
+<tr><td>Handbooks</td><td>FAA <a href="https://www.faa.gov/regulations_policies/handbooks_manuals/aviation/phak">Pilot’s Handbook of Aeronautical Knowledge</a> and <a href="https://www.faa.gov/regulations_policies/handbooks_manuals/aviation/airplane_handbook">Airplane Flying Handbook</a>.</td></tr>
+</tbody></table></div>
+
+<h2 id="feedback">Feedback</h2>
+<p>Found a wrong number, or an airport that won’t look up? Tell me.</p>
+<form name="feedback" method="POST" data-netlify="true" netlify-honeypot="bot-field">
+  <input type="hidden" name="form-name" value="feedback">
+  <p class="hp-hide"><label>Don’t fill this out: <input name="bot-field"></label></p>
+  <div class="field"><label for="fbMsg">Message</label><div class="in"><textarea id="fbMsg" name="message" required></textarea></div></div>
+  <div class="field"><label for="fbMail">Your email, if you’d like a reply</label><div class="in"><input id="fbMail" type="email" name="email" autocomplete="email"></div></div>
+  <button class="lookup send" type="submit">Send</button>
+</form>
+
+<nav class="tools" aria-labelledby="tools">
+<h2 id="tools">All calculators</h2>
+<div class="presets"><a class="chip" href="/">Density altitude</a><a class="chip" href="/pressure-altitude-calculator">Pressure altitude</a><a class="chip" href="/takeoff-landing-distance">Takeoff distance</a><a class="chip" href="/crosswind-calculator">Crosswind</a><a class="chip" href="/true-airspeed-calculator">True airspeed</a><a class="chip" href="/horsepower-at-altitude">Horsepower</a><a class="chip" href="/power-curve">Power curve</a><a class="chip" href="/cloud-base-calculator">Cloud base</a><a class="chip" href="/freezing-level-calculator">Freezing level</a><a class="chip" href="/isa-deviation-calculator">ISA deviation</a><a class="chip" href="/oxygen-at-altitude-calculator">Oxygen</a><a class="chip" href="/cabin-altitude-calculator">Cabin altitude</a><a class="chip" href="/pivotal-altitude-calculator">Pivotal altitude</a></div>
+</nav>
+</main>
+
+<footer><div class="foot">
+  <p>Built by <a href="/about">Levan Sulakvelidze</a>, instrument-rated pilot</p>
+  <a href="/about">About &amp; sources</a>
+  <a href="/airport-badge">Badge for your airport</a>
+  <a href="/about#feedback">Feedback</a>
+  <a href="https://readymadesites.com/" rel="noopener">Made with ReadyMadeSites</a>
+</div></footer>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@type": "BreadcrumbList",
+ "itemListElement": [
+  {
+   "@type": "ListItem",
+   "position": 1,
+   "name": "Home",
+   "item": "https://densityalt.com/"
+  },
+  {
+   "@type": "ListItem",
+   "position": 2,
+   "name": "About",
+   "item": "https://densityalt.com/about"
+  }
+ ]
+}
+</script>
+</body>
+</html>

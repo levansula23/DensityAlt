@@ -4,315 +4,171 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="index, follow, max-image-preview:large">
-<meta name="theme-color" content="#05070f">
+<meta name="theme-color" content="#070b16">
 <title>Density Altitude Calculator — Free, Live Airport Weather</title>
-<meta name="description" content="What's the density altitude right now? Tap Use my location or enter any airport ID for live METAR density altitude, pressure altitude and ISA deviation. Free.">
-<meta name="msvalidate.01" content="5A1300BE79B2097025D9EE2855E16668">
+<meta name="description" content="What&#x27;s the density altitude right now? Tap Use my location or enter any airport ID for live METAR density altitude, pressure altitude and ISA deviation. Free.">
 <link rel="canonical" href="https://densityalt.com/">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<meta name="msvalidate.01" content="5A1300BE79B2097025D9EE2855E16668">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="DensityAlt">
 <meta property="og:url" content="https://densityalt.com/">
-<meta property="og:title" content="Density Altitude Calculator — Live at Any Airport">
-<meta property="og:description" content="What's the density altitude right now? Tap Use my location or enter any airport ID for live METAR density altitude, pressure altitude and ISA deviation. Free.">
+<meta property="og:title" content="Density Altitude Calculator — Free, Live Airport Weather">
+<meta property="og:description" content="What&#x27;s the density altitude right now? Tap Use my location or enter any airport ID for live METAR density altitude, pressure altitude and ISA deviation. Free.">
 <meta property="og:image" content="https://densityalt.com/og-image.png">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Density Altitude Calculator — Live at Any Airport">
-<meta name="twitter:description" content="What's the density altitude right now? Tap Use my location or enter any airport ID for live METAR density altitude, pressure altitude and ISA deviation. Free.">
-<meta name="twitter:image" content="https://densityalt.com/og-image.png">
 <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
-<nav class="topnav"><div class="navin">
-  <a class="brand" href="/" style="text-decoration:none"><img src="/favicon.svg" alt=""><b>DensityAlt</b></a>
-  <div class="navlinks">
-    <a class="nl" href="/atmosphere-explorer">Explorer</a>
-    <a class="nl" href="/">Density Altitude</a>
-    <a class="nl" href="/hot-and-high">Hot &amp; High</a>
-    <div class="nl-drop">
-      <button type="button" class="nl-trigger" aria-haspopup="true">Calculators<span class="caret" aria-hidden="true"></span></button>
-      <div class="nl-menu">
-        <a class="nl" href="/pressure-altitude-calculator">Pressure Altitude</a>
-        <a class="nl" href="/true-airspeed-calculator">True Airspeed</a>
-        <a class="nl" href="/crosswind-calculator">Crosswind</a>
-        <a class="nl" href="/takeoff-landing-distance">Takeoff &amp; Landing</a>
-        <a class="nl" href="/cloud-base-calculator">Cloud Base</a>
-        <a class="nl" href="/freezing-level-calculator">Freezing Level</a>
-        <a class="nl" href="/isa-deviation-calculator">ISA Deviation</a>
-        <a class="nl" href="/oxygen-at-altitude-calculator">Oxygen at Altitude</a>
-        <a class="nl" href="/pivotal-altitude-calculator">Pivotal Altitude</a>
-        <a class="nl" href="/horsepower-at-altitude">Horsepower</a>
-        <a class="nl" href="/power-curve">Power Curve</a>
-        <a class="nl" href="/cabin-altitude-calculator">Cabin Altitude</a>
-      </div>
-    </div>
-    <a class="nl" href="/learn/">Learn</a>
-    <a class="nl" href="/#about">About</a>
-  </div>
-  <a class="nav-gh" href="https://github.com/levansula23/DensityAlt" target="_blank" rel="noopener" aria-label="DensityAlt source code on GitHub" title="Open source — view the code on GitHub"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+<nav class="topnav" aria-label="Main"><div class="navin">
+  <a class="brand" href="/" aria-label="DensityAlt home"><img src="/favicon.svg" alt="" width="24" height="24"><span>DensityAlt</span></a>
+  <a class="nl home" href="/" aria-current="page">Density altitude</a>
+  <a class="nl" href="/atmosphere-explorer"><span aria-hidden="true">✨ </span>Explorer</a>
+  <a class="nl" href="/hot-and-high">Hot &amp; high</a>
+  <a class="nl" href="/calculators">All calculators</a>
+  <a class="nl" href="/learn/">Learn</a>
 </div></nav>
 
-<div class="wrap">
-
-  <header class="hero rd-hero">
-    <div class="kicker">Free aviation &amp; aerospace calculators</div>
-    <h1>Density Altitude <span>Calculator</span></h1>
-    <p class="rd-lede">Type any airport and get <b>density altitude instantly</b> from live weather — plus pressure altitude and ISA deviation, the moment you land on the page.</p>
-    <span class="rd-disc" title="DensityAlt is educational only">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-      Educational only — always fly your POH &amp; current weather
-    </span>
-  </header>
-
-  <section class="rd-tool" id="density-altitude" aria-labelledby="rd-toolhead">
-    <h2 id="rd-toolhead" class="rd-toolhead">Calculate density altitude</h2>
-
-    <div class="field airport-row">
-      <label for="icao">Airport (ICAO) — autofills field elevation</label>
-      <div class="lookup-wrap">
-        <div class="in" style="flex:1;min-width:260px"><input id="icao" type="text" placeholder="e.g. KGAI, KMYF, KASE" maxlength="4"></div>
-        <button id="icaoBtn" class="lookup">Look&nbsp;up</button>
-        <button id="geoBtn" class="lookup" type="button">Use my location</button>
-      </div>
-      <div class="icao-status" id="icaoStatus">Any ICAO worldwide — autofills elevation plus live temp &amp; altimeter.</div>
-      <div class="presets apset">
-        <button class="chip apchip" data-icao="L06">Furnace Creek &minus;210 ft</button>
-        <button class="chip apchip" data-icao="KDEN">Denver</button>
-        <button class="chip apchip" data-icao="KASE">Aspen</button>
-        <button class="chip apchip" data-icao="KLXV">Leadville</button>
-        <button class="chip apchip" data-icao="SLLP">La Paz</button>
-        <button class="chip apchip" data-icao="VNLK">Lukla</button>
-        <button class="chip apchip" data-icao="ZUDC">Daocheng</button>
-      </div>
-    </div>
-
-    <div class="da-grid">
-      <div class="field">
-        <label for="elev">Field Elevation</label>
-        <div class="in"><input id="elev" type="text" inputmode="numeric" value="5,000"><span class="unit">ft MSL</span></div>
-      </div>
-      <div class="field">
-        <label for="oat">Outside Air Temp</label>
-        <div class="in"><input id="oat" type="number" value="30"><button type="button" id="oatUnit" class="unit unit-toggle" title="Switch between Celsius and Fahrenheit">°C</button></div>
-      </div>
-      <div class="field">
-        <label>Altimeter Setting</label>
-        <div class="in"><input id="altim" type="number" step="0.01" value="29.92"><span class="unit" id="altimUnit">inHg</span></div>
-      </div>
-    </div>
-
-    <div class="rd-result">
-      <div class="rd-da">
-        <div class="lbl">Density Altitude</div>
-        <div class="rd-da-v"><span id="daOut">7,988</span> <span class="rd-unit">ft</span></div>
-      </div>
-      <div class="rd-stats">
-        <div class="rd-stat"><span class="lbl">Pressure Altitude</span><b><span id="paOut">5,000</span> ft</b></div>
-        <div class="rd-stat"><span class="lbl">ISA Deviation</span><b><span id="isaDev">+25</span> °C</b></div>
-      </div>
-    </div>
-
-    <canvas id="daChart" class="box" width="900" height="190"></canvas>
-    <p class="rd-cap">Drag the chart to set temperature — density altitude climbs ~120 ft per °C above standard.</p>
-    <div class="da-note" id="daNote"></div>
-
-    <p class="rd-toolnote">Educational estimates only — not for flight planning, dispatch, or weight-and-balance.</p>
-  </section>
-
-  <div class="rd-explore-wrap"><a class="rd-explore" href="#more-tools">Explore all 12 calculators →</a></div>
-
-  <section class="da" id="right-now">
-    <h2>What's the density altitude right now?</h2>
-    <p class="desc">Tap <strong>Use my location</strong> and the calculator pulls the nearest METAR within 25&nbsp;nm — altimeter setting and temperature — plus your elevation. Or type any airport ICAO code; the density altitude updates instantly, along with pressure altitude and ISA deviation.</p>
-    <p class="desc">Where is it highest right now? The <a href="/hot-and-high">Hot &amp; High board</a> ranks live density altitude at 300+ US mountain and desert airports. Run an airport, FBO or flight school? <a href="/airport-badge">Put a free live density altitude badge on your website</a>.</p>
-  </section>
-
-  <section class="da" id="how-it-works">
-    <h2>How density altitude works</h2>
-    <p class="desc"><strong>Density altitude is pressure altitude corrected for nonstandard temperature</strong> — the altitude in the standard atmosphere where the air density matches what your aircraft is actually flying in. It's the altitude your aircraft <em>thinks</em> it's at. On a hot day at a high-elevation field, thin air robs lift, propeller thrust, and engine power — even though your altimeter still reads field elevation — which is why aircraft climb and accelerate so poorly when it's high and hot.</p>
-    <div class="rd-formula">
-      <div class="rd-frow"><span>1 · Pressure altitude</span><code>PA ≈ field elevation + (29.92 − altimeter) × 1000</code></div>
-      <div class="rd-frow"><span>2 · Density altitude</span><code>DA = PA + 120 × (OAT − ISA temp)</code></div>
-      <div class="rd-fnote">ISA temperature = 15&nbsp;°C − about 2&nbsp;°C per 1,000&nbsp;ft of pressure altitude.</div>
-    </div>
-    <details class="rd-worked"><summary>Worked example — 5,000&nbsp;ft field, 30&nbsp;°C, 29.92&quot;</summary>
-      <p class="a">The altimeter is standard, so pressure altitude = the 5,000&nbsp;ft field elevation. ISA temperature at 5,000&nbsp;ft ≈ 15 − 2×5 = 5&nbsp;°C, so 30&nbsp;°C is 25&nbsp;°C warmer than standard (ISA+25). Density altitude = 5,000 + 120 × 25 = <b>8,000&nbsp;ft</b> — your aircraft performs as if it were at about 8,000&nbsp;ft while parked at a 5,000&nbsp;ft field. The calculator above shows 7,988&nbsp;ft because it uses the exact ISA lapse rate of 1.98&nbsp;°C per 1,000&nbsp;ft instead of the rounded 2.</p>
-    </details>
-    <p class="desc">The calculator assumes dry air. Humid air is slightly less dense, which can add a few hundred feet of density altitude on a hot, humid day, and the FAA's Density Altitude pamphlet (FAA-P-8740-2) advises adding 10 percent to your computed takeoff distance and expecting a reduced climb rate when humidity is high. Read the full guide: <a href="/learn/density-altitude">What is density altitude?</a></p>
-  </section>
-
-  <section class="da" id="more-tools">
-    <h2>More free altitude tools</h2>
-    <p class="desc">DensityAlt is a set of free, no-signup aviation calculators. Explore the rest:</p>
-    <div class="grid">
-      <a class="card" href="/atmosphere-explorer" style="text-decoration:none;color:inherit;display:block">
-        <div class="lbl">Interactive</div><div class="val" style="font-size:18px">Atmosphere &amp; Hypoxia Explorer</div>
-        <div class="pct">Drag an aircraft up and watch pressure, oxygen &amp; SpO₂ fall.</div></a>
-      <a class="card" href="/crosswind-calculator" style="text-decoration:none;color:inherit;display:block">
-        <div class="lbl">Calculator</div><div class="val" style="font-size:18px">Crosswind Calculator</div>
-        <div class="pct">Split the wind into crosswind &amp; headwind on a runway diagram.</div></a>
-      <a class="card" href="/takeoff-landing-distance" style="text-decoration:none;color:inherit;display:block">
-        <div class="lbl">Interactive</div><div class="val" style="font-size:18px">Takeoff &amp; Landing Distance</div>
-        <div class="pct">How density altitude stretches your ground roll &amp; rollout.</div></a>
-      <a class="card" href="/horsepower-at-altitude" style="text-decoration:none;color:inherit;display:block">
-        <div class="lbl">Calculator</div><div class="val" style="font-size:18px">Horsepower at Altitude</div>
-        <div class="pct">How much power a piston engine loses with density altitude.</div></a>
-      <a class="card" href="/power-curve" style="text-decoration:none;color:inherit;display:block">
-        <div class="lbl">Interactive</div><div class="val" style="font-size:18px">Power Curve &amp; Reversed Command</div>
-        <div class="pct">The back side of the power curve and your climb margins.</div></a>
-      <a class="card" href="/cabin-altitude-calculator" style="text-decoration:none;color:inherit;display:block">
-        <div class="lbl">Calculator</div><div class="val" style="font-size:18px">Cabin Altitude</div>
-        <div class="pct">What cabin altitude your pressurization holds at cruise.</div></a>
-      <a class="card" href="/pressure-altitude-calculator" style="text-decoration:none;color:inherit;display:block">
-        <div class="lbl">Calculator</div><div class="val" style="font-size:18px">Pressure Altitude</div>
-        <div class="pct">PA from the altimeter setting — the chart-entry altitude.</div></a>
-      <a class="card" href="/oxygen-at-altitude-calculator" style="text-decoration:none;color:inherit;display:block">
-        <div class="lbl">Calculator</div><div class="val" style="font-size:18px">Oxygen at Altitude</div>
-        <div class="pct">Effective O₂ %, pressure &amp; SpO₂ from Denver to Everest.</div></a>
-      <a class="card" href="/true-airspeed-calculator" style="text-decoration:none;color:inherit;display:block">
-        <div class="lbl">Calculator</div><div class="val" style="font-size:18px">True Airspeed</div>
-        <div class="pct">TAS from IAS, pressure altitude &amp; temperature.</div></a>
-      <a class="card" href="/cloud-base-calculator" style="text-decoration:none;color:inherit;display:block">
-        <div class="lbl">Calculator</div><div class="val" style="font-size:18px">Cloud Base</div>
-        <div class="pct">Estimate the cumulus base from temp &amp; dew point.</div></a>
-      <a class="card" href="/freezing-level-calculator" style="text-decoration:none;color:inherit;display:block">
-        <div class="lbl">Calculator</div><div class="val" style="font-size:18px">Freezing Level</div>
-        <div class="pct">Estimate the 0&nbsp;°C altitude from surface temperature.</div></a>
-      <a class="card" href="/isa-deviation-calculator" style="text-decoration:none;color:inherit;display:block">
-        <div class="lbl">Calculator</div><div class="val" style="font-size:18px">ISA Deviation</div>
-        <div class="pct">Standard temperature at altitude and your ISA± number.</div></a>
-      <a class="card" href="/pivotal-altitude-calculator" style="text-decoration:none;color:inherit;display:block">
-        <div class="lbl">Calculator</div><div class="val" style="font-size:18px">Pivotal Altitude</div>
-        <div class="pct">GS² ÷ 11.3 for eights on pylons, in AGL and MSL.</div></a>
-    </div>
-  </section>
-
-  <section class="da faq" id="faq">
-    <h2>Frequently asked questions</h2>
-    <div class="faqlist">
-      <details class="faq-item"><summary>What is density altitude?</summary>
-      <p class="a">Density altitude is pressure altitude corrected for non-standard temperature — the altitude at which the air density you're flying in would occur in the standard atmosphere. On a hot day at a high field, density altitude can be thousands of feet above your actual elevation, which is why aircraft climb and accelerate so poorly in those conditions.</p></details>
-      <details class="faq-item"><summary>How do you calculate density altitude?</summary>
-      <p class="a">First find pressure altitude: <code>PA = field elevation + (29.92 − altimeter setting) × 1000</code>. Then correct for temperature: <code>DA = PA + 120 × (OAT − ISA temperature)</code>, where ISA temperature is 15&nbsp;°C minus about 2&nbsp;°C per 1,000&nbsp;ft of pressure altitude. The calculator above does this for you.</p></details>
-      <details class="faq-item"><summary>What's the density altitude right now at my location?</summary>
-      <p class="a">Tap <strong>Use my location</strong> above. The calculator pulls the nearest METAR (altimeter setting and temperature) within 25&nbsp;nm, combines it with your elevation, and shows density altitude, pressure altitude and ISA deviation. If there's no current METAR nearby, it falls back to a weather-model estimate (pressure altitude typically within ±200&nbsp;ft, more at very high fields) and tells you so.</p></details>
-      <details class="faq-item"><summary>What counts as a high density altitude?</summary>
-      <p class="a">Any density altitude well above field elevation matters. As a rule of thumb, a normally-aspirated light single needs roughly 10% more takeoff distance for every 1,000&nbsp;ft of density altitude and loses about 3% of its power per 1,000&nbsp;ft. Above roughly 5,000–8,000&nbsp;ft, many light singles become noticeably sluggish. These are rough estimates — always use your POH performance charts.</p></details>
-      <details class="faq-item"><summary>What's the difference between density altitude and pressure altitude?</summary>
-      <p class="a">Pressure altitude is your altitude in the standard atmosphere for the current pressure: <code>PA = elevation + (29.92 − altimeter) × 1000</code>. Density altitude corrects that for non-standard temperature: <code>DA ≈ PA + 120 × (OAT − ISA temperature)</code>. Pressure altitude is what you enter performance charts with; density altitude is how the air actually performs. See the <a href="/pressure-altitude-calculator">pressure altitude calculator</a>.</p></details>
-      <details class="faq-item"><summary>How do I find the density altitude at an airport?</summary>
-      <p class="a">Type the airport's ICAO code (for example KDEN or KASE) and tap Look&nbsp;up. The live METAR autofills elevation, temperature and altimeter setting, and the density altitude is computed instantly. The result shows when that report was made. If a field has no METAR from the last 3&nbsp;hours, the nearest current station within 25&nbsp;nm is used instead, and the page says so.</p></details>
-      <details class="faq-item"><summary>How does density altitude affect takeoff?</summary>
-      <p class="a">Thinner air means less engine power, less propeller thrust and less wing lift at a given indicated airspeed. The result is a longer ground roll, a higher true airspeed at liftoff and a reduced climb rate. The <a href="/takeoff-landing-distance">takeoff and landing distance calculator</a> gives a Koch-chart style estimate of the effect.</p></details>
-    </div>
-  </section>
-
-  <section class="da feedback" id="feedback">
-    <h2>Found a bug or have an idea?</h2>
-    <p class="desc">Spotted a wrong number, an airport that won't look up, or a calculator you'd love to see? Tell me — it shapes what gets built next.</p>
-    <form name="feedback" method="POST" data-netlify="true" netlify-honeypot="bot-field">
-      <input type="hidden" name="form-name" value="feedback">
-      <p class="hp-hide"><label>Don't fill this out: <input name="bot-field"></label></p>
-      <div class="row">
-        <div class="field">
-          <label>Your email (optional)</label>
-          <div class="in"><input type="email" name="email" placeholder="you@example.com"></div>
-        </div>
-        <div class="field">
-          <label for="fbTopic">Topic</label>
-          <div class="in"><select id="fbTopic" name="topic"><option>Bug report</option><option>Feature idea</option><option>Wrong number</option><option>Something else</option></select></div>
-        </div>
-      </div>
-      <div class="field" style="margin-top:18px">
-        <label>Message</label>
-        <div class="in"><textarea name="message" required placeholder="What happened, or what would you like to see?"></textarea></div>
-      </div>
-      <button class="send" type="submit">Send feedback</button>
-    </form>
-  </section>
-
-  <section class="da about" id="about">
-    <h2>About</h2>
-    <div class="about-row">
-      <img class="about-photo" src="headshot.jpg" alt="Levan Sulakvelidze" width="120" height="120" loading="lazy" decoding="async">
-      <div class="about-text">
-        <p>Built by <strong>Levan Sulakvelidze</strong> — an instrument-rated private pilot based at <strong>KMYF</strong> (San Diego) and trained at <strong>KGAI</strong> (Gaithersburg, Maryland). DensityAlt grew out of genuine curiosity about how the air, your blood oxygen, and your airplane's performance all thin out with altitude — and a wish for free tools that get the physics right.</p>
-        <div class="about-links">
-          <a href="https://github.com/levansula23/DensityAlt" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.37.5 0 5.78 0 12.29c0 5.2 3.44 9.6 8.21 11.16.6.11.82-.25.82-.57 0-.28-.01-1.02-.02-2-3.34.71-4.04-1.58-4.04-1.58-.55-1.37-1.34-1.74-1.34-1.74-1.09-.73.08-.72.08-.72 1.21.08 1.84 1.22 1.84 1.22 1.07 1.79 2.81 1.27 3.5.97.11-.76.42-1.27.76-1.56-2.67-.3-5.47-1.31-5.47-5.83 0-1.29.47-2.34 1.24-3.17-.12-.3-.54-1.52.12-3.16 0 0 1.01-.32 3.3 1.21.96-.26 1.98-.39 3-.4 1.02.01 2.04.14 3 .4 2.29-1.53 3.3-1.21 3.3-1.21.66 1.64.24 2.86.12 3.16.77.83 1.24 1.88 1.24 3.17 0 4.53-2.81 5.53-5.49 5.82.43.36.81 1.09.81 2.2 0 1.59-.01 2.87-.01 3.26 0 .32.22.69.83.57C20.56 21.88 24 17.49 24 12.29 24 5.78 18.63.5 12 .5z"/></svg>GitHub</a>
-          <a href="https://www.linkedin.com/in/levansula" target="_blank" rel="me noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.13 1.45-2.13 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.8 0 0 .77 0 1.73v20.54C0 23.22.8 24 1.77 24h20.45c.97 0 1.78-.78 1.78-1.73V1.73C24 .77 23.19 0 22.22 0z"/></svg>LinkedIn</a>
-          <a href="https://www.instagram.com/levansula/" target="_blank" rel="me noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.16c3.2 0 3.58.01 4.85.07 1.17.05 1.8.25 2.23.41.56.22.96.48 1.38.9.42.42.68.82.9 1.38.16.42.36 1.06.41 2.23.06 1.27.07 1.65.07 4.85s-.01 3.58-.07 4.85c-.05 1.17-.25 1.8-.41 2.23-.22.56-.48.96-.9 1.38-.42.42-.82.68-1.38.9-.42.16-1.06.36-2.23.41-1.27.06-1.65.07-4.85.07s-3.58-.01-4.85-.07c-1.17-.05-1.8-.25-2.23-.41a3.72 3.72 0 0 1-1.38-.9 3.72 3.72 0 0 1-.9-1.38c-.16-.42-.36-1.06-.41-2.23-.06-1.27-.07-1.65-.07-4.85s.01-3.58.07-4.85c.05-1.17.25-1.8.41-2.23.22-.56.48-.96.9-1.38.42-.42.82-.68 1.38-.9.42-.16 1.06-.36 2.23-.41 1.27-.06 1.65-.07 4.85-.07M12 0C8.74 0 8.33.01 7.05.07 5.78.13 4.9.33 4.14.63c-.79.31-1.46.72-2.12 1.38C1.36 2.67.95 3.34.63 4.14.33 4.9.13 5.78.07 7.05.01 8.33 0 8.74 0 12s.01 3.67.07 4.95c.06 1.27.26 2.15.56 2.91.31.79.72 1.46 1.38 2.12.66.66 1.33 1.07 2.12 1.38.76.3 1.64.5 2.91.56C8.33 23.99 8.74 24 12 24s3.67-.01 4.95-.07c1.27-.06 2.15-.26 2.91-.56.79-.31 1.46-.72 2.12-1.38.66-.66 1.07-1.33 1.38-2.12.3-.76.5-1.64.56-2.91.06-1.28.07-1.69.07-4.95s-.01-3.67-.07-4.95c-.06-1.27-.26-2.15-.56-2.91a5.86 5.86 0 0 0-1.38-2.12A5.86 5.86 0 0 0 19.86.63c-.76-.3-1.64-.5-2.91-.56C15.67.01 15.26 0 12 0zm0 5.84A6.16 6.16 0 1 0 18.16 12 6.16 6.16 0 0 0 12 5.84zm0 10.16A4 4 0 1 1 16 12a4 4 0 0 1-4 4zm6.41-10.85a1.44 1.44 0 1 0 1.44 1.44 1.44 1.44 0 0 0-1.44-1.44z"/></svg>Instagram</a>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <footer>
-    <h4>How the numbers are computed</h4>
-    <div class="calcrefs">
-      <div><b>Atmosphere</b> — International Standard Atmosphere (ISA): the barometric formula in the troposphere (1.98&nbsp;°C / 1000&nbsp;ft lapse) and the isothermal layer above the tropopause (~36,089&nbsp;ft).</div>
-      <div><b>Blood oxygen</b> — alveolar gas equation <code>P_AO₂ = 0.2095·(P − 47) − P_CO₂/0.8</code> feeding the Severinghaus SpO₂ curve. CO₂ falls with altitude, tuned to acute-exposure data (~87% @ 10k, ~72% @ 18k, ~50% @ 25k&nbsp;ft).</div>
-      <div><b>Density altitude</b> — <code>PA = elev + (29.92 − altimeter)·1000</code>, then <code>DA = PA + 120·(OAT − ISA&nbsp;temp)</code>.</div>
-      <div><b>Horsepower</b> — Gagg–Ferrar relation <code>HP ≈ rated·(1.132σ − 0.132)</code>, σ = density ratio at your density altitude; turbos hold rated power to a critical altitude.</div>
-      <div><b>Power curve</b> — parabolic drag polar <code>C_D = C_D0 + C_L²/(πAR·e)</code>; power required = drag × TAS. The region of reversed command is the band from stall up to the minimum-power speed. Drag values are representative estimates and V-speeds (Vs, Va, Vno, Vne) are typical published figures — check your POH; the climb readout is idealized (constant ~80% prop efficiency) and optimistic at low speed.</div>
-      <div><b>Cabin altitude</b> — <code>cabin_P = min(sea level, ambient + ΔP)</code> inverted to an altitude; ΔP is each aircraft's published max pressure differential.</div>
-      <div><b>Data sources</b> — bundled ~260 airports (offline elevation) plus <code>aviationweather.gov</code> METAR for live temp/altimeter (via a same-origin proxy once hosted), falling back to <code>open-meteo.com</code> current weather by coordinates for fields without a METAR.</div>
-      <div><b>References</b> — FAA <i>Pilot's Handbook of Aeronautical Knowledge</i> (FAA-H-8083-25) and <i>Airplane Flying Handbook</i> (FAA-H-8083-3) for density altitude, the FAR&nbsp;91.211 oxygen rules, and the power curve / region of reversed command; J.D.&nbsp;Anderson, <i>Introduction to Flight</i> (parabolic drag polar, power-required = drag&nbsp;×&nbsp;TAS); the alveolar gas equation and Severinghaus SpO₂ relation, with acute-exposure SaO₂ figures from high-altitude physiology literature (e.g. J.B.&nbsp;West). Power-curve V-speeds and the narrow trainer reversed-command band cross-checked against Van's Air Force, GoFly, and Boldmethod.</div>
-    </div>
-    <p class="disclaim">Educational models for healthy unacclimatized adults at acute exposure. Real SpO₂ varies with fitness, acclimatization, and individual physiology. Not for medical or operational flight-planning use.</p>
-    <p class="ghsrc"><strong>Open source.</strong> DensityAlt is built in the open — <a href="https://github.com/levansula23/DensityAlt" target="_blank" rel="noopener">view the code on GitHub</a> to see exactly how every number is computed.</p>
-    <p class="rms">Made with <a href="https://readymadesites.com/" rel="noopener">ReadyMadeSites™</a> — custom calculators, interactive tools &amp; SEO-ready websites that rank.</p>
-  </footer>
-
+<main class="wrap">
+<h1>Density Altitude Calculator</h1>
+<p class="lede">Type an airport to get its current density altitude from live weather.</p>
+<section class="rd-tool" aria-label="Density altitude calculator">
+<div class="airport-row">
+  <div class="field"><label for="icao">Airport</label>
+  <div class="lookup-wrap"><div class="in"><input id="icao" type="text" placeholder="Code, like KDEN" maxlength="4" autocapitalize="characters" autocorrect="off" spellcheck="false"></div><button id="icaoBtn" class="lookup" type="button">Look up</button></div></div>
+  <div class="presets"><button id="geoBtn" class="chip" type="button">Use my location</button><button class="chip apchip" type="button" data-icao="KDEN">Denver</button><button class="chip apchip" type="button" data-icao="KLXV">Leadville</button></div>
+  <div class="icao-status" id="icaoStatus" role="status">ICAO codes worldwide, or US FAA IDs like 1V8.</div>
 </div>
+<div class="da-grid three">
+<div class="field"><label for="elev">Elevation</label><div class="in"><input id="elev" type="text" inputmode="numeric" value="5,000"><span class="unit">ft</span></div></div>
+<div class="field"><label for="oat">Temperature</label><div class="in"><input id="oat" type="number" value="30"><button type="button" id="oatUnit" class="unit unit-toggle">°C</button></div></div>
+<div class="field"><label for="altim">Altimeter</label><div class="in"><input id="altim" type="number" step="0.01" value="29.92"><button type="button" id="altimUnit" class="unit unit-toggle">inHg</button></div></div>
+</div>
+<div class="rd-result">
+<p class="eg" id="wxEg">Example: a 5,000&nbsp;ft airport on a 30&nbsp;°C day</p>
+<div class="answer"><span class="lbl">Density altitude</span><b class="num"><span id="daOut">7,988</span><span class="unitw">&nbsp;ft</span></b></div>
+<div class="scale" id="scale"><div class="track"><span class="gap" id="scGap" style="left:50.0%;width:29.88%"></span></div><span class="pin f" id="scF" style="left:50.0%"></span><span class="pin d" id="scD" style="left:79.88%"></span><span class="at" id="scAt" style="left:clamp(64px,50.0%,calc(100% - 64px))">Field 5,000&nbsp;ft</span></div>
+<p class="da-note" id="daNote"></p>
+<div class="stats"><span>Pressure altitude <b><span id="paOut">5,000</span> ft</b></span><span>ISA deviation <b><span id="isaDev">+25</span> °C</b></span></div>
+</div>
+<p class="fine">Educational only. Always use your POH and official weather.</p>
+</section>
 
+<nav class="tools" aria-labelledby="tools">
+<h2 id="tools">All calculators</h2>
+<div class="presets"><a class="chip" href="/pressure-altitude-calculator">Pressure altitude</a><a class="chip" href="/takeoff-landing-distance">Takeoff distance</a><a class="chip" href="/crosswind-calculator">Crosswind</a><a class="chip" href="/true-airspeed-calculator">True airspeed</a><a class="chip" href="/horsepower-at-altitude">Horsepower</a><a class="chip" href="/power-curve">Power curve</a><a class="chip" href="/cloud-base-calculator">Cloud base</a><a class="chip" href="/freezing-level-calculator">Freezing level</a><a class="chip" href="/isa-deviation-calculator">ISA deviation</a><a class="chip" href="/oxygen-at-altitude-calculator">Oxygen</a><a class="chip" href="/cabin-altitude-calculator">Cabin altitude</a><a class="chip" href="/pivotal-altitude-calculator">Pivotal altitude</a></div>
+</nav>
+
+<a class="sky-link" href="/atmosphere-explorer">
+<svg viewBox="0 0 220 110" aria-hidden="true"><g fill="#fff"><circle cx="150" cy="14" r="1.2"/><circle cx="184" cy="30" r="1"/><circle cx="118" cy="10" r=".9"/><circle cx="205" cy="12" r="1.3"/><circle cx="166" cy="42" r=".8"/><circle cx="96" cy="26" r=".8"/></g><path d="M8 100C70 96 120 72 158 40" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="1.5" stroke-dasharray="3 5"/><path d="M0-11 7 9 0 5-7 9Z" fill="#fff" transform="translate(166 33) rotate(52)"/></svg>
+<span><b>Atmosphere Explorer</b>Drag an airplane up to 65,000&nbsp;ft and watch the air thin.</span>
+</a>
+
+<h2>What is density altitude?</h2>
+<p>It’s the altitude your airplane feels. Heat, height and low pressure all thin the air. In thin air the engine makes less power, the propeller makes less thrust, and you need more true airspeed to lift off. So you get a longer takeoff roll and a weaker climb.</p>
+<p><a href="/learn/density-altitude">Read the short guide</a></p>
+
+<h2>How to calculate it</h2>
+<div class="formula">Pressure altitude (PA) = elevation + (29.92 − altimeter) × 1,000<br>Density altitude (DA) = PA + 120 × (temperature − ISA temperature)</div>
+<p>ISA temperature is the standard for your altitude: 15&nbsp;°C at sea level, minus 2&nbsp;°C for every 1,000&nbsp;ft.</p>
+<p><b>Example:</b> a 5,000&nbsp;ft airport at 30&nbsp;°C with 29.92 set. Standard there is 5&nbsp;°C, so the air is 25&nbsp;°C too warm: 5,000 + 120 × 25 = about 8,000&nbsp;ft.</p>
+
+<h2 id="faq">Common questions</h2>
+<details class="faq-item"><summary>What is the density altitude near me right now?</summary>
+<p>Tap “Use my location”. It uses the temperature and altimeter setting from the nearest airport station within 25&nbsp;nm, and your elevation. If no station there has reported in the last 3 hours, it uses a weather-model estimate and says so.</p></details>
+<details class="faq-item"><summary>What is a high density altitude?</summary>
+<p>There’s no official limit. As a rule of thumb, for every 1,000&nbsp;ft of density altitude, a light airplane without a turbo loses about 3% of its power and needs about 10% more takeoff distance, even more above 8,000&nbsp;ft. The FAA’s <a href="/takeoff-landing-distance">Koch chart</a> shows a much bigger penalty, so go by your POH.</p></details>
+<details class="faq-item"><summary>How is it different from pressure altitude?</summary>
+<p>Pressure altitude corrects your elevation for air pressure. Density altitude also corrects it for temperature. You read performance charts with <a href="/pressure-altitude-calculator">pressure altitude</a>; density altitude tells you how the airplane will feel.</p></details>
+<details class="faq-item"><summary>Where does the weather come from?</summary>
+<p>From the airport’s own METAR at <a href="https://aviationweather.gov/">aviationweather.gov</a>. If it has none from the last 3 hours, from the nearest station within 25&nbsp;nm, or else from a weather model. The page says which. It doesn’t show warnings or NOTAMs, so get a full briefing before you fly.</p></details>
+
+<p class="related">Related: <a href="/hot-and-high">Hot &amp; high airports now</a></p>
+</main>
+
+<footer id="about"><div class="foot">
+  <p>Built by <a href="/about">Levan Sulakvelidze</a>, instrument-rated pilot</p>
+  <a href="/about">About &amp; sources</a>
+  <a href="/airport-badge">Badge for your airport</a>
+  <a id="feedback" href="/about#feedback">Feedback</a>
+  <a href="https://readymadesites.com/" rel="noopener">Made with ReadyMadeSites</a>
+</div></footer>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@type": "WebApplication",
+ "name": "DensityAlt",
+ "url": "https://densityalt.com/",
+ "description": "What's the density altitude right now? Tap Use my location or enter any airport ID for live METAR density altitude, pressure altitude and ISA deviation. Free.",
+ "applicationCategory": "EducationalApplication",
+ "operatingSystem": "Any (web browser)",
+ "browserRequirements": "Requires JavaScript",
+ "isAccessibleForFree": true,
+ "author": {
+  "@type": "Person",
+  "name": "Levan Sulakvelidze",
+  "description": "Instrument-rated private pilot",
+  "sameAs": [
+   "https://www.linkedin.com/in/levansula",
+   "https://www.instagram.com/levansula/",
+   "https://github.com/levansula23"
+  ]
+ },
+ "offers": {
+  "@type": "Offer",
+  "price": "0",
+  "priceCurrency": "USD"
+ }
+}
+</script>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@type": "WebSite",
+ "name": "DensityAlt",
+ "url": "https://densityalt.com/"
+}
+</script>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@type": "FAQPage",
+ "mainEntity": [
+  {
+   "@type": "Question",
+   "name": "What is the density altitude near me right now?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Tap “Use my location”. It uses the temperature and altimeter setting from the nearest airport station within 25 nm, and your elevation. If no station there has reported in the last 3 hours, it uses a weather-model estimate and says so."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "What is a high density altitude?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "There’s no official limit. As a rule of thumb, for every 1,000 ft of density altitude, a light airplane without a turbo loses about 3% of its power and needs about 10% more takeoff distance, even more above 8,000 ft. The FAA’s Koch chart shows a much bigger penalty, so go by your POH."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "How is it different from pressure altitude?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Pressure altitude corrects your elevation for air pressure. Density altitude also corrects it for temperature. You read performance charts with pressure altitude; density altitude tells you how the airplane will feel."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "Where does the weather come from?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "From the airport’s own METAR at aviationweather.gov. If it has none from the last 3 hours, from the nearest station within 25 nm, or else from a weather model. The page says which. It doesn’t show warnings or NOTAMs, so get a full briefing before you fly."
+   }
+  }
+ ]
+}
+</script>
 <script src="/app.js"></script>
-
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "WebApplication",
-  "name": "DensityAlt",
-  "url": "https://densityalt.com/",
-  "description": "Free density altitude calculator paired with an interactive atmosphere and hypoxia explorer, plus horsepower-at-altitude, power-required-curve, and cabin altitude calculators for pilots, students, and aerospace enthusiasts.",
-  "applicationCategory": "EducationalApplication",
-  "operatingSystem": "Any (web browser)",
-  "browserRequirements": "Requires JavaScript",
-  "isAccessibleForFree": true,
-  "author": {"@type": "Person", "name": "Levan Sulakvelidze", "description": "Instrument-rated private pilot", "sameAs": ["https://www.linkedin.com/in/levansula", "https://www.instagram.com/levansula/", "https://github.com/levansula23"]},
-  "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
-  "featureList": [
-    "Density altitude calculator (pressure altitude, ISA deviation, density altitude)",
-    "Interactive atmosphere & hypoxia explorer (pressure, density, ambient/alveolar O2, SpO2)",
-    "Horsepower at altitude calculator (Gagg-Ferrar)",
-    "Power-required curve & region of reversed command",
-    "Cabin altitude calculator"
-  ]
-}
-</script>
-
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "FAQPage",
-  "mainEntity": [
-    {"@type":"Question","name":"What is density altitude?","acceptedAnswer":{"@type":"Answer","text":"Density altitude is pressure altitude corrected for non-standard temperature — the altitude at which the air density you're flying in would occur in the standard atmosphere. On a hot day at a high field it can be thousands of feet above your actual elevation, which is why aircraft climb and accelerate poorly in those conditions."}},
-    {"@type":"Question","name":"How do you calculate density altitude?","acceptedAnswer":{"@type":"Answer","text":"First find pressure altitude: PA = field elevation + (29.92 − altimeter setting) × 1000. Then correct for temperature: DA = PA + 120 × (OAT − ISA temperature), where ISA temperature is 15 °C minus about 2 °C per 1,000 ft of pressure altitude."}},
-    {"@type":"Question","name":"What's the density altitude right now at my location?","acceptedAnswer":{"@type":"Answer","text":"Tap Use my location above. The calculator pulls the nearest METAR (altimeter setting and temperature) within 25 nm, combines it with your elevation, and shows density altitude, pressure altitude and ISA deviation. If there's no current METAR nearby, it falls back to a weather-model estimate (pressure altitude typically within ±200 ft, more at very high fields) and tells you so."}},
-    {"@type":"Question","name":"What counts as a high density altitude?","acceptedAnswer":{"@type":"Answer","text":"Any density altitude well above field elevation matters. As a rule of thumb, a normally-aspirated light single needs roughly 10% more takeoff distance for every 1,000 ft of density altitude and loses about 3% of its power per 1,000 ft. Above roughly 5,000–8,000 ft, many light singles become noticeably sluggish. These are rough estimates — always use your POH performance charts."}},
-    {"@type":"Question","name":"What's the difference between density altitude and pressure altitude?","acceptedAnswer":{"@type":"Answer","text":"Pressure altitude is your altitude in the standard atmosphere for the current pressure: PA = elevation + (29.92 − altimeter) × 1000. Density altitude corrects that for non-standard temperature: DA ≈ PA + 120 × (OAT − ISA temperature). Pressure altitude is what you enter performance charts with; density altitude is how the air actually performs."}},
-    {"@type":"Question","name":"How do I find the density altitude at an airport?","acceptedAnswer":{"@type":"Answer","text":"Type the airport's ICAO code (for example KDEN or KASE) and tap Look up. The live METAR autofills elevation, temperature and altimeter setting, and the density altitude is computed instantly. The result shows when that report was made. If a field has no METAR from the last 3 hours, the nearest current station within 25 nm is used instead, and the page says so."}},
-    {"@type":"Question","name":"How does density altitude affect takeoff?","acceptedAnswer":{"@type":"Answer","text":"Thinner air means less engine power, less propeller thrust and less wing lift at a given indicated airspeed. The result is a longer ground roll, a higher true airspeed at liftoff and a reduced climb rate. The takeoff and landing distance calculator gives a Koch-chart style estimate of the effect."}}
-  ]
-}
-</script>
-
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "WebSite",
-  "name": "DensityAlt",
-  "url": "https://densityalt.com/"
-}
-</script>
 </body>
 </html>
