@@ -1,17 +1,12 @@
 const { findAirport, stationElevFt } = require("../lib/airports.js");
-const { ask, late, lateArea } = require("../lib/wxcore.js");
-const UPSTREAM = {
-  metar: "https://aviationweather.gov/api/data/metar",
-  airport: "https://aviationweather.gov/api/data/airport",
-};
+const { askStation, askArea, askAirport } = require("../lib/wxcore.js");
 
 exports.handler = async (event) => {
   const q = event.queryStringParameters || {};
-  const base = UPSTREAM[q.src];
   const ids = (q.ids || "").trim();
   const box = q.src === "metar" && !ids ? parseBox(q.bbox) : null;
 
-  if (!base || (ids ? !/^[A-Za-z0-9]{2,6}$/.test(ids) : !box)) {
+  if (!/^(metar|airport)$/.test(q.src) || (ids ? !/^[A-Za-z0-9]{2,6}$/.test(ids) : !box)) {
     return json(400, { error: "expected ?src=metar|airport&ids=<ICAO> or ?src=metar&bbox=<lat0,lon0,lat1,lon1>" });
   }
 
@@ -22,15 +17,14 @@ exports.handler = async (event) => {
     r.headers["cache-control"] = "public, max-age=3600, s-maxage=86400";
     return r;
   }
-  const url = ids
-    ? `${base}?ids=${encodeURIComponent(apt ? apt.metarId : ids.toUpperCase())}&format=json`
-    : `${base}?bbox=${box.join(",")}&format=json`;
-  const { list, sure, status, detail } = await ask(url, { ms: 7000, again: q.src === "airport" ? undefined : ids ? late : lateArea });
+  const id = apt ? apt.metarId : ids.toUpperCase();
+  const { list, sure, status, detail } = await (q.src === "airport" ? askAirport(id, 7000) : ids ? askStation(id, 7000) : askArea(box, 7000));
   if (!list) {
     // Never let the CDN keep a failure: the next lookup should get a fresh try.
     // Asked to slow down (429) is passed on as 503, so the browser doesn't ask again either.
     return status === 429 ? json(503, { error: "weather service is rate limiting", detail }) : json(502, { error: "upstream weather fetch failed", detail });
   }
+  if (apt && list[0] && !list[0].name) list[0].name = apt.name;
   return {
     statusCode: list.length ? 200 : 204,
     headers: {
