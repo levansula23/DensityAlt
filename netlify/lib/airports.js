@@ -13,4 +13,13 @@ function findAirport(typed) {
   return { id: key, metarId: key.length === 3 ? "K" + key : key, elevFt, lat, lon, name };
 }
 
-module.exports = { findAirport };
+// The weather service has some station elevations wrong by thousands of feet (feet stored as metres), which would
+// throw off the temperature adjustment between a station and a nearby field. Use our own figure where we have one, and
+// ignore anything above 5,000 m: no airport is that high. Works for the service's station and airport records alike.
+function stationElevFt(m) {
+  const a = findAirport(m.icaoId);
+  if (a && a.metarId === m.icaoId) return a.elevFt;
+  return m.elev != null && m.elev < 5000 ? Math.round(m.elev * 3.28084) : null;
+}
+
+module.exports = { findAirport, stationElevFt };

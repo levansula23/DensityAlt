@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="index, follow, max-image-preview:large">
-<meta name="theme-color" content="#05070f">
+<meta name="theme-color" content="#070b16">
 <title>Pivotal Altitude Chart, Calculator &amp; Formula</title>
 <meta name="description" content="Pivotal altitude chart for 70–130 kt groundspeed with mph equivalents, plus a calculator that adds terrain elevation. For eights on pylons.">
 <link rel="canonical" href="https://densityalt.com/pivotal-altitude-calculator">
@@ -12,219 +12,150 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="DensityAlt">
 <meta property="og:url" content="https://densityalt.com/pivotal-altitude-calculator">
-<meta property="og:title" content="Pivotal Altitude Calculator — Eights on Pylons">
-<meta property="og:description" content="Enter your groundspeed to get pivotal altitude in feet AGL and MSL — with the GS² ÷ 11.3 formula and commercial-checkride technique notes.">
+<meta property="og:title" content="Pivotal Altitude Chart, Calculator &amp; Formula">
+<meta property="og:description" content="Pivotal altitude chart for 70–130 kt groundspeed with mph equivalents, plus a calculator that adds terrain elevation. For eights on pylons.">
 <meta property="og:image" content="https://densityalt.com/og-image.png">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Pivotal Altitude Calculator — Eights on Pylons">
-<meta name="twitter:description" content="Enter your groundspeed to get pivotal altitude in feet AGL and MSL — with the GS² ÷ 11.3 formula and commercial-checkride technique notes.">
-<meta name="twitter:image" content="https://densityalt.com/og-image.png">
 <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
-<nav class="topnav"><div class="navin">
-  <a class="brand" href="/" style="text-decoration:none"><img src="/favicon.svg" alt=""><b>DensityAlt</b></a>
-  <div class="navlinks">
-    <a class="nl" href="/atmosphere-explorer">Explorer</a>
-    <a class="nl" href="/">Density Altitude</a>
-    <a class="nl" href="/hot-and-high">Hot &amp; High</a>
-    <div class="nl-drop">
-      <button type="button" class="nl-trigger" aria-haspopup="true">Calculators<span class="caret" aria-hidden="true"></span></button>
-      <div class="nl-menu">
-        <a class="nl" href="/pressure-altitude-calculator">Pressure Altitude</a>
-        <a class="nl" href="/true-airspeed-calculator">True Airspeed</a>
-        <a class="nl" href="/crosswind-calculator">Crosswind</a>
-        <a class="nl" href="/takeoff-landing-distance">Takeoff &amp; Landing</a>
-        <a class="nl" href="/cloud-base-calculator">Cloud Base</a>
-        <a class="nl" href="/freezing-level-calculator">Freezing Level</a>
-        <a class="nl" href="/isa-deviation-calculator">ISA Deviation</a>
-        <a class="nl" href="/oxygen-at-altitude-calculator">Oxygen at Altitude</a>
-        <a class="nl" href="/pivotal-altitude-calculator">Pivotal Altitude</a>
-        <a class="nl" href="/horsepower-at-altitude">Horsepower</a>
-        <a class="nl" href="/power-curve">Power Curve</a>
-        <a class="nl" href="/cabin-altitude-calculator">Cabin Altitude</a>
-      </div>
-    </div>
-    <a class="nl" href="/learn/">Learn</a>
-    <a class="nl" href="/#about">About</a>
-  </div>
-  <a class="nav-gh" href="https://github.com/levansula23/DensityAlt" target="_blank" rel="noopener" aria-label="DensityAlt source code on GitHub" title="Open source — view the code on GitHub"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+<nav class="topnav" aria-label="Main"><div class="navin">
+  <a class="brand" href="/" aria-label="DensityAlt home"><img src="/favicon.svg" alt="" width="24" height="24"><span>DensityAlt</span></a>
+  <a class="nl home" href="/">Density altitude</a>
+  <a class="nl" href="/atmosphere-explorer"><span aria-hidden="true">✨ </span>Explorer</a>
+  <a class="nl" href="/hot-and-high">Hot &amp; high</a>
+  <a class="nl" href="/calculators" aria-current="page">All calculators</a>
+  <a class="nl" href="/learn/">Learn</a>
 </div></nav>
 
-<div id="disclaimerBar" class="disclaimer-bar" hidden>
-  <span><strong>Educational estimates only.</strong> DensityAlt is not for flight planning, dispatch, or medical use — always use your POH and official sources.</span>
-  <button id="disclaimerOk" type="button">Got it</button>
+<main class="wrap">
+<h1>Pivotal Altitude Calculator</h1>
+<p class="lede">The height to fly for eights on pylons.</p>
+<section class="rd-tool" aria-label="Pivotal altitude calculator">
+<div class="da-grid">
+<div class="field"><label for="pvGs">Groundspeed</label><div class="in"><input id="pvGs" type="number" value="100"><span class="unit">kt</span></div></div>
+<div class="field"><label for="pvElev">Pylon elevation</label><div class="in"><input id="pvElev" type="text" inputmode="numeric" placeholder="Optional"><span class="unit">ft</span></div></div>
 </div>
-
-<div class="wrap">
-
-  <header class="hero rd-hero">
-    <div class="kicker">Free aviation &amp; aerospace calculators</div>
-    <h1>Pivotal Altitude <span>Calculator</span></h1>
-    <p class="rd-lede">Enter your groundspeed and get your <b>pivotal altitude instantly</b> in feet AGL, plus the MSL altitude over your terrain.</p>
-    <span class="rd-disc" title="DensityAlt is educational only">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-      Educational only — always fly your POH &amp; current weather
-    </span>
-  </header>
-
-  <section class="rd-tool" id="pivotal-altitude" aria-labelledby="rd-toolhead">
-    <h2 id="rd-toolhead" class="rd-toolhead">Calculate pivotal altitude</h2>
-    <div class="da-grid">
-      <div class="field">
-        <label for="pvGs">Groundspeed</label>
-        <div class="in"><input id="pvGs" type="number" value="100"><span class="unit">kt</span></div>
-        <div class="field-hint">≈ <b><span id="pvMph">115</span></b> mph</div>
-      </div>
-      <div class="field">
-        <label for="pvElev">Terrain Elevation <span style="font-weight:400">(optional)</span></label>
-        <div class="in"><input id="pvElev" type="text" inputmode="numeric" value="0"><span class="unit">ft</span></div>
-      </div>
-    </div>
-    <div class="rd-result">
-      <div class="rd-da"><div class="lbl">Pivotal Altitude</div><div class="rd-da-v"><span id="pvOut">885</span> <span class="rd-unit">ft AGL</span></div></div>
-      <div class="rd-stats">
-        <div class="rd-stat"><span class="lbl">Altitude to Fly</span><b><span id="pvMsl">885</span> ft MSL</b></div>
-      </div>
-    </div>
-    <div class="da-note" id="pvNote"></div>
-    <p class="rd-toolnote">Educational estimates only — <strong>not for flight planning or dispatch.</strong> Fly the maneuver per the Airplane Flying Handbook and your instructor.</p>
-  </section>
-
-  <div class="rd-explore-wrap"><a class="rd-explore" href="#more-tools">More free tools →</a></div>
-
-  <section class="da" id="chart">
-    <h2>Pivotal altitude chart (knots and mph)</h2>
-    <p class="desc">Heights are above the pylon (AGL). Add the pylon's ground elevation for the MSL altitude. Use groundspeed, not airspeed.</p>
-    <div class="tablewrap"><table class="reftable">
-      <tr><th>Groundspeed (kt)</th><th>About mph</th><th>Pivotal altitude (ft AGL)</th></tr>
-      <tr><td><b>70 kt</b></td><td>81</td><td><b>434 ft</b></td></tr>
-      <tr><td><b>75 kt</b></td><td>86</td><td><b>498 ft</b></td></tr>
-      <tr><td><b>80 kt</b></td><td>92</td><td><b>566 ft</b></td></tr>
-      <tr><td><b>85 kt</b></td><td>98</td><td><b>639 ft</b></td></tr>
-      <tr><td><b>90 kt</b></td><td>104</td><td><b>717 ft</b></td></tr>
-      <tr><td><b>95 kt</b></td><td>109</td><td><b>799 ft</b></td></tr>
-      <tr><td><b>100 kt</b></td><td>115</td><td><b>885 ft</b></td></tr>
-      <tr><td><b>105 kt</b></td><td>121</td><td><b>976 ft</b></td></tr>
-      <tr><td><b>110 kt</b></td><td>127</td><td><b>1,071 ft</b></td></tr>
-      <tr><td><b>115 kt</b></td><td>132</td><td><b>1,170 ft</b></td></tr>
-      <tr><td><b>120 kt</b></td><td>138</td><td><b>1,274 ft</b></td></tr>
-      <tr><td><b>125 kt</b></td><td>144</td><td><b>1,383 ft</b></td></tr>
-      <tr><td><b>130 kt</b></td><td>150</td><td><b>1,496 ft</b></td></tr>
-    </table></div>
-    <p class="desc">Heights are calculated from knots. The mph version of the rule can differ by a few feet.</p>
-    <h2>Pivotal altitude formula</h2>
-    <p class="desc"><strong>Pivotal altitude (ft AGL) = groundspeed² ÷ 11.3</strong> with groundspeed in knots, or groundspeed² ÷ 15 in mph. Example: at 95&nbsp;kt, 95² = 9,025, and 9,025 ÷ 11.3 = <strong>799&nbsp;ft</strong> above the pylon. If the pylon stands at 650&nbsp;ft MSL, fly 1,449&nbsp;ft MSL.</p>
-  </section>
-
-  <section class="da" id="how">
-    <h2>How pivotal altitude works</h2>
-    <p class="desc">In eights on pylons there's one altitude where your visual reference line — from your eye, parallel to the airplane's lateral axis — stays pinned to the pylon: the pivotal altitude. It depends only on groundspeed: <strong>GS² ÷ 11.3</strong>. Enter your groundspeed to get it in feet AGL (and MSL over your terrain), then read why it keeps changing as the wind swings your groundspeed around the turn.</p>
-    <p class="desc">Groundspeed, not airspeed — that's the whole trick of the maneuver. Add your terrain elevation to see the MSL altitude to fly.</p>
-    <p class="desc"><strong>The physics</strong> (in still air): at exactly this height, the line from your eyes down to the pylon slopes at the same angle as your bank. Height ÷ radius = tan(bank) = V² ÷ (g × radius), so the radius cancels and height = V² ÷ g.</p>
-    <p class="desc"><strong>Why you're always climbing or descending:</strong> the wind changes your groundspeed continuously around the pylon — fastest when heading downwind, slowest when heading upwind. Since pivotal altitude tracks GS², you climb as you accelerate turning toward a downwind heading and descend as you slow turning toward an upwind heading. The visual cue closes the loop: if the pylon appears to move <em>ahead</em> of your visual reference line, you're <strong>above</strong> the pivotal altitude for your current groundspeed — descend. If the pylon appears to fall <em>behind</em> the line, you're <strong>below</strong> it — climb.</p>
-    <p class="desc">Commercial-checkride staple: examiners love asking for the pivotal altitude at your entry groundspeed. Compute a table for your typical maneuvering speeds before the ride — and remember your entry altitude also has to respect minimum-safe-altitude rules over the terrain. High-elevation practice areas raise your <a href="/">density altitude</a>, so the same indicated airspeed gives a higher true airspeed and groundspeed — cross-check with the <a href="/true-airspeed-calculator">TAS calculator</a> on hot days.</p>
-    <p class="desc">High, hot practice areas raise your true airspeed, and so your groundspeed and pivotal altitude, at the same indicated airspeed. Our guide explains <a href="/learn/density-altitude">how to calculate density altitude</a>.</p>
-  </section>
-
-  <section class="da faq" id="faq">
-    <h2>Frequently asked questions</h2>
-    <div class="faqlist">
-      <details class="faq-item"><summary>How do you calculate pivotal altitude?</summary>
-      <p class="a">Square the groundspeed in knots and divide by 11.3 to get feet AGL (with mph, divide by 15). At 100 kt groundspeed: 100² ÷ 11.3 ≈ 885 ft AGL. Add terrain elevation for the MSL altitude to fly.</p></details>
-      <details class="faq-item"><summary>Why does pivotal altitude change during eights on pylons?</summary>
-      <p class="a">Because it depends on groundspeed squared, and wind changes your groundspeed around each pylon — highest when heading downwind, lowest when heading upwind. You climb as you turn downwind and descend as you turn into the wind to stay on the pivotal altitude.</p></details>
-      <details class="faq-item"><summary>What do I do if the pylon moves ahead of my reference line?</summary>
-      <p class="a">The pylon appearing to move ahead means you are above the pivotal altitude for your current groundspeed — descend. If the pylon drifts behind the line, you are below pivotal altitude — climb. It ties back to the wind: groundspeed builds as you turn downwind, raising the pivotal altitude, so you find yourself below it, the pylon starts slipping behind the line, and you climb.</p></details>
-      <details class="faq-item"><summary>Does bank angle or airspeed affect pivotal altitude?</summary>
-      <p class="a">No — only groundspeed. Bank angle determines how far from the pylon you fly (steeper bank, closer pylon), and indicated airspeed matters only through the groundspeed it produces with the wind. That's what makes the maneuver such a good test of wind awareness.</p></details>
-    </div>
-  </section>
-
-  <section class="da" id="more-tools">
-    <h2>More free altitude tools</h2>
-    <p class="desc">DensityAlt is a set of free, no-signup aviation calculators. Explore the rest:</p>
-    <div class="grid">
-      <a class="card" href="/true-airspeed-calculator" style="text-decoration:none;color:inherit;display:block">
-        <div class="lbl">Calculator</div><div class="val" style="font-size:18px">True Airspeed</div>
-        <div class="pct">TAS from IAS, pressure altitude &amp; temperature.</div></a>
-      <a class="card" href="/crosswind-calculator" style="text-decoration:none;color:inherit;display:block">
-        <div class="lbl">Calculator</div><div class="val" style="font-size:18px">Crosswind Calculator</div>
-        <div class="pct">Split the wind into crosswind &amp; headwind on a runway diagram.</div></a>
-      <a class="card" href="/" style="text-decoration:none;color:inherit;display:block">
-        <div class="lbl">Calculator</div><div class="val" style="font-size:18px">Density Altitude</div>
-        <div class="pct">The altitude your aircraft actually performs at — with live METAR.</div></a>
-      <a class="card" href="/power-curve" style="text-decoration:none;color:inherit;display:block">
-        <div class="lbl">Interactive</div><div class="val" style="font-size:18px">Power Curve &amp; Reversed Command</div>
-        <div class="pct">The back side of the power curve and your climb margins.</div></a>
-      <a class="card" href="/takeoff-landing-distance" style="text-decoration:none;color:inherit;display:block">
-        <div class="lbl">Interactive</div><div class="val" style="font-size:18px">Takeoff &amp; Landing Distance</div>
-        <div class="pct">How density altitude stretches your takeoff and landing distances.</div></a>
-      <a class="card" href="/atmosphere-explorer" style="text-decoration:none;color:inherit;display:block">
-        <div class="lbl">Interactive</div><div class="val" style="font-size:18px">Atmosphere &amp; Hypoxia Explorer</div>
-        <div class="pct">Drag an aircraft up and watch pressure, oxygen &amp; SpO₂ fall.</div></a>
-    </div>
-  </section>
-
-  <footer>
-    <h4>How the numbers are computed</h4>
-    <div class="calcrefs">
-      <div><b>Pivotal altitude</b> — <code>GS² ÷ 11.3</code> ft AGL with groundspeed in knots (<code>GS² ÷ 15</code> in mph): derived by setting the line-of-sight angle down to the pylon equal to the bank angle in a coordinated turn (h/R = V²/gR, so h = V²/g), g ≈ 32.2 ft/s².</div>
-      <div><b>References</b> — FAA <i>Airplane Flying Handbook</i> (FAA-H-8083-3), Chapter 7 (eights on pylons and pivotal altitude).</div>
-    </div>
-    <p class="disclaim">Educational tool. Fly the maneuver per the Airplane Flying Handbook, your POH, and applicable minimum-safe-altitude rules.</p>
-    <p class="ghsrc"><strong>Open source.</strong> DensityAlt is built in the open — <a href="https://github.com/levansula23/DensityAlt" target="_blank" rel="noopener">view the code on GitHub</a> to see exactly how every number is computed.</p>
-    <p class="rms">Made with <a href="https://readymadesites.com/" rel="noopener">ReadyMadeSites™</a> — custom calculators, interactive tools &amp; SEO-ready websites that rank.</p>
-  </footer>
-
+<div class="rd-result">
+<div class="answer"><span class="lbl">Pivotal altitude above the pylon</span><b class="num"><span id="pvOut">885</span><span class="unitw">&nbsp;ft</span></b></div>
+<div class="stats"><span id="pvMslRow" hidden>On your altimeter <b><span id="pvMsl">885</span> ft</b></span><span>Groundspeed <b><span id="pvMph">115</span> mph</b></span></div>
+<p class="da-note" id="pvNote"></p>
 </div>
+<p class="fine">Educational only. Always use your POH and official weather.</p>
+</section>
 
+<h2>Pivotal altitude formula</h2>
+<div class="formula">Pivotal altitude (ft above the pylon) = groundspeed² ÷ 11.3<br><span>In mph, divide by 15 instead of 11.3.</span></div>
+<p>Use groundspeed, not airspeed. It’s highest heading downwind and lowest heading upwind, so the height changes all the way around the turn.</p>
+<p><b>If the pylon moves ahead</b> of your reference line, you’re too high: descend. <b>If it falls behind</b>, you’re too low: climb.</p>
+
+<h2>Pivotal altitude chart</h2>
+<div class="tablewrap"><table class="reftable">
+<thead><tr><th scope="col">Groundspeed</th><th scope="col">mph</th><th scope="col">Pivotal altitude</th></tr></thead>
+<tbody>
+<tr><td>70&nbsp;kt</td><td>81</td><td>434&nbsp;ft</td></tr>
+<tr><td>75&nbsp;kt</td><td>86</td><td>498&nbsp;ft</td></tr>
+<tr><td>80&nbsp;kt</td><td>92</td><td>566&nbsp;ft</td></tr>
+<tr><td>85&nbsp;kt</td><td>98</td><td>639&nbsp;ft</td></tr>
+<tr><td>90&nbsp;kt</td><td>104</td><td>717&nbsp;ft</td></tr>
+<tr><td>95&nbsp;kt</td><td>109</td><td>799&nbsp;ft</td></tr>
+<tr><td>100&nbsp;kt</td><td>115</td><td>885&nbsp;ft</td></tr>
+<tr><td>105&nbsp;kt</td><td>121</td><td>976&nbsp;ft</td></tr>
+<tr><td>110&nbsp;kt</td><td>127</td><td>1,071&nbsp;ft</td></tr>
+<tr><td>115&nbsp;kt</td><td>132</td><td>1,170&nbsp;ft</td></tr>
+<tr><td>120&nbsp;kt</td><td>138</td><td>1,274&nbsp;ft</td></tr>
+<tr><td>125&nbsp;kt</td><td>144</td><td>1,383&nbsp;ft</td></tr>
+<tr><td>130&nbsp;kt</td><td>150</td><td>1,496&nbsp;ft</td></tr>
+</tbody></table></div>
+<p class="fine">Heights are above the pylon. The first two are under 500&nbsp;ft, so check the minimum altitudes in <a href="https://www.ecfr.gov/current/title-14/section-91.119">14 CFR 91.119</a>. The maneuver is in the FAA <a href="https://www.faa.gov/regulations_policies/handbooks_manuals/aviation/airplane_handbook">Airplane Flying Handbook</a>.</p>
+
+<h2 id="faq">Common questions</h2>
+<details class="faq-item"><summary>Does bank angle change the pivotal altitude?</summary>
+<p>No, only groundspeed does. A steeper bank just puts you closer to the pylon.</p></details>
+
+<nav class="tools" aria-labelledby="tools">
+<h2 id="tools">All calculators</h2>
+<div class="presets"><a class="chip" href="/">Density altitude</a><a class="chip" href="/pressure-altitude-calculator">Pressure altitude</a><a class="chip" href="/takeoff-landing-distance">Takeoff distance</a><a class="chip" href="/crosswind-calculator">Crosswind</a><a class="chip" href="/true-airspeed-calculator">True airspeed</a><a class="chip" href="/horsepower-at-altitude">Horsepower</a><a class="chip" href="/power-curve">Power curve</a><a class="chip" href="/cloud-base-calculator">Cloud base</a><a class="chip" href="/freezing-level-calculator">Freezing level</a><a class="chip" href="/isa-deviation-calculator">ISA deviation</a><a class="chip" href="/oxygen-at-altitude-calculator">Oxygen</a><a class="chip" href="/cabin-altitude-calculator">Cabin altitude</a></div>
+</nav>
+</main>
+
+<footer><div class="foot">
+  <p>Built by <a href="/about">Levan Sulakvelidze</a>, instrument-rated pilot</p>
+  <a href="/about">About &amp; sources</a>
+  <a href="/airport-badge">Badge for your airport</a>
+  <a href="/about#feedback">Feedback</a>
+  <a href="https://readymadesites.com/" rel="noopener">Made with ReadyMadeSites</a>
+</div></footer>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@type": "WebApplication",
+ "name": "Pivotal Altitude Calculator",
+ "url": "https://densityalt.com/pivotal-altitude-calculator",
+ "description": "Pivotal altitude chart for 70–130 kt groundspeed with mph equivalents, plus a calculator that adds terrain elevation. For eights on pylons.",
+ "applicationCategory": "EducationalApplication",
+ "operatingSystem": "Any (web browser)",
+ "browserRequirements": "Requires JavaScript",
+ "isAccessibleForFree": true,
+ "author": {
+  "@type": "Person",
+  "name": "Levan Sulakvelidze",
+  "description": "Instrument-rated private pilot",
+  "sameAs": [
+   "https://www.linkedin.com/in/levansula",
+   "https://www.instagram.com/levansula/",
+   "https://github.com/levansula23"
+  ]
+ },
+ "offers": {
+  "@type": "Offer",
+  "price": "0",
+  "priceCurrency": "USD"
+ }
+}
+</script>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@type": "FAQPage",
+ "mainEntity": [
+  {
+   "@type": "Question",
+   "name": "Does bank angle change the pivotal altitude?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "No, only groundspeed does. A steeper bank just puts you closer to the pylon."
+   }
+  }
+ ]
+}
+</script>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@type": "BreadcrumbList",
+ "itemListElement": [
+  {
+   "@type": "ListItem",
+   "position": 1,
+   "name": "Home",
+   "item": "https://densityalt.com/"
+  },
+  {
+   "@type": "ListItem",
+   "position": 2,
+   "name": "Calculators",
+   "item": "https://densityalt.com/calculators"
+  },
+  {
+   "@type": "ListItem",
+   "position": 3,
+   "name": "Pivotal altitude",
+   "item": "https://densityalt.com/pivotal-altitude-calculator"
+  }
+ ]
+}
+</script>
 <script src="/app.js"></script>
-
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "WebApplication",
-  "name": "DensityAlt Pivotal Altitude Calculator",
-  "url": "https://densityalt.com/pivotal-altitude-calculator",
-  "description": "Pivotal altitude calculator for eights on pylons: groundspeed squared divided by 11.3, in feet AGL and MSL, with technique notes.",
-  "applicationCategory": "EducationalApplication",
-  "operatingSystem": "Any (web browser)",
-  "browserRequirements": "Requires JavaScript",
-  "isAccessibleForFree": true,
-  "author": {"@type": "Person", "name": "Levan Sulakvelidze", "description": "Instrument-rated private pilot", "sameAs": ["https://www.linkedin.com/in/levansula", "https://www.instagram.com/levansula/", "https://github.com/levansula23"]},
-  "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
-  "featureList": [
-    "Pivotal altitude from groundspeed in knots, with the mph equivalent shown",
-    "Feet AGL and MSL output",
-    "Groundspeed reference table",
-    "Eights-on-pylons technique notes"
-  ]
-}
-</script>
-
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "FAQPage",
-  "mainEntity": [
-    {"@type":"Question","name":"How do you calculate pivotal altitude?","acceptedAnswer":{"@type":"Answer","text":"Square the groundspeed in knots and divide by 11.3 to get feet AGL (with mph, divide by 15). At 100 knots groundspeed: 100² ÷ 11.3 ≈ 885 feet AGL. Add terrain elevation for the MSL altitude to fly."}},
-    {"@type":"Question","name":"Why does pivotal altitude change during eights on pylons?","acceptedAnswer":{"@type":"Answer","text":"Because it depends on groundspeed squared, and wind changes your groundspeed around each pylon — highest when heading downwind, lowest when heading upwind. You climb as you turn downwind and descend as you turn into the wind to stay on the pivotal altitude."}},
-    {"@type":"Question","name":"What do I do if the pylon moves ahead of my reference line?","acceptedAnswer":{"@type":"Answer","text":"The pylon appearing to move ahead means you are above the pivotal altitude for your current groundspeed — descend. If the pylon drifts behind the line, you are below pivotal altitude — climb."}},
-    {"@type":"Question","name":"Does bank angle or airspeed affect pivotal altitude?","acceptedAnswer":{"@type":"Answer","text":"No — only groundspeed. Bank angle determines how far from the pylon you fly, and indicated airspeed matters only through the groundspeed it produces with the wind. That is what makes eights on pylons such a good test of wind awareness."}}
-  ]
-}
-</script>
-
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "BreadcrumbList",
-  "itemListElement": [
-    {"@type":"ListItem","position":1,"name":"Density Altitude Calculator","item":"https://densityalt.com/"},
-    {"@type":"ListItem","position":2,"name":"Pivotal Altitude Calculator","item":"https://densityalt.com/pivotal-altitude-calculator"}
-  ]
-}
-</script>
 </body>
 </html>

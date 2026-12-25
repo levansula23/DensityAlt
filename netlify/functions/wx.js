@@ -1,4 +1,4 @@
-const { findAirport } = require("../lib/airports.js");
+const { findAirport, stationElevFt } = require("../lib/airports.js");
 const UPSTREAM = {
   metar: "https://aviationweather.gov/api/data/metar",
   airport: "https://aviationweather.gov/api/data/airport",
@@ -26,7 +26,7 @@ exports.handler = async (event) => {
     : `${base}?bbox=${box.join(",")}&format=json`;
   // The weather service drops or stalls the odd call, so try twice before giving up.
   let detail = "";
-  for (const ms of [3000, 3500]) {
+  for (const ms of [5000, 2000]) {
     try {
       const r = await fetch(url, {
         headers: { "User-Agent": "densityalt.com weather proxy (+https://densityalt.com)" },
@@ -40,10 +40,12 @@ exports.handler = async (event) => {
             "cache-control": "public, max-age=120, s-maxage=300",
             "access-control-allow-origin": "*",
           },
-          body: await r.text(),
+          body: fixElevations(await r.text()),
         };
       }
       detail = "HTTP " + r.status;
+      // Asked to slow down: trying again, here or in the browser, would only make it worse.
+      if (r.status === 429) return json(503, { error: "weather service is rate limiting", detail });
       if (r.status === 400) break;
     } catch (e) {
       detail = String(e);
@@ -52,6 +54,20 @@ exports.handler = async (event) => {
   // Never let the CDN keep a failure: the next lookup should get a fresh try.
   return json(502, { error: "upstream weather fetch failed", detail });
 };
+
+// Same records, with each elevation taken from our airport list where it has one, and impossible ones removed.
+function fixElevations(text) {
+  try {
+    const list = JSON.parse(text);
+    for (const m of list) {
+      const ft = stationElevFt(m);
+      m.elev = ft != null ? ft / 3.28084 : null;
+    }
+    return JSON.stringify(list);
+  } catch (e) {
+    return text;
+  }
+}
 
 function parseBox(s) {
   const v = String(s || "").split(",").map(Number);

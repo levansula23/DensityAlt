@@ -4,215 +4,122 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="index, follow, max-image-preview:large">
-<meta name="theme-color" content="#05070f">
+<meta name="theme-color" content="#070b16">
 <title>Cabin Altitude Calculator — Pressure at Cruise</title>
-<meta name="description" content="Free cabin altitude calculator: enter cruise altitude and aircraft to see the lowest cabin altitude it can hold and the blood oxygen (SpO₂) you'd have.">
+<meta name="description" content="Free cabin altitude calculator: enter cruise altitude and aircraft to see the lowest cabin altitude it can hold and the blood oxygen (SpO₂) you&#x27;d have.">
 <link rel="canonical" href="https://densityalt.com/cabin-altitude-calculator">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="DensityAlt">
 <meta property="og:url" content="https://densityalt.com/cabin-altitude-calculator">
-<meta property="og:title" content="What Cabin Altitude Does Your Jet Hold?">
-<meta property="og:description" content="Free cabin altitude calculator — cruise altitude and max differential to cabin altitude and blood oxygen, for airliners and bizjets.">
+<meta property="og:title" content="Cabin Altitude Calculator — Pressure at Cruise">
+<meta property="og:description" content="Free cabin altitude calculator: enter cruise altitude and aircraft to see the lowest cabin altitude it can hold and the blood oxygen (SpO₂) you&#x27;d have.">
 <meta property="og:image" content="https://densityalt.com/og-image.png">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="What Cabin Altitude Does Your Jet Hold?">
-<meta name="twitter:description" content="Free cabin altitude calculator — cruise altitude and max differential to cabin altitude and blood oxygen, for airliners and bizjets.">
-<meta name="twitter:image" content="https://densityalt.com/og-image.png">
 <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
-<nav class="topnav"><div class="navin">
-  <a class="brand" href="/" style="text-decoration:none"><img src="/favicon.svg" alt=""><b>DensityAlt</b></a>
-  <div class="navlinks">
-    <a class="nl" href="/atmosphere-explorer">Explorer</a>
-    <a class="nl" href="/">Density Altitude</a>
-    <a class="nl" href="/hot-and-high">Hot &amp; High</a>
-    <div class="nl-drop">
-      <button type="button" class="nl-trigger" aria-haspopup="true">Calculators<span class="caret" aria-hidden="true"></span></button>
-      <div class="nl-menu">
-        <a class="nl" href="/pressure-altitude-calculator">Pressure Altitude</a>
-        <a class="nl" href="/true-airspeed-calculator">True Airspeed</a>
-        <a class="nl" href="/crosswind-calculator">Crosswind</a>
-        <a class="nl" href="/takeoff-landing-distance">Takeoff &amp; Landing</a>
-        <a class="nl" href="/cloud-base-calculator">Cloud Base</a>
-        <a class="nl" href="/freezing-level-calculator">Freezing Level</a>
-        <a class="nl" href="/isa-deviation-calculator">ISA Deviation</a>
-        <a class="nl" href="/oxygen-at-altitude-calculator">Oxygen at Altitude</a>
-        <a class="nl" href="/pivotal-altitude-calculator">Pivotal Altitude</a>
-        <a class="nl" href="/horsepower-at-altitude">Horsepower</a>
-        <a class="nl" href="/power-curve">Power Curve</a>
-        <a class="nl" href="/cabin-altitude-calculator">Cabin Altitude</a>
-      </div>
-    </div>
-    <a class="nl" href="/learn/">Learn</a>
-    <a class="nl" href="/#about">About</a>
-  </div>
-  <a class="nav-gh" href="https://github.com/levansula23/DensityAlt" target="_blank" rel="noopener" aria-label="DensityAlt source code on GitHub" title="Open source — view the code on GitHub"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+<nav class="topnav" aria-label="Main"><div class="navin">
+  <a class="brand" href="/" aria-label="DensityAlt home"><img src="/favicon.svg" alt="" width="24" height="24"><span>DensityAlt</span></a>
+  <a class="nl home" href="/">Density altitude</a>
+  <a class="nl" href="/atmosphere-explorer"><span aria-hidden="true">✨ </span>Explorer</a>
+  <a class="nl" href="/hot-and-high">Hot &amp; high</a>
+  <a class="nl" href="/calculators" aria-current="page">All calculators</a>
+  <a class="nl" href="/learn/">Learn</a>
 </div></nav>
 
-<div id="disclaimerBar" class="disclaimer-bar" hidden>
-  <span><strong>Educational estimates only.</strong> DensityAlt is not for flight planning, dispatch, or medical use — always use your POH and official sources.</span>
-  <button id="disclaimerOk" type="button">Got it</button>
+<main class="wrap">
+<h1>Cabin Altitude Calculator</h1>
+<p class="lede">The altitude your body feels at cruise.</p>
+<section class="rd-tool" aria-label="Cabin altitude calculator">
+<div class="da-grid one">
+<div class="field"><label for="acft">Airplane</label><div class="in"><select id="acft"></select></div></div>
 </div>
-
-<div class="wrap">
-
-  <header class="hero rd-hero">
-    <div class="kicker">Free aviation &amp; aerospace calculators</div>
-    <h1>Cabin Altitude <span>Calculator</span></h1>
-    <p class="rd-lede">Pick an aircraft and cruise altitude to see the <b>lowest cabin altitude it can hold</b> (at maximum pressure differential) and the blood oxygen that goes with it.</p>
-    <span class="rd-disc" title="DensityAlt is educational only">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-      Educational only — always fly your POH &amp; current weather
-    </span>
-  </header>
-
-  <section class="rd-tool cabin" id="cabin" aria-labelledby="rd-toolhead">
-    <h2 id="rd-toolhead" class="rd-toolhead">Calculate cabin altitude</h2>
-    <div class="da-grid">
-      <div class="field">
-        <label for="acft">Aircraft</label>
-        <div class="in"><select id="acft"></select></div>
-      </div>
-      <div class="field">
-        <label for="cruise">Cruise Altitude</label>
-        <div class="in"><input id="cruise" type="number" value="38000"><span class="unit">ft</span></div>
-      </div>
-      <div class="field" id="customDpWrap" style="display:none">
-        <label for="customDp">Custom Max Differential</label>
-        <div class="in"><input id="customDp" type="number" step="0.1" value="8.0"><span class="unit">psi</span></div>
-      </div>
-    </div>
-    <div class="rd-result">
-      <div class="rd-da">
-        <div class="lbl">Cabin Altitude (at max ΔP)</div>
-        <div class="rd-da-v" style="color:var(--accent2);text-shadow:none"><span id="cabinAlt">4,638</span> <span class="rd-unit">ft</span></div>
-      </div>
-      <div class="rd-stats">
-        <div class="rd-stat"><span class="lbl">Cabin Blood O₂ (SpO₂)</span><b><span id="cabinSpo2">95%</span></b></div>
-        <div class="rd-stat"><span class="lbl">Max Differential</span><b><span id="cabinDp">9.40</span> psi</b></div>
-      </div>
-    </div>
-    <canvas id="cabinChart" class="box" width="900" height="240"></canvas>
-    <div class="pc-legend">
-      <span><i style="background:#7cf"></i> Cabin altitude</span>
-      <span class="pa"><i style="border-top:2px dashed #ff785a;background:none;height:0"></i> Unpressurized (cabin = altitude)</span>
-      <span style="color:#ffd24d">▭ Shaded gap = what pressurization saves you</span>
-    </div>
-    <p class="rd-cap">Assumes the aircraft holds its <strong>maximum</strong> pressure differential at every altitude, so this is the <strong>lowest</strong> cabin altitude it can hold. Real cabins are usually scheduled a bit higher.</p>
-    <div class="da-note" id="cabinNote"></div>
-    <p class="rd-toolnote">Educational estimates only — <strong>not for flight planning, dispatch, or weight-and-balance.</strong> Always fly the numbers in your POH and current official weather.</p>
-  </section>
-
-  <div class="rd-explore-wrap"><a class="rd-explore" href="#more-tools">More free tools →</a></div>
-
-  <section class="da" id="how-it-works">
-    <h2>How cabin altitude works</h2>
-    <p class="desc">At cruise altitude, pressurized aircraft generally can't hold the cabin at sea level — the structure limits the pressure <em>differential</em> (ΔP) between inside and outside. Pick an aircraft and cruise altitude to see the lowest cabin altitude your body would experience at that aircraft's maximum differential, and the <a href="/atmosphere-explorer">blood oxygen (SpO₂)</a> that comes with it.</p>
-    <p class="desc">This calculator assumes the aircraft holds its <strong>maximum</strong> differential at every altitude, so the result is the <strong>lowest</strong> cabin altitude that aircraft can hold. Real cabins are usually scheduled a bit higher than this minimum — for example, 787s are commonly said to target about 6,000&nbsp;ft, while the calculator shows roughly 4,600&nbsp;ft at 38,000&nbsp;ft. The higher you fly, the higher the cabin altitude climbs unless the system can hold more pressure.</p>
-    <p class="desc">Two regulations anchor the numbers. <a href="https://www.ecfr.gov/current/title-14/section-25.841" rel="noopener">14 CFR 25.841(a)</a> requires pressurized cabins on transport-category airplanes to be equipped to provide a cabin pressure altitude of not more than 8,000&nbsp;ft under normal operating conditions. <a href="https://www.ecfr.gov/current/title-14/section-91.211" rel="noopener">14 CFR 91.211</a> then sets supplemental-oxygen thresholds by cabin pressure altitude: crew above 12,500&nbsp;ft (up to 14,000&nbsp;ft) for any time at those altitudes beyond 30 minutes, crew at all times above 14,000&nbsp;ft, and oxygen provided to every occupant above 15,000&nbsp;ft.</p>
-    <p class="desc">Cabin altitude is what your body feels; density altitude is what the airplane feels. Our guide explains <a href="/learn/density-altitude">how to calculate density altitude</a> and why it drives takeoff and climb.</p>
-  </section>
-
-  <section class="da faq" id="faq">
-    <h2>Frequently asked questions</h2>
-    <div class="faqlist">
-      <details class="faq-item"><summary>Why are airliner cabins pressurized to about 8,000 feet?</summary>
-      <p class="a">The fuselage can only hold a limited pressure difference (ΔP), and 14&nbsp;CFR&nbsp;25.841(a) requires transport-category cabins to be equipped to hold a cabin altitude of no more than 8,000&nbsp;ft under normal operating conditions. At cruise the system works within that maximum differential, which puts most airliner cabins at roughly 6,000–8,000&nbsp;ft. Composite jets like the 787 and A350 tolerate a higher ΔP and target ~6,000&nbsp;ft. This calculator assumes the maximum differential at every altitude, so its result is the lowest cabin altitude an aircraft can hold — real cabins are usually scheduled a bit higher.</p></details>
-      <details class="faq-item"><summary>What is cabin altitude?</summary>
-      <p class="a">Cabin altitude is the effective altitude your body experiences inside a pressurized aircraft — based on the cabin pressure the system holds, not the altitude you're flying at. A jet at 38,000&nbsp;ft typically holds a cabin near 6,000–8,000&nbsp;ft. This calculator shows the lowest cabin altitude an aircraft can hold at your cruise altitude (it assumes the maximum pressure differential); real cabins are usually scheduled a bit higher.</p></details>
-    </div>
-  </section>
-
-  <section class="da" id="more-tools">
-    <h2>More free altitude tools</h2>
-    <p class="desc">DensityAlt is a set of free, no-signup aviation calculators. Explore the rest:</p>
-    <div class="grid">
-      <a class="card" href="/oxygen-at-altitude-calculator" style="text-decoration:none;color:inherit;display:block">
-        <div class="lbl">Calculator</div><div class="val" style="font-size:18px">Oxygen at Altitude</div>
-        <div class="pct">Effective O₂ %, pressure &amp; SpO₂ from Denver to Everest.</div></a>
-      <a class="card" href="/atmosphere-explorer" style="text-decoration:none;color:inherit;display:block">
-        <div class="lbl">Interactive</div><div class="val" style="font-size:18px">Atmosphere &amp; Hypoxia Explorer</div>
-        <div class="pct">Drag an aircraft up and watch pressure, oxygen &amp; SpO₂ fall.</div></a>
-      <a class="card" href="/" style="text-decoration:none;color:inherit;display:block">
-        <div class="lbl">Calculator</div><div class="val" style="font-size:18px">Density Altitude</div>
-        <div class="pct">The altitude your aircraft actually performs at — with live METAR.</div></a>
-      <a class="card" href="/pressure-altitude-calculator" style="text-decoration:none;color:inherit;display:block">
-        <div class="lbl">Calculator</div><div class="val" style="font-size:18px">Pressure Altitude</div>
-        <div class="pct">PA from the altimeter setting — the chart-entry altitude.</div></a>
-      <a class="card" href="/horsepower-at-altitude" style="text-decoration:none;color:inherit;display:block">
-        <div class="lbl">Calculator</div><div class="val" style="font-size:18px">Horsepower at Altitude</div>
-        <div class="pct">How much power a piston engine loses with density altitude.</div></a>
-      <a class="card" href="/true-airspeed-calculator" style="text-decoration:none;color:inherit;display:block">
-        <div class="lbl">Calculator</div><div class="val" style="font-size:18px">True Airspeed</div>
-        <div class="pct">TAS from IAS, pressure altitude &amp; temperature.</div></a>
-    </div>
-  </section>
-
-  <footer>
-    <h4>How the numbers are computed</h4>
-    <div class="calcrefs">
-      <div><b>Atmosphere</b> — International Standard Atmosphere (ISA): the barometric formula in the troposphere (1.98&nbsp;°C / 1000&nbsp;ft lapse) and the isothermal layer above the tropopause (~36,089&nbsp;ft).</div>
-      <div><b>Blood oxygen</b> — alveolar gas equation <code>P_AO₂ = 0.2095·(P − 47) − P_CO₂/0.8</code> feeding the Severinghaus SpO₂ curve. CO₂ falls with altitude, tuned to acute-exposure data (~87% @ 10k, ~73% @ 18k, ~50% @ 25k&nbsp;ft).</div>
-      <div><b>Density altitude</b> — <code>PA = elev + (29.92 − altimeter)·1000</code>, then <code>DA = PA + 120·(OAT − ISA&nbsp;temp)</code>.</div>
-      <div><b>Horsepower</b> — Gagg–Farrar relation <code>HP ≈ rated·(1.132σ − 0.132)</code>, σ = density ratio at your density altitude; turbos hold rated power to a critical altitude.</div>
-      <div><b>Power curve</b> — parabolic drag polar <code>C_D = C_D0 + C_L²/(πAR·e)</code>; power required = drag × TAS. The region of reversed command is the band from stall up to the minimum-power speed. Drag values are representative estimates and V-speeds (Vs, Va, Vno, Vne) are the aircraft handbooks’ calibrated figures — check your POH; the climb readout is idealized (constant ~80% prop efficiency) and optimistic at low speed.</div>
-      <div><b>Cabin altitude</b> — <code>cabin_P = min(sea level, ambient + ΔP)</code> inverted to an altitude; ΔP is a representative maximum pressure differential for each type; exact limits vary by variant.</div>
-      <div><b>Data sources</b> — airport elevations from FAA data (US) and OurAirports (elsewhere); <code>aviationweather.gov</code> METAR for live temp/altimeter (via a same-origin proxy), falling back to the nearest METAR within 25&nbsp;nm, then to <code>open-meteo.com</code> current weather by coordinates, for fields without a current METAR of their own.</div>
-      <div><b>References</b> — FAA <i>Pilot's Handbook of Aeronautical Knowledge</i> (FAA-H-8083-25) and <i>Airplane Flying Handbook</i> (FAA-H-8083-3) for density altitude, the FAR&nbsp;91.211 oxygen rules, and the power curve / region of reversed command; J.D.&nbsp;Anderson, <i>Introduction to Flight</i> (parabolic drag polar, power-required = drag&nbsp;×&nbsp;TAS); the alveolar gas equation and Severinghaus SpO₂ relation, with acute-exposure SaO₂ figures from high-altitude physiology literature (e.g. J.B.&nbsp;West). Power-curve V-speeds from the aircraft handbooks (Cessna 152 and 172S, Piper Archer, Diamond DA40, Cirrus SR22).</div>
-    </div>
-    <p class="disclaim">Educational models for healthy unacclimatized adults at acute exposure. Real SpO₂ varies with fitness, acclimatization, and individual physiology. Not for medical or operational flight-planning use.</p>
-    <p class="ghsrc"><strong>Open source.</strong> DensityAlt is built in the open — <a href="https://github.com/levansula23/DensityAlt" target="_blank" rel="noopener">view the code on GitHub</a> to see exactly how every number is computed.</p>
-    <p class="rms">Made with <a href="https://readymadesites.com/" rel="noopener">ReadyMadeSites™</a> — custom calculators, interactive tools &amp; SEO-ready websites that rank.</p>
-  </footer>
-
+<div class="da-grid one">
+<div class="field"><label for="cruise">Cruise altitude</label><div class="in"><input id="cruise" type="text" inputmode="numeric" value="38,000"><span class="unit">ft</span></div></div>
 </div>
+<div class="rd-result">
+<div class="answer"><span class="lbl">Lowest cabin altitude</span><b class="num"><span id="cabinAlt">4,638</span><span class="unitw">&nbsp;ft</span></b></div>
+<div class="scale" id="scale"><div class="track"><span class="gap" id="scGap" style="left:10.31%;width:74.13%"></span></div><span class="pin f" id="scF" style="left:84.44%"></span><span class="pin d" id="scD" style="left:10.31%"></span><span class="at" id="scAt" style="left:clamp(64px,84.44%,calc(100% - 64px))">Airplane 38,000&nbsp;ft</span></div>
+<p class="da-note" id="cabinNote"></p>
+<div class="stats"><span>Blood oxygen (SpO₂) <b><span id="cabinSpo2">95%</span></b></span><span>Pressure difference <b><span id="cabinDp">9.40</span> psi</b></span></div>
+</div>
+<p class="fine">Educational only. Always use your POH and official weather.</p>
+</section>
 
+<h2>How it works</h2>
+<p>The cabin is pumped up like a balloon, and the fuselage can only hold so much pressure difference. The higher the airplane flies, the higher the cabin has to go.</p>
+<p>This uses each airplane’s maximum pressure difference, so it’s the lowest cabin altitude it can hold. Most airliner cabins cruise at 6,000 to 8,000&nbsp;ft. Airliners must be able to hold 8,000&nbsp;ft or lower in normal operation (<a href="https://www.ecfr.gov/current/title-14/section-25.841">14 CFR 25.841</a>).</p>
+
+<p class="related">Related: <a href="/learn/faa-oxygen-requirements">FAA oxygen rules</a></p>
+
+<nav class="tools" aria-labelledby="tools">
+<h2 id="tools">All calculators</h2>
+<div class="presets"><a class="chip" href="/">Density altitude</a><a class="chip" href="/pressure-altitude-calculator">Pressure altitude</a><a class="chip" href="/takeoff-landing-distance">Takeoff distance</a><a class="chip" href="/crosswind-calculator">Crosswind</a><a class="chip" href="/true-airspeed-calculator">True airspeed</a><a class="chip" href="/horsepower-at-altitude">Horsepower</a><a class="chip" href="/power-curve">Power curve</a><a class="chip" href="/cloud-base-calculator">Cloud base</a><a class="chip" href="/freezing-level-calculator">Freezing level</a><a class="chip" href="/isa-deviation-calculator">ISA deviation</a><a class="chip" href="/oxygen-at-altitude-calculator">Oxygen</a><a class="chip" href="/pivotal-altitude-calculator">Pivotal altitude</a></div>
+</nav>
+</main>
+
+<footer><div class="foot">
+  <p>Built by <a href="/about">Levan Sulakvelidze</a>, instrument-rated pilot</p>
+  <a href="/about">About &amp; sources</a>
+  <a href="/airport-badge">Badge for your airport</a>
+  <a href="/about#feedback">Feedback</a>
+  <a href="https://readymadesites.com/" rel="noopener">Made with ReadyMadeSites</a>
+</div></footer>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@type": "WebApplication",
+ "name": "Cabin Altitude Calculator",
+ "url": "https://densityalt.com/cabin-altitude-calculator",
+ "description": "Free cabin altitude calculator: enter cruise altitude and aircraft to see the lowest cabin altitude it can hold and the blood oxygen (SpO₂) you'd have.",
+ "applicationCategory": "EducationalApplication",
+ "operatingSystem": "Any (web browser)",
+ "browserRequirements": "Requires JavaScript",
+ "isAccessibleForFree": true,
+ "author": {
+  "@type": "Person",
+  "name": "Levan Sulakvelidze",
+  "description": "Instrument-rated private pilot",
+  "sameAs": [
+   "https://www.linkedin.com/in/levansula",
+   "https://www.instagram.com/levansula/",
+   "https://github.com/levansula23"
+  ]
+ },
+ "offers": {
+  "@type": "Offer",
+  "price": "0",
+  "priceCurrency": "USD"
+ }
+}
+</script>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@type": "BreadcrumbList",
+ "itemListElement": [
+  {
+   "@type": "ListItem",
+   "position": 1,
+   "name": "Home",
+   "item": "https://densityalt.com/"
+  },
+  {
+   "@type": "ListItem",
+   "position": 2,
+   "name": "Calculators",
+   "item": "https://densityalt.com/calculators"
+  },
+  {
+   "@type": "ListItem",
+   "position": 3,
+   "name": "Cabin altitude",
+   "item": "https://densityalt.com/cabin-altitude-calculator"
+  }
+ ]
+}
+</script>
 <script src="/app.js"></script>
-
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "WebApplication",
-  "name": "DensityAlt Cabin Altitude Calculator",
-  "url": "https://densityalt.com/cabin-altitude-calculator",
-  "description": "Calculate the lowest cabin altitude a pressurized aircraft can hold at cruise from its maximum pressure differential, plus the resulting blood oxygen (SpO2).",
-  "applicationCategory": "EducationalApplication",
-  "operatingSystem": "Any (web browser)",
-  "browserRequirements": "Requires JavaScript",
-  "isAccessibleForFree": true,
-  "author": {"@type": "Person", "name": "Levan Sulakvelidze", "description": "Instrument-rated private pilot", "sameAs": ["https://www.linkedin.com/in/levansula", "https://www.instagram.com/levansula/", "https://github.com/levansula23"]},
-  "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
-  "featureList": [
-    "Cabin altitude at cruise from max pressure differential",
-    "Blood oxygen (SpO2) at cabin altitude",
-    "Library of airliners and business jets",
-    "Draggable cabin-vs-aircraft-altitude chart"
-  ]
-}
-</script>
-
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "FAQPage",
-  "mainEntity": [
-    {"@type":"Question","name":"Why are airliner cabins pressurized to about 8,000 feet?","acceptedAnswer":{"@type":"Answer","text":"The fuselage can only hold a limited pressure difference (ΔP), and 14 CFR 25.841(a) requires transport-category cabins to be equipped to hold a cabin altitude of no more than 8,000 ft under normal operating conditions. At cruise the system works within that maximum differential, which puts most airliner cabins at roughly 6,000–8,000 ft. Composite jets like the 787 and A350 tolerate a higher ΔP and target ~6,000 ft. This calculator assumes the maximum differential at every altitude, so its result is the lowest cabin altitude an aircraft can hold — real cabins are usually scheduled a bit higher."}},
-    {"@type":"Question","name":"What is cabin altitude?","acceptedAnswer":{"@type":"Answer","text":"Cabin altitude is the effective altitude your body experiences inside a pressurized aircraft, based on the cabin air pressure the pressurization system maintains — not the altitude the aircraft is actually flying at. A jet at 38,000 ft typically holds a cabin near 6,000–8,000 ft. This calculator shows the lowest cabin altitude an aircraft can hold at your cruise altitude (it assumes the maximum pressure differential); real cabins are usually scheduled a bit higher."}}
-  ]
-}
-</script>
-
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "BreadcrumbList",
-  "itemListElement": [
-    {"@type":"ListItem","position":1,"name":"Density Altitude Calculator","item":"https://densityalt.com/"},
-    {"@type":"ListItem","position":2,"name":"Cabin Altitude Calculator","item":"https://densityalt.com/cabin-altitude-calculator"}
-  ]
-}
-</script>
 </body>
 </html>
