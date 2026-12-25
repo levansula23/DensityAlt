@@ -27,9 +27,11 @@ async function getJSON(url, ms = 6000) {
 }
 
 // One dropped call shouldn't blank or degrade a badge for as long as the CDN holds it.
+// Anything that isn't a list isn't an answer from this service.
 const getTwice = async (url) => {
-  const first = await getJSON(url, 4000);
-  return first === null ? getJSON(url, 3000) : first;
+  const list = (d) => (d == null || Array.isArray(d) ? d : null);
+  const first = list(await getJSON(url, 4000));
+  return first === null ? list(await getJSON(url, 3000)) : first;
 };
 
 const fresh = (m) => m && m.obsTime && Date.now() / 1000 - m.obsTime <= STALE_S;
@@ -50,7 +52,7 @@ function computeDA(elevFt, tempC, altInHg) {
   const isaC = 15 - 1.98 * (paFt / 1000);
   const isaDevC = tempC - isaC;
   const daFt = paFt + 120 * isaDevC;
-  return { paFt: Math.round(paFt), daFt: Math.round(daFt), isaDevC: Math.round(isaDevC * 10) / 10, excessFt: Math.round(daFt - elevFt) };
+  return { paFt: Math.round(paFt), daFt: Math.round(daFt), isaDevC: Math.round(isaDevC), excessFt: Math.round(daFt - elevFt) };
 }
 
 // Latest METARs for many stations, keyed by ICAO. Batches keep each upstream call small.
@@ -65,12 +67,14 @@ async function metarsFor(ids, batch = 60) {
 }
 
 // Every current METAR in one ~250 KB download (AWC's bulk cache, refreshed each minute).
-// Returns the same shape as the JSON API (icaoId, obsTime, temp, altim hPa, elev m, rawOb).
+// Returns the same shape as the JSON API (icaoId, obsTime, temp, altim hPa, elev m, rawOb),
+// null when the download failed, or undefined when the service asked us to slow down (429).
 async function metarsBulk() {
   const c = new AbortController();
   const t = setTimeout(() => c.abort(), 7000);
   try {
     const r = await fetch("https://aviationweather.gov/data/cache/metars.cache.csv.gz", { headers: UA, signal: c.signal });
+    if (r.status === 429) return undefined;
     if (!r.ok) return null;
     let buf = Buffer.from(await r.arrayBuffer());
     if (buf[0] === 0x1f && buf[1] === 0x8b) buf = require("zlib").gunzipSync(buf);
@@ -103,7 +107,7 @@ async function metarsBulk() {
 // Nearest current METAR; null if there is none within range, undefined if the feed didn't answer.
 async function nearestMetar(lat, lon, skip) {
   const dA = NEAR_NM / 60, dO = dA / Math.max(0.3, Math.cos((lat * Math.PI) / 180));
-  const box = [lat - dA, lon - dO, lat + dA, lon + dO].map((v) => v.toFixed(2)).join(",");
+  const box = [lat - dA, Math.max(-180, lon - dO), lat + dA, Math.min(180, lon + dO)].map((v) => v.toFixed(2)).join(",");
   const d = await getTwice(`${AWC}/metar?bbox=${box}&format=json`);
   if (!d) return undefined;
   let best = null;
@@ -141,7 +145,9 @@ async function stationWx(icao) {
   let name = own && own.name ? tidyName(own.name) : listed ? listed.name.replace(/, [A-Z]{2}$/, "") : null;
   // Field elevation, not the METAR sensor's: our airport list first, then the AWC airport record.
   let elevFt = listed ? listed.elevFt : null, apts = [];
-  let lat = listed ? listed.lat : own ? own.lat : null, lon = listed ? listed.lon : own ? own.lon : null;
+  // The station's own position first, as in the calculator, so both search around the same point.
+  const at = own && own.lat != null ? own : listed;
+  let lat = at ? at.lat : null, lon = at ? at.lon : null;
   if (elevFt == null || lat == null) {
     apts = await getTwice(`${AWC}/airport?ids=${icao}&format=json`);
     const apt = (apts || [])[0];

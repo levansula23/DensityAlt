@@ -5,7 +5,8 @@ const STATIONS = require("../lib/stations.json"); // [icao, name, city, state, e
 
 exports.handler = async () => {
   const bulk = await metarsBulk();
-  const { met, complete } = bulk ? { met: bulk, complete: true } : await metarsFor(STATIONS.map((s) => s[0]));
+  // asked to slow down: seven more calls would only make it worse, so let the page keep its last board and retry
+  const { met, complete } = bulk || bulk === undefined ? { met: bulk || {}, complete: !!bulk } : await metarsFor(STATIONS.map((s) => s[0]));
   const stations = [];
   for (const [icao, name, city, state, elev, summerDaFt] of STATIONS) {
     const m = met[icao];

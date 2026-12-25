@@ -19,7 +19,7 @@ function findAirport(typed) {
 function stationElevFt(m) {
   const a = findAirport(m.icaoId);
   if (a && a.metarId === m.icaoId) return a.elevFt;
-  return m.elev != null && m.elev < 5000 ? m.elev * 3.28084 : null;
+  return m.elev != null && m.elev < 5000 ? Math.round(m.elev * 3.28084) : null;
 }
 
 module.exports = { findAirport, stationElevFt };
