@@ -253,12 +253,12 @@
 
     <div class="bd-controls">
       <div class="field bd-icao-field">
-        <label for="bdIcao">Airport ICAO code</label>
+        <label for="bdIcao">Airport code (ICAO or FAA ID)</label>
         <div class="bd-lookup">
           <div class="in"><input id="bdIcao" type="text" maxlength="4" placeholder="e.g. KLXV" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go" aria-describedby="bdStatus"></div>
           <button id="bdGo" class="lookup" type="button">Make my badge</button>
         </div>
-        <div class="icao-status" id="bdStatus" role="status" aria-live="polite">Type your airport's 4-letter ICAO code, or try one of these:</div>
+        <div class="icao-status" id="bdStatus" role="status" aria-live="polite">Type your airport's code, or try one of these:</div>
         <div class="presets bd-chips">
           <button class="chip" type="button" data-icao="KLXV"><b>KLXV</b>Leadville</button>
           <button class="chip" type="button" data-icao="KTEX"><b>KTEX</b>Telluride</button>
@@ -359,7 +359,7 @@
       <img id="bdAnatImg" src="/badge/KASE.svg" width="600" height="144" alt="The density altitude badge for KASE, enlarged" loading="lazy">
     </div>
     <ol class="bd-parts">
-      <li><code class="bd-tag" id="bdTagHead">DENSITY ALTITUDE · KASE</code><b>Your airport</b><span class="t">The ICAO code the badge is for.</span></li>
+      <li><code class="bd-tag" id="bdTagHead">DENSITY ALTITUDE · KASE</code><b>Your airport</b><span class="t">The code of the field the badge is for.</span></li>
       <li><code class="bd-tag" id="bdTagDa" style="color:#ffb84d">8,518 ft</code><b>Density altitude right now</b><span class="t">Pressure altitude corrected for temperature: the altitude the airplane will actually perform like today.</span></li>
       <li><code class="bd-tag" id="bdTagEx" style="color:#3ecf8e">+680 ft vs field elevation</code><b>How much higher it "feels" than the field</b><span class="t">The quickest read for pilots. It also sets the colour of the bar on the left and of this figure.</span></li>
       <li><code class="bd-tag" id="bdTagIn">7°C · 30.10 inHg · field 7,838 ft</code><b>The inputs</b><span class="t">Temperature, altimeter setting and field elevation behind the number, so pilots can sanity-check it.</span></li>
@@ -444,7 +444,7 @@
       <div><b>Horsepower</b> — Gagg–Farrar relation <code>HP ≈ rated·(1.132σ − 0.132)</code>, σ = density ratio at your density altitude; turbos hold rated power to a critical altitude.</div>
       <div><b>Power curve</b> — parabolic drag polar <code>C_D = C_D0 + C_L²/(πAR·e)</code>; power required = drag × TAS. The region of reversed command is the band from stall up to the minimum-power speed. Drag values are representative estimates and V-speeds (Vs, Va, Vno, Vne) are the aircraft handbooks’ calibrated figures — check your POH; the climb readout is idealized (constant ~80% prop efficiency) and optimistic at low speed.</div>
       <div><b>Cabin altitude</b> — <code>cabin_P = min(sea level, ambient + ΔP)</code> inverted to an altitude; ΔP is a representative maximum pressure differential for each type; exact limits vary by variant.</div>
-      <div><b>Data sources</b> — bundled ~260 airports (offline elevation) plus <code>aviationweather.gov</code> METAR for live temp/altimeter (via a same-origin proxy), falling back to the nearest METAR within 25&nbsp;nm, then to <code>open-meteo.com</code> current weather by coordinates, for fields without a current METAR of their own.</div>
+      <div><b>Data sources</b> — airport elevations from FAA data (US) and OurAirports (elsewhere); <code>aviationweather.gov</code> METAR for live temp/altimeter (via a same-origin proxy), falling back to the nearest METAR within 25&nbsp;nm, then to <code>open-meteo.com</code> current weather by coordinates, for fields without a current METAR of their own.</div>
       <div><b>References</b> — FAA <i>Pilot's Handbook of Aeronautical Knowledge</i> (FAA-H-8083-25) and <i>Airplane Flying Handbook</i> (FAA-H-8083-3) for density altitude, the FAR&nbsp;91.211 oxygen rules, and the power curve / region of reversed command; J.D.&nbsp;Anderson, <i>Introduction to Flight</i> (parabolic drag polar, power-required = drag&nbsp;×&nbsp;TAS); the alveolar gas equation and Severinghaus SpO₂ relation, with acute-exposure SaO₂ figures from high-altitude physiology literature (e.g. J.B.&nbsp;West). Power-curve V-speeds from the aircraft handbooks (Cessna 152 and 172S, Piper Archer, Diamond DA40, Cirrus SR22).</div>
     </div>
     <p class="disclaim">Educational models for healthy unacclimatized adults at acute exposure. Real SpO₂ varies with fitness, acclimatization, and individual physiology. Not for medical or operational flight-planning use.</p>

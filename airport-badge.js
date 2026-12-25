@@ -12,6 +12,7 @@
   var input = $('bdIcao');
   if (!input) return;
 
+  var CODES = 'the ICAO code (KLXV, EGLL) or, for a US field without one, its FAA ID (1V8)';
   var state = { icao: null, theme: 'dark', data: null, seq: 0 };
   var statusEl = $('bdStatus');
   var copyLive = $('bdCopyLive');
@@ -118,27 +119,18 @@
     var code = norm(raw);
     input.value = code;
     if (code.length < 3) {
-      setStatus('err', code ? 'Use the 4-letter ICAO code. US airports usually add a K: LXV → KLXV.' : 'Type your airport\'s 4-letter ICAO code first.');
+      setStatus('err', code ? 'Airport codes have 3 or 4 characters: ' + CODES + '.' : 'Type your airport\'s code first: ' + CODES + '.');
       return Promise.resolve(false);
     }
     if (state.data && state.icao === code && !opts.force) { okStatus(state.data, null); return Promise.resolve(true); }
     var seq = ++state.seq;
     setStatus('loading', 'Checking live weather for ' + code + '…', true);
-    // A bare 3-letter US identifier (LXV) is almost always the K-prefixed ICAO (KLXV): try that first.
-    var tries = /^[A-Z0-9]{3}$/.test(code) ? ['K' + code, code] : [code];
     var netErr = false;
-    var chain = Promise.resolve(null);
-    tries.forEach(function (c) {
-      chain = chain.then(function (hit) {
-        if (hit) return hit;
-        return fetchWx(c).then(function (res) { return res.wx || null; }, function () { netErr = true; return null; });
-      });
-    });
-    return chain.then(function (wx) {
+    return fetchWx(code).then(function (res) { return res.wx || null; }, function () { netErr = true; return null; }).then(function (wx) {
       if (seq !== state.seq) return false;
       if (!wx) {
         if (netErr) setStatus('err', 'Couldn\'t reach the weather service just now. Please try ' + code + ' again in a moment.');
-        else setStatus('err', 'We couldn\'t find ' + code + '. Use the 4-letter ICAO code. US airports usually add a K: LXV → KLXV.');
+        else setStatus('err', 'We couldn\'t find ' + code + '. Use ' + CODES + '.');
         return false;
       }
       state.icao = wx.icao;
@@ -157,7 +149,7 @@
       setStatus('info', 'Showing the example for ' + w.icao + name + ' (' + fmt(w.daFt) + ' ft right now). Type your own airport\'s code above.');
       return;
     }
-    var lead = typed ? 'Using ' + w.icao + ' (US airports add a K to the 3-letter code)' + name : '✓ ' + w.icao + name;
+    var lead = typed ? 'Using ' + w.icao + ' for ' + typed + name : '✓ ' + w.icao + name;
     setStatus('ok', lead + ' — density altitude ' + fmt(w.daFt) + ' ft right now (' + signed(w.excessFt) + ' ft vs field), ' + sourceLong(w) + '.');
   }
 
@@ -255,7 +247,7 @@
     input.value = DEFAULT_ICAO;
     render();
     lookup(DEFAULT_ICAO, { initial: true, force: true, example: true }).then(function (ok) {
-      if (!ok) setStatus('', 'Type your airport\'s 4-letter ICAO code, or try one of these:');
+      if (!ok) setStatus('', 'Type your airport\'s code, or try one of these:');
     });
   }
 })();

@@ -1,3 +1,4 @@
+const { findAirport } = require("../lib/airports.js");
 const UPSTREAM = {
   metar: "https://aviationweather.gov/api/data/metar",
   airport: "https://aviationweather.gov/api/data/airport",
@@ -13,8 +14,15 @@ exports.handler = async (event) => {
     return json(400, { error: "expected ?src=metar|airport&ids=<ICAO> or ?src=metar&bbox=<lat0,lon0,lat1,lon1>" });
   }
 
+  // Airports come from our own list. The weather service only fills in ones the list doesn't have.
+  const apt = ids ? findAirport(ids) : null;
+  if (apt && q.src === "airport") {
+    const r = json(200, [{ icaoId: apt.id, name: apt.name, elev: apt.elevFt / 3.28084, lat: apt.lat, lon: apt.lon }]);
+    r.headers["cache-control"] = "public, max-age=3600, s-maxage=86400";
+    return r;
+  }
   const url = ids
-    ? `${base}?ids=${encodeURIComponent(ids.toUpperCase())}&format=json`
+    ? `${base}?ids=${encodeURIComponent(apt ? apt.metarId : ids.toUpperCase())}&format=json`
     : `${base}?bbox=${box.join(",")}&format=json`;
   // The weather service drops or stalls the odd call, so try twice before giving up.
   let detail = "";

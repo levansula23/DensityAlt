@@ -5,7 +5,7 @@
 const AWC = "https://aviationweather.gov/api/data";
 const UA = { "User-Agent": "densityalt.com (+https://densityalt.com)" };
 const FT_PER_M = 3.28084, HPA_TO_INHG = 0.02953, NEAR_NM = 25, LAPSE_C_PER_FT = 0.00198, STALE_S = 3 * 3600;
-const FIELD_ELEV_FT = Object.fromEntries(require("./stations.json").map((s) => [s[0], s[4]]));
+const { findAirport } = require("./airports.js");
 
 // null = the call failed and is worth retrying; [] = the service answered and has nothing for this request (204).
 async function getJSON(url, ms = 6000) {
@@ -126,14 +126,16 @@ const tidyName = (s) => (s || "").replace(/,\s*[A-Z]{2},\s*US$/, "").replace(/\b
 async function stationWx(icao) {
   icao = String(icao || "").toUpperCase();
   if (!/^[A-Z0-9]{3,4}$/.test(icao)) return null;
-  // AWC only takes ICAO codes: a bare 3-character US identifier (LXV, L35) is the K-prefixed one.
-  if (icao.length === 3 && FIELD_ELEV_FT[icao] == null) icao = "K" + icao;
-  const metars = await getTwice(`${AWC}/metar?ids=${icao}&format=json`);
+  const listed = findAirport(icao);
+  if (listed) icao = listed.id;
+  else if (icao.length === 3) icao = "K" + icao;
+  const metarId = listed ? listed.metarId : icao;
+  const metars = await getTwice(`${AWC}/metar?ids=${metarId}&format=json`);
   const own = (metars || [])[0];
-  let name = own && own.name ? tidyName(own.name) : null;
-  // Field elevation, not the METAR sensor's: bundled list first, then the AWC airport record.
-  let elevFt = FIELD_ELEV_FT[icao] != null ? FIELD_ELEV_FT[icao] : null;
-  let lat = own ? own.lat : null, lon = own ? own.lon : null, apts = [];
+  let name = own && own.name ? tidyName(own.name) : listed ? listed.name.replace(/, [A-Z]{2}$/, "") : null;
+  // Field elevation, not the METAR sensor's: our airport list first, then the AWC airport record.
+  let elevFt = listed ? listed.elevFt : null, apts = [];
+  let lat = listed ? listed.lat : own ? own.lat : null, lon = listed ? listed.lon : own ? own.lon : null;
   if (elevFt == null || lat == null) {
     apts = await getTwice(`${AWC}/airport?ids=${icao}&format=json`);
     const apt = (apts || [])[0];
@@ -149,7 +151,7 @@ async function stationWx(icao) {
     return finish({ icao, name, elevFt, lat, lon, tempC: own.temp, altInHg: own.altim * HPA_TO_INHG, obsTime: own.obsTime, source: "metar", sourceId: icao, rawOb: own.rawOb });
   }
   // if this field's own call failed, let the area search pick its report up
-  const near = await nearestMetar(lat, lon, metars ? icao : null);
+  const near = await nearestMetar(lat, lon, metars ? metarId : null);
   if (near && near.m.temp != null) {
     const sElevFt = near.m.elev != null ? near.m.elev * FT_PER_M : elevFt;
     const dh = sElevFt - elevFt;

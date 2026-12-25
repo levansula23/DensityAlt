@@ -20,7 +20,7 @@ The **"DensityAlt" name, logo, favicon, and Open Graph image are not covered by 
 
 **Calculators** (one page each)
 
-- **Density altitude** (homepage): field elevation, temperature and altimeter setting to pressure altitude, ISA deviation and density altitude, with live METAR lookup for any airport.
+- **Density altitude** (homepage): field elevation, temperature and altimeter setting to pressure altitude, ISA deviation and density altitude, with live METAR lookup by ICAO code worldwide or US FAA ID.
 - **Atmosphere & hypoxia explorer**: drag an aircraft up a 0–65,000 ft column and watch pressure, density, temperature, oxygen pressure and blood-oxygen saturation (SpO₂) move together.
 - **Pressure altitude**, **ISA deviation** (with an ISA table), **true airspeed**, **cloud base**, **freezing level**, **crosswind** and **pivotal altitude**.
 - **Oxygen at altitude**: effective oxygen and estimated SpO₂ by altitude.
@@ -49,6 +49,11 @@ The **"DensityAlt" name, logo, favicon, and Open Graph image are not covered by 
 - **Horsepower** — Gagg–Farrar relation `HP ≈ rated·(1.132σ − 0.132)`, σ = density ratio.
 - **Power curve** — parabolic drag polar `C_D = C_D0 + C_L²/(πAR·e)`; power required = drag × TAS (1g level flight at gross weight).
 - **Cabin altitude** — `cabin_P = min(sea level, ambient + ΔP)`, inverted to an altitude.
+
+## Data
+
+- **Airports** (`netlify/lib/airports.json`): FAA airport data (NASR, 24 December 2026 cycle) for US fields; [OurAirports](https://ourairports.com/data/) (public domain) elsewhere, with about 50 major airports checked against national AIPs.
+- **Weather**: METARs from [aviationweather.gov](https://aviationweather.gov/data/api/); [Open-Meteo](https://open-meteo.com/) where no current METAR is within 25 nm.
 
 ## References
 

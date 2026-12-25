@@ -77,7 +77,7 @@
           <div class="in" style="flex:1;min-width:260px"><input id="pacIcao" type="text" placeholder="e.g. KGAI, KDEN, KASE" maxlength="4"></div>
           <button id="pacBtn" class="lookup">Look&nbsp;up</button>
         </div>
-        <div class="icao-status" id="pacIcaoStatus">Type any ICAO / airport ID — elevation and the current altimeter setting fill in from the live METAR.</div>
+        <div class="icao-status" id="pacIcaoStatus">Type an ICAO code or US FAA ID — fills in field elevation and the current altimeter setting from the live METAR.</div>
         <div class="presets apset">
           <button class="chip pacchip" data-icao="KDEN">Denver</button>
           <button class="chip pacchip" data-icao="KASE">Aspen</button>
@@ -206,7 +206,7 @@
       <div><b>Pressure altitude</b> — <code>PA ≈ field elevation + (29.92 − altimeter setting) × 1,000</code>, the FAA rule of thumb (the exact ISA relation differs by roughly 50–90 ft per inHg of deviation); hPa settings are converted at 1 inHg = 33.8639 hPa.</div>
       <div><b>Density altitude</b> — <code>DA = PA + 120·(OAT − ISA&nbsp;temp)</code>, ISA temp = 15 − 1.98 °C per 1,000 ft of PA.</div>
       <div><b>Atmosphere</b> — International Standard Atmosphere (ISA): the barometric formula in the troposphere (1.98&nbsp;°C / 1000&nbsp;ft lapse) and the isothermal layer above the tropopause (~36,089&nbsp;ft).</div>
-      <div><b>Data sources</b> — bundled ~260 airports (offline elevation) plus <code>aviationweather.gov</code> METAR for live elevation, temperature &amp; altimeter (via a same-origin proxy), falling back to the nearest METAR within 25&nbsp;nm, then to <code>open-meteo.com</code> current weather by coordinates, for fields without a current METAR of their own.</div>
+      <div><b>Data sources</b> — airport elevations from FAA data (US) and OurAirports (elsewhere); <code>aviationweather.gov</code> METAR for live temperature &amp; altimeter (via a same-origin proxy), falling back to the nearest METAR within 25&nbsp;nm, then to <code>open-meteo.com</code> current weather by coordinates, for fields without a current METAR of their own.</div>
       <div><b>References</b> — FAA <i>Pilot's Handbook of Aeronautical Knowledge</i> (FAA-H-8083-25), FAA AIM 7-2 (altimeter setting procedures), and the ICAO Standard Atmosphere.</div>
     </div>
     <p class="disclaim">Educational tool. Not for medical or operational flight-planning use.</p>
