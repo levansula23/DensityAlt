@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="index, follow, max-image-preview:large">
-<meta name="theme-color" content="#05070f">
+<meta name="theme-color" content="#070b16">
 <title>Crosswind Calculator — Runway Wind Components</title>
 <meta name="description" content="Free visual crosswind calculator: enter runway heading and wind, or drag the wind around the runway, for crosswind and headwind components in knots.">
 <link rel="canonical" href="https://densityalt.com/crosswind-calculator">
@@ -12,188 +12,144 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="DensityAlt">
 <meta property="og:url" content="https://densityalt.com/crosswind-calculator">
-<meta property="og:title" content="Crosswind Calculator — See the Components on the Runway">
-<meta property="og:description" content="Free interactive crosswind calculator. Drag the wind around a runway diagram to split it into crosswind and headwind components. For pilots and students.">
+<meta property="og:title" content="Crosswind Calculator — Runway Wind Components">
+<meta property="og:description" content="Free visual crosswind calculator: enter runway heading and wind, or drag the wind around the runway, for crosswind and headwind components in knots.">
 <meta property="og:image" content="https://densityalt.com/og-image.png">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Crosswind Calculator — See the Components on the Runway">
-<meta name="twitter:description" content="Free interactive crosswind calculator. Drag the wind around a runway diagram to split it into crosswind and headwind components. For pilots and students.">
-<meta name="twitter:image" content="https://densityalt.com/og-image.png">
 <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
-<nav class="topnav"><div class="navin">
-  <a class="brand" href="/" style="text-decoration:none"><img src="/favicon.svg" alt=""><b>DensityAlt</b></a>
-  <div class="navlinks">
-    <a class="nl" href="/atmosphere-explorer">Explorer</a>
-    <a class="nl" href="/">Density Altitude</a>
-    <a class="nl" href="/hot-and-high">Hot &amp; High</a>
-    <div class="nl-drop">
-      <button type="button" class="nl-trigger" aria-haspopup="true">Calculators<span class="caret" aria-hidden="true"></span></button>
-      <div class="nl-menu">
-        <a class="nl" href="/pressure-altitude-calculator">Pressure Altitude</a>
-        <a class="nl" href="/true-airspeed-calculator">True Airspeed</a>
-        <a class="nl" href="/crosswind-calculator">Crosswind</a>
-        <a class="nl" href="/takeoff-landing-distance">Takeoff &amp; Landing</a>
-        <a class="nl" href="/cloud-base-calculator">Cloud Base</a>
-        <a class="nl" href="/freezing-level-calculator">Freezing Level</a>
-        <a class="nl" href="/isa-deviation-calculator">ISA Deviation</a>
-        <a class="nl" href="/oxygen-at-altitude-calculator">Oxygen at Altitude</a>
-        <a class="nl" href="/pivotal-altitude-calculator">Pivotal Altitude</a>
-        <a class="nl" href="/horsepower-at-altitude">Horsepower</a>
-        <a class="nl" href="/power-curve">Power Curve</a>
-        <a class="nl" href="/cabin-altitude-calculator">Cabin Altitude</a>
-      </div>
-    </div>
-    <a class="nl" href="/learn/">Learn</a>
-    <a class="nl" href="/#about">About</a>
-  </div>
-  <a class="nav-gh" href="https://github.com/levansula23/DensityAlt" target="_blank" rel="noopener" aria-label="DensityAlt source code on GitHub" title="Open source — view the code on GitHub"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+<nav class="topnav" aria-label="Main"><div class="navin">
+  <a class="brand" href="/" aria-label="DensityAlt home"><img src="/favicon.svg" alt="" width="24" height="24"><span>DensityAlt</span></a>
+  <a class="nl home" href="/">Density altitude</a>
+  <a class="nl" href="/atmosphere-explorer"><span aria-hidden="true">✨ </span>Explorer</a>
+  <a class="nl" href="/hot-and-high">Hot &amp; high</a>
+  <a class="nl" href="/calculators" aria-current="page">All calculators</a>
+  <a class="nl" href="/learn/">Learn</a>
 </div></nav>
 
-<div id="disclaimerBar" class="disclaimer-bar" hidden>
-  <span><strong>Educational estimates only.</strong> DensityAlt is not for flight planning, dispatch, or medical use — always use your POH and official sources.</span>
-  <button id="disclaimerOk" type="button">Got it</button>
+<main class="wrap">
+<h1>Crosswind Calculator</h1>
+<p class="lede">Enter the runway and the wind, or drag the wind around the runway.</p>
+<section class="rd-tool" aria-label="Crosswind calculator">
+<div class="da-grid three">
+<div class="field"><label for="xRwy">Runway heading</label><div class="in"><input id="xRwy" type="number" value="90"><span class="unit">°</span></div></div>
+<div class="field"><label for="xWdir">Wind from</label><div class="in"><input id="xWdir" type="number" value="140"><span class="unit">°</span></div></div>
+<div class="field"><label for="xWspd">Wind speed</label><div class="in"><input id="xWspd" type="number" value="15"><span class="unit">kt</span></div></div>
 </div>
-
-<div class="wrap">
-
-  <header class="hero">
-    <div class="kicker">Free aviation &amp; aerospace calculators</div>
-    <h1>Crosswind <span>Calculator</span></h1>
-    <p class="hero-sub">See the wind split across the runway.</p>
-    <p class="lead">Break any wind into its crosswind and headwind/tailwind components against your runway. Type the numbers or drag the wind arrow around the runway diagram — then compare against your aircraft&rsquo;s demonstrated crosswind and your personal limits.</p>
-  </header>
-
-  <section class="da" id="crosswind">
-    <h2>Crosswind Calculator</h2>
-    <p class="desc">Enter your runway heading and the wind — or drag the wind arrow around the runway — to break it into crosswind and headwind/tailwind components.</p>
-    <p class="calc-disclaimer">Educational estimates only — <strong>not for flight planning or dispatch.</strong> Compare results against your aircraft's demonstrated crosswind component and your own limits.</p>
-    <div class="da-note" style="margin:0 0 20px"><strong>Common gotcha: true vs. magnetic.</strong> METAR and TAF winds are in degrees <em>true</em>; ATIS, ASOS/AWOS voice broadcasts, and tower-issued winds are <em>magnetic</em>, and so are runway numbers. Put the wind and the runway in the same reference before you compute: with 12° of magnetic variation, a 20-kt wind 40° off the runway is about 13&nbsp;kt of crosswind (20 × sin&nbsp;40°), but mix the two references and you’d get about 16&nbsp;kt (sin&nbsp;52°) or 9&nbsp;kt (sin&nbsp;28°).</div>
-    <div class="da-grid">
-      <div class="field">
-        <label for="xRwy">Runway Heading</label>
-        <div class="in"><input id="xRwy" type="number" min="0" max="360" value="90"><span class="unit">° mag</span></div>
-        <div class="field-hint">e.g. runway 09 = <b>90</b>, runway 27 = <b>270</b></div>
-      </div>
-      <div class="field">
-        <label for="xWdir">Wind Direction</label>
-        <div class="in"><input id="xWdir" type="number" min="0" max="360" value="140"><span class="unit">° from</span></div>
-      </div>
-      <div class="field">
-        <label for="xWspd">Wind Speed</label>
-        <div class="in"><input id="xWspd" type="number" min="0" value="15"><span class="unit">kt</span></div>
-      </div>
-    </div>
-    <div class="da-out">
-      <div class="out hero"><div class="lbl">Crosswind Component</div><div class="v" style="color:var(--accent2)"><span id="xCross">11 R</span></div></div>
-      <div class="out"><div class="lbl">Head / Tailwind</div><div class="v" style="color:var(--good)"><span id="xHead">+10</span> kt</div></div>
-      <div class="out"><div class="lbl">Wind Angle</div><div class="v"><span id="xAngle">50°</span></div></div>
-    </div>
-    <canvas id="xChart" class="box" width="900" height="360"></canvas>
-    <p class="cap" style="margin:8px 0 0">Drag around the runway to set wind direction. Blue = wind, orange = crosswind, green = headwind.</p>
-    <div class="da-note" id="xNote"></div>
-    <p class="desc">Wind is only half the runway picture on a hot day. Learn <a href="/learn/density-altitude">how to calculate density altitude</a> to see what the air is doing to your takeoff roll.</p>
-  </section>
-
-  <section class="da faq" id="faq">
-    <h2>Frequently asked questions</h2>
-    <div class="faqlist">
-      <details class="faq-item"><summary>How do you calculate a crosswind component?</summary>
-      <p class="a">Crosswind = wind speed × sin(angle between wind and runway); headwind = wind speed × cos(angle). A 15-kt wind 50° off the runway gives about <strong>11 kt crosswind</strong> and about <strong>10 kt headwind</strong>.</p></details>
-      <details class="faq-item"><summary>What is a demonstrated crosswind component?</summary>
-      <p class="a">The maximum demonstrated crosswind is the strongest crosswind a test pilot demonstrated at certification — a capability figure, not a hard limit, but beyond it you're in untested territory. Many light trainers show ~15&nbsp;kt. Know your aircraft's number and set a personal limit below it, and compare it with the gust speed, not just the steady wind — a 15-gusting-25 kt wind 50° off the runway is about 19 kt of crosswind in the gusts, not 11.</p></details>
-      <details class="faq-item"><summary>Does a crosswind also reduce your headwind?</summary>
-      <p class="a">Yes. The more the wind is off the runway heading, the more becomes crosswind and the less becomes headwind. Past 90° off the nose it's a <em>tailwind</em> — which lengthens takeoff and landing distance and may favor the reciprocal runway.</p></details>
-      <details class="faq-item"><summary>Are METAR winds true or magnetic?</summary>
-      <p class="a"><strong>True.</strong> The wind direction in a METAR or TAF is referenced to true north, while ATIS and ASOS/AWOS voice broadcasts, tower-issued winds, and runway numbers are magnetic (FAA AIM chapters 4 and 7). Before you compute a crosswind, put both in the same reference: add westerly or subtract easterly variation to turn a true direction into magnetic. With 12° of variation, a 20-kt wind 40° off the runway is about 13&nbsp;kt of crosswind, but mixing the references would give about 16 or 9&nbsp;kt.</p></details>
-    </div>
-  </section>
-
-  <section class="da" id="more-tools">
-    <h2>More free altitude tools</h2>
-    <p class="desc">DensityAlt is a set of free, no-signup aviation calculators. Explore the rest:</p>
-    <div class="grid">
-      <a class="card" href="/takeoff-landing-distance" style="text-decoration:none;color:inherit;display:block">
-        <div class="lbl">Interactive</div><div class="val" style="font-size:18px">Takeoff &amp; Landing Distance</div>
-        <div class="pct">How density altitude stretches your takeoff and landing distances.</div></a>
-      <a class="card" href="/" style="text-decoration:none;color:inherit;display:block">
-        <div class="lbl">Calculator</div><div class="val" style="font-size:18px">Density Altitude</div>
-        <div class="pct">The altitude your aircraft actually performs at — with live METAR.</div></a>
-      <a class="card" href="/pivotal-altitude-calculator" style="text-decoration:none;color:inherit;display:block">
-        <div class="lbl">Calculator</div><div class="val" style="font-size:18px">Pivotal Altitude</div>
-        <div class="pct">GS² ÷ 11.3 for eights on pylons, in AGL and MSL.</div></a>
-      <a class="card" href="/cloud-base-calculator" style="text-decoration:none;color:inherit;display:block">
-        <div class="lbl">Calculator</div><div class="val" style="font-size:18px">Cloud Base</div>
-        <div class="pct">Estimate the cumulus base from temp &amp; dew point.</div></a>
-      <a class="card" href="/freezing-level-calculator" style="text-decoration:none;color:inherit;display:block">
-        <div class="lbl">Calculator</div><div class="val" style="font-size:18px">Freezing Level</div>
-        <div class="pct">Estimate the 0&nbsp;°C altitude from surface temperature.</div></a>
-      <a class="card" href="/true-airspeed-calculator" style="text-decoration:none;color:inherit;display:block">
-        <div class="lbl">Calculator</div><div class="val" style="font-size:18px">True Airspeed</div>
-        <div class="pct">TAS from IAS, pressure altitude &amp; temperature.</div></a>
-    </div>
-  </section>
-
-  <footer>
-    <h4>How the numbers are computed</h4>
-    <div class="calcrefs">
-      <div><b>Crosswind and headwind</b> — <code>crosswind = wind speed × sin(angle)</code>, <code>headwind = wind speed × cos(angle)</code>, where angle = wind direction − runway heading, both in the same reference (true or magnetic). A negative headwind is a tailwind.</div>
-    </div>
-    <p class="disclaim">Educational tool. Not for operational flight-planning use.</p>
-    <p class="ghsrc"><strong>Open source.</strong> DensityAlt is built in the open — <a href="https://github.com/levansula23/DensityAlt" target="_blank" rel="noopener">view the code on GitHub</a> to see exactly how every number is computed.</p>
-    <p class="rms">Made with <a href="https://readymadesites.com/" rel="noopener">ReadyMadeSites™</a> — custom calculators, interactive tools &amp; SEO-ready websites that rank.</p>
-  </footer>
-
+<div class="rd-result">
+<div class="answer"><span class="lbl">Crosswind <span id="xSide">from the right</span></span><b class="num"><span id="xCross">11</span><span class="unitw">&nbsp;kt</span></b></div>
+<div class="stats"><span><span id="xHeadLbl">Headwind</span> <b><span id="xHead">10</span> kt</b></span></div>
+<canvas id="xChart" class="box" aria-label="Runway with the wind arrow and its crosswind and headwind parts"></canvas>
+<p class="da-note" id="xNote"></p>
 </div>
+<p class="fine">Educational only. Always use your POH and official weather.</p>
+</section>
 
+<h2>The math</h2>
+<div class="formula">Crosswind = wind speed × sin(angle between wind and runway)<br>Headwind = wind speed × cos(angle)</div>
+<p><b>Quick check:</b> 30° off the runway, half the wind is crosswind. At 45° it’s about 70%, and at 60° about 87%.</p>
+
+<h2>True or magnetic?</h2>
+<p>METAR and TAF winds are true. Tower, ATIS and AWOS winds are magnetic, like runway numbers. Put both in the same reference first: subtract easterly variation from a true direction, or add westerly.</p>
+
+<h2 id="faq">Common questions</h2>
+<details class="faq-item"><summary>What is a demonstrated crosswind?</summary>
+<p>The strongest crosswind the test pilots showed the airplane could handle at certification. It usually isn’t a legal limit, but beyond it you’re in untested territory. It’s 12&nbsp;kt in a Cessna 152, 15&nbsp;kt in a 172S and 20&nbsp;kt in a DA40.</p></details>
+<details class="faq-item"><summary>Should I use the gust speed?</summary>
+<p>Yes. A wind of 15 gusting 25&nbsp;kt, 50° off the runway, is 11&nbsp;kt of crosswind but about 19&nbsp;kt in the gusts.</p></details>
+
+<nav class="tools" aria-labelledby="tools">
+<h2 id="tools">All calculators</h2>
+<div class="presets"><a class="chip" href="/">Density altitude</a><a class="chip" href="/pressure-altitude-calculator">Pressure altitude</a><a class="chip" href="/takeoff-landing-distance">Takeoff distance</a><a class="chip" href="/true-airspeed-calculator">True airspeed</a><a class="chip" href="/horsepower-at-altitude">Horsepower</a><a class="chip" href="/power-curve">Power curve</a><a class="chip" href="/cloud-base-calculator">Cloud base</a><a class="chip" href="/freezing-level-calculator">Freezing level</a><a class="chip" href="/isa-deviation-calculator">ISA deviation</a><a class="chip" href="/oxygen-at-altitude-calculator">Oxygen</a><a class="chip" href="/cabin-altitude-calculator">Cabin altitude</a><a class="chip" href="/pivotal-altitude-calculator">Pivotal altitude</a></div>
+</nav>
+</main>
+
+<footer><div class="foot">
+  <p>Built by <a href="/about">Levan Sulakvelidze</a>, instrument-rated pilot</p>
+  <a href="/about">About &amp; sources</a>
+  <a href="/airport-badge">Badge for your airport</a>
+  <a href="/about#feedback">Feedback</a>
+  <a href="https://readymadesites.com/" rel="noopener">Made with ReadyMadeSites</a>
+</div></footer>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@type": "WebApplication",
+ "name": "Crosswind Calculator",
+ "url": "https://densityalt.com/crosswind-calculator",
+ "description": "Free visual crosswind calculator: enter runway heading and wind, or drag the wind around the runway, for crosswind and headwind components in knots.",
+ "applicationCategory": "EducationalApplication",
+ "operatingSystem": "Any (web browser)",
+ "browserRequirements": "Requires JavaScript",
+ "isAccessibleForFree": true,
+ "author": {
+  "@type": "Person",
+  "name": "Levan Sulakvelidze",
+  "description": "Instrument-rated private pilot",
+  "sameAs": [
+   "https://www.linkedin.com/in/levansula",
+   "https://www.instagram.com/levansula/",
+   "https://github.com/levansula23"
+  ]
+ },
+ "offers": {
+  "@type": "Offer",
+  "price": "0",
+  "priceCurrency": "USD"
+ }
+}
+</script>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@type": "FAQPage",
+ "mainEntity": [
+  {
+   "@type": "Question",
+   "name": "What is a demonstrated crosswind?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "The strongest crosswind the test pilots showed the airplane could handle at certification. It usually isn’t a legal limit, but beyond it you’re in untested territory. It’s 12 kt in a Cessna 152, 15 kt in a 172S and 20 kt in a DA40."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "Should I use the gust speed?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Yes. A wind of 15 gusting 25 kt, 50° off the runway, is 11 kt of crosswind but about 19 kt in the gusts."
+   }
+  }
+ ]
+}
+</script>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@type": "BreadcrumbList",
+ "itemListElement": [
+  {
+   "@type": "ListItem",
+   "position": 1,
+   "name": "Home",
+   "item": "https://densityalt.com/"
+  },
+  {
+   "@type": "ListItem",
+   "position": 2,
+   "name": "Calculators",
+   "item": "https://densityalt.com/calculators"
+  },
+  {
+   "@type": "ListItem",
+   "position": 3,
+   "name": "Crosswind",
+   "item": "https://densityalt.com/crosswind-calculator"
+  }
+ ]
+}
+</script>
 <script src="/app.js"></script>
-
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "WebApplication",
-  "name": "DensityAlt Crosswind Calculator",
-  "url": "https://densityalt.com/crosswind-calculator",
-  "description": "Interactive crosswind calculator that resolves wind into crosswind and headwind/tailwind components against a runway heading, with a visual runway diagram.",
-  "applicationCategory": "EducationalApplication",
-  "operatingSystem": "Any (web browser)",
-  "browserRequirements": "Requires JavaScript",
-  "isAccessibleForFree": true,
-  "author": {"@type": "Person", "name": "Levan Sulakvelidze", "description": "Instrument-rated private pilot", "sameAs": ["https://www.linkedin.com/in/levansula", "https://www.instagram.com/levansula/", "https://github.com/levansula23"]},
-  "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
-  "featureList": [
-    "Crosswind component in knots",
-    "Headwind and tailwind component",
-    "Wind angle relative to the runway",
-    "Interactive draggable runway and wind diagram",
-    "Left/right crosswind indication"
-  ]
-}
-</script>
-
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "FAQPage",
-  "mainEntity": [
-    {"@type":"Question","name":"How do you calculate a crosswind component?","acceptedAnswer":{"@type":"Answer","text":"The crosswind component equals wind speed times the sine of the angle between the wind and the runway; the headwind component equals wind speed times the cosine of that angle. For example, a 15-knot wind 50 degrees off the runway gives about 11 knots of crosswind and about 10 knots of headwind."}},
-    {"@type":"Question","name":"What is a demonstrated crosswind component?","acceptedAnswer":{"@type":"Answer","text":"The maximum demonstrated crosswind component is the strongest crosswind a test pilot demonstrated during certification — it is a capability figure, not a regulatory limit, but exceeding it means you are beyond tested territory. Many light trainers show roughly 15 knots. Always know your aircraft's figure and set a personal limit below it, and compare it with the gust speed, not just the steady wind: a 15-gusting-25 knot wind 50 degrees off the runway is about 19 knots of crosswind in the gusts, not 11."}},
-    {"@type":"Question","name":"Does a crosswind also reduce your headwind?","acceptedAnswer":{"@type":"Answer","text":"Yes. The more the wind is off the runway heading, the more of it becomes crosswind and the less becomes headwind. Beyond 90 degrees off the nose the headwind becomes a tailwind, which lengthens your takeoff and landing distance and may favor the reciprocal runway."}},
-    {"@type":"Question","name":"Are METAR winds true or magnetic?","acceptedAnswer":{"@type":"Answer","text":"True. The wind direction in a METAR or TAF is referenced to true north, while ATIS and ASOS/AWOS voice broadcasts, tower-issued winds, and runway numbers are magnetic (FAA AIM chapters 4 and 7). Before you compute a crosswind, put both in the same reference: add westerly or subtract easterly variation to turn a true direction into magnetic. With 12 degrees of variation, a 20-knot wind 40 degrees off the runway is about 13 knots of crosswind, but mixing the references would give about 16 or 9 knots."}}
-  ]
-}
-</script>
-
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "BreadcrumbList",
-  "itemListElement": [
-    {"@type":"ListItem","position":1,"name":"Density Altitude Calculator","item":"https://densityalt.com/"},
-    {"@type":"ListItem","position":2,"name":"Crosswind Calculator","item":"https://densityalt.com/crosswind-calculator"}
-  ]
-}
-</script>
 </body>
 </html>

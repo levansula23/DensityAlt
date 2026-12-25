@@ -124,6 +124,14 @@
   from = "/airport-badge"
   to = "/airport-badge.html"
   status = 200
+[[redirects]]
+  from = "/calculators"
+  to = "/calculators.html"
+  status = 200
+[[redirects]]
+  from = "/about"
+  to = "/about.html"
+  status = 200
 
 # Redirect the .html forms to the canonical clean URLs (avoid duplicate content)
 [[redirects]]
@@ -205,6 +213,14 @@
 [[redirects]]
   from = "/airport-badge.html"
   to = "/airport-badge"
+  status = 301
+[[redirects]]
+  from = "/calculators.html"
+  to = "/calculators"
+  status = 301
+[[redirects]]
+  from = "/about.html"
+  to = "/about"
   status = 301
 
 [[redirects]]
