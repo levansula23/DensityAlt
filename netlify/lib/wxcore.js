@@ -7,32 +7,84 @@ const UA = { "User-Agent": "densityalt.com (+https://densityalt.com)" };
 const FT_PER_M = 3.28084, HPA_TO_INHG = 0.02953, NEAR_NM = 25, LAPSE_C_PER_FT = 0.00198, STALE_S = 3 * 3600;
 const { findAirport, stationElevFt } = require("./airports.js");
 
-// null = the call failed and is worth retrying; undefined = the service asked us to slow down (429), so don't;
-// [] = the service answered and has nothing for this request (204).
 async function getJSON(url, ms = 6000) {
-  const c = new AbortController();
-  const t = setTimeout(() => c.abort(), ms);
   try {
-    const r = await fetch(url, { headers: UA, signal: c.signal });
-    if (r.status === 204) return [];
-    if (r.status === 429) return undefined;
-    if (!r.ok) return null;
-    const txt = await r.text();
-    return txt ? JSON.parse(txt) : [];
+    const r = await fetch(url, { headers: UA, signal: AbortSignal.timeout(ms) });
+    return r.ok ? JSON.parse(await r.text()) : null;
   } catch (e) {
     return null;
-  } finally {
-    clearTimeout(t);
   }
 }
 
-// One dropped call shouldn't blank or degrade a badge for as long as the CDN holds it.
-// Anything that isn't a list isn't an answer from this service.
-const getTwice = async (url) => {
-  const list = (d) => (d == null || Array.isArray(d) ? d : null);
-  const first = list(await getJSON(url, 4000));
-  return first === null ? list(await getJSON(url, 3000)) : first;
-};
+// One question to the weather service. Now and then it stalls for 5 to 12 seconds, or answers with a report that is
+// hours old, while a second call gets the current one at once. So a second call goes out after 2 seconds, or as soon
+// as the first one fails or `again` doubts its answer, and the newest reports win. Never more than two calls.
+// Returns { list, sure }: sure is false when a doubted answer couldn't be compared with a second one.
+// list is null when there was no answer; then status is the last HTTP status (429 = asked to slow down, 0 = none).
+const HEDGE_MS = 2000, DOUBT_MS = 2000, LATE_S = 75 * 60;
+function ask(url, { ms = 6000, again = () => false } = {}) {
+  return new Promise((resolve) => {
+    const c = new AbortController(), lists = [];
+    let sent = 0, open = 0, done = false, status = 0, detail = "timed out", hedge, limit;
+    const end = (sure) => {
+      if (done) return;
+      done = true;
+      clearTimeout(hedge);
+      clearTimeout(limit);
+      c.abort();
+      resolve(lists.length ? { list: newest(lists), sure } : { list: null, sure: false, status, detail });
+    };
+    const send = async () => {
+      sent++;
+      open++;
+      let list = null, last = 0;
+      try {
+        const r = await fetch(url, { headers: UA, signal: c.signal });
+        last = status = r.status;
+        detail = "HTTP " + r.status;
+        if (r.status === 204) list = [];
+        else if (r.ok) {
+          const txt = await r.text(), d = txt ? JSON.parse(txt) : [];
+          if (Array.isArray(d)) list = d; // anything else isn't an answer from this service
+        }
+      } catch (e) {
+        detail = String(e);
+      }
+      open--;
+      if (done) return;
+      if (list) {
+        lists.push(list);
+        if (!again(list)) return end(true);
+        clearTimeout(limit); // something to show already, so don't wait long for a better one
+        limit = setTimeout(end, DOUBT_MS, false);
+      }
+      const refused = last === 429 || last === 400; // asking again would be no use, or make it worse
+      if (sent < 2 && !refused) {
+        clearTimeout(hedge);
+        send();
+      } else {
+        sent = 2;
+        if (!open) end(lists.length === 2);
+      }
+    };
+    hedge = setTimeout(() => { if (sent < 2) send(); }, HEDGE_MS);
+    limit = setTimeout(end, ms, false);
+    send();
+  });
+}
+
+// Every station once, with its newest report.
+function newest(lists) {
+  if (lists.length === 1) return lists[0];
+  const by = new Map();
+  for (const m of lists.flat()) if (!by.has(m.icaoId) || m.obsTime > by.get(m.icaoId).obsTime) by.set(m.icaoId, m);
+  return [...by.values()];
+}
+
+// Stations report at least once an hour, so an answer whose newest report is older than 75 minutes is worth a second look.
+// An empty area is too: it can't be told from a lookup that went wrong.
+const late = (list) => { const t = Math.max(0, ...list.map((m) => m.obsTime || 0)); return t > 0 && Date.now() / 1000 - t > LATE_S; };
+const lateArea = (list) => !list.length || late(list);
 
 const fresh = (m) => m && m.obsTime && Date.now() / 1000 - m.obsTime <= STALE_S;
 
@@ -56,19 +108,19 @@ function computeDA(elevFt, tempC, altInHg) {
 }
 
 // Latest METARs for many stations, keyed by ICAO. Batches keep each upstream call small.
-// complete is false when a batch failed twice, so the caller knows some stations may be missing.
+// complete is false when a batch failed, or came back old and unconfirmed, so the caller knows not to keep it for long.
 async function metarsFor(ids, batch = 60) {
   const chunks = [];
   for (let i = 0; i < ids.length; i += batch) chunks.push(ids.slice(i, i + batch));
-  const res = await Promise.all(chunks.map((c) => getTwice(`${AWC}/metar?ids=${c.join(",")}&format=json`)));
+  const res = await Promise.all(chunks.map((c) => ask(`${AWC}/metar?ids=${c.join(",")}&format=json`, { ms: 7000, again: late })));
   const out = {};
-  for (const arr of res) for (const m of arr || []) if (!out[m.icaoId] || m.obsTime > out[m.icaoId].obsTime) out[m.icaoId] = m;
-  return { met: out, complete: res.every(Boolean) };
+  for (const { list } of res) for (const m of list || []) if (!out[m.icaoId] || m.obsTime > out[m.icaoId].obsTime) out[m.icaoId] = m;
+  return { met: out, complete: res.every((x) => x.list && x.sure) };
 }
 
 // Every current METAR in one ~250 KB download (AWC's bulk cache, refreshed each minute).
 // Returns the same shape as the JSON API (icaoId, obsTime, temp, altim hPa, elev m, rawOb),
-// null when the download failed, or undefined when the service asked us to slow down (429).
+// null when the download failed or is an old copy, or undefined when the service asked us to slow down (429).
 async function metarsBulk() {
   const c = new AbortController();
   const t = setTimeout(() => c.abort(), 7000);
@@ -96,7 +148,8 @@ async function metarsBulk() {
       const altIn = num(f[iAlt]);
       out[id] = { icaoId: id, obsTime, temp: num(f[iTc]), altim: altIn == null ? null : altIn / HPA_TO_INHG, elev: num(f[iEl]), rawOb };
     }
-    return Object.keys(out).length ? out : null;
+    // the newest report in a current file is a few minutes old
+    return Object.values(out).some((m) => Date.now() / 1000 - m.obsTime < 30 * 60) ? out : null;
   } catch (e) {
     return null;
   } finally {
@@ -104,19 +157,19 @@ async function metarsBulk() {
   }
 }
 
-// Nearest current METAR; null if there is none within range, undefined if the feed didn't answer.
+// Nearest current METAR as near; null if there is none within range, undefined if the feed didn't answer.
 async function nearestMetar(lat, lon, skip) {
   const dA = NEAR_NM / 60, dO = dA / Math.max(0.3, Math.cos((lat * Math.PI) / 180));
   const box = [lat - dA, Math.max(-180, lon - dO), lat + dA, Math.min(180, lon + dO)].map((v) => v.toFixed(2)).join(",");
-  const d = await getTwice(`${AWC}/metar?bbox=${box}&format=json`);
-  if (!d) return undefined;
+  const { list, sure } = await ask(`${AWC}/metar?bbox=${box}&format=json`, { again: lateArea });
+  if (!list) return { sure };
   let best = null;
-  for (const m of d) {
+  for (const m of list) {
     if (m.altim == null || m.lat == null || m.icaoId === skip || !fresh(m)) continue;
     const nm = distNm(lat, lon, m.lat, m.lon);
     if (nm <= NEAR_NM && (!best || nm < best.nm)) best = { m, nm };
   }
-  return best;
+  return { near: best, sure };
 }
 
 async function modelAt(lat, lon) {
@@ -132,7 +185,8 @@ const tidyName = (s) => (s || "").replace(/,\s*[A-Z]{2},\s*US$/, "").replace(/\b
 // Current density altitude at one airport: its own METAR, else the nearest METAR within 25 nm
 // (temperature lapse-adjusted when the elevations differ by 500 ft or more), else a weather model.
 // Returns null for an unknown airport and { unavailable: true } when the weather services don't answer.
-// feedDown marks a result built without the METAR feed, so it isn't cached for long.
+// feedDown marks a result built without the METAR feed, unsure one built on an old answer that couldn't be confirmed.
+// Neither is cached for long.
 async function stationWx(icao) {
   icao = String(icao || "").toUpperCase();
   if (!/^[A-Z0-9]{3,4}$/.test(icao)) return null;
@@ -140,7 +194,7 @@ async function stationWx(icao) {
   if (listed) icao = listed.id;
   else if (icao.length === 3) icao = "K" + icao;
   const metarId = listed ? listed.metarId : icao;
-  const metars = await getTwice(`${AWC}/metar?ids=${metarId}&format=json`);
+  const { list: metars, sure } = await ask(`${AWC}/metar?ids=${metarId}&format=json`, { again: late });
   const own = (metars || [])[0];
   let name = own && own.name ? tidyName(own.name) : listed ? listed.name.replace(/, [A-Z]{2}$/, "") : null;
   // Field elevation, not the METAR sensor's: our airport list first, then the AWC airport record.
@@ -149,7 +203,7 @@ async function stationWx(icao) {
   const at = own && own.lat != null ? own : listed;
   let lat = at ? at.lat : null, lon = at ? at.lon : null;
   if (elevFt == null || lat == null) {
-    apts = await getTwice(`${AWC}/airport?ids=${icao}&format=json`);
+    apts = (await ask(`${AWC}/airport?ids=${icao}&format=json`)).list;
     const apt = (apts || [])[0];
     if (apt) {
       if (!name && apt.name) name = tidyName(apt.name.replace(/\b\w+/g, (w) => w[0] + w.slice(1).toLowerCase()));
@@ -163,10 +217,11 @@ async function stationWx(icao) {
   const cur = fresh(own) ? own : null;
   let tempC = cur && cur.temp != null ? cur.temp : null, altInHg = cur && cur.altim != null ? cur.altim * HPA_TO_INHG : null;
   if (tempC != null && altInHg != null) {
-    return finish({ icao, name, elevFt, lat, lon, tempC, altInHg, obsTime: own.obsTime, source: "metar", sourceId: icao, rawOb: own.rawOb });
+    return finish({ icao, name, elevFt, lat, lon, tempC, altInHg, obsTime: own.obsTime, source: "metar", sourceId: icao, unsure: !sure || undefined, rawOb: own.rawOb });
   }
   // if this field's own call failed, let the area search pick its report up
-  const near = await nearestMetar(lat, lon, metars ? metarId : null);
+  const { near, sure: nearSure } = await nearestMetar(lat, lon, metars ? metarId : null);
+  const unsure = (metars && !sure) || !nearSure || undefined;
   const ownPart = tempC != null ? "temperature" : altInHg != null ? "altimeter" : undefined;
   if (near && (tempC != null || near.m.temp != null)) {
     if (tempC == null) {
@@ -174,13 +229,13 @@ async function stationWx(icao) {
       tempC = near.m.temp + (Math.abs(dh) >= 500 ? dh * LAPSE_C_PER_FT : 0);
     }
     if (altInHg == null) altInHg = near.m.altim * HPA_TO_INHG;
-    return finish({ icao, name, elevFt, lat, lon, tempC, altInHg, obsTime: near.m.obsTime, source: "nearby", sourceId: near.m.icaoId, sourceNm: Math.max(1, Math.round(near.nm)), ownPart });
+    return finish({ icao, name, elevFt, lat, lon, tempC, altInHg, obsTime: near.m.obsTime, source: "nearby", sourceId: near.m.icaoId, sourceNm: Math.max(1, Math.round(near.nm)), unsure, ownPart });
   }
   const mod = await modelAt(lat, lon);
   if (!mod) return { unavailable: true };
   if (tempC == null) tempC = mod.tempC;
   if (altInHg == null) altInHg = near ? near.m.altim * HPA_TO_INHG : mod.altInHg;
-  return finish({ icao, name, elevFt, lat, lon, tempC, altInHg, obsTime: Math.floor(Date.now() / 1000), source: "model", feedDown: near === undefined, altimId: near ? near.m.icaoId : undefined, ownPart });
+  return finish({ icao, name, elevFt, lat, lon, tempC, altInHg, obsTime: Math.floor(Date.now() / 1000), source: "model", feedDown: near === undefined, unsure, altimId: near ? near.m.icaoId : undefined, ownPart });
 }
 
 // Round the inputs exactly as lookupICAO() fills the calculator (ft, whole °C, 0.01 inHg),
@@ -190,4 +245,4 @@ function finish(w) {
   return { ...w, elevFt, tempC, altInHg, ...computeDA(elevFt, tempC, altInHg) };
 }
 
-module.exports = { FT_PER_M, HPA_TO_INHG, getJSON, fresh, computeDA, finish, metarsFor, metarsBulk, stationWx, tidyName };
+module.exports = { FT_PER_M, HPA_TO_INHG, ask, late, lateArea, fresh, computeDA, finish, metarsFor, metarsBulk, stationWx, tidyName };

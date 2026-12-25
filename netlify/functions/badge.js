@@ -29,7 +29,7 @@ exports.handler = async (event) => {
     const error = w ? "weather temporarily unavailable" : "no such airport found";
     return send(w ? 503 : 404, kind, kind === "json" ? JSON.stringify({ icao, error }) : errorBody(kind, icao, t), w ? 0 : 300);
   }
-  const ttl = w.feedDown ? 60 : 600;
+  const ttl = w.feedDown || w.unsure ? 60 : 600;
   if (kind === "json") return send(200, kind, JSON.stringify(w), ttl);
   return send(200, kind, kind === "html" ? card(w, t) : svg(w, t), ttl);
 };

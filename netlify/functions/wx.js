@@ -1,4 +1,5 @@
 const { findAirport, stationElevFt } = require("../lib/airports.js");
+const { ask, late, lateArea } = require("../lib/wxcore.js");
 const UPSTREAM = {
   metar: "https://aviationweather.gov/api/data/metar",
   airport: "https://aviationweather.gov/api/data/airport",
@@ -24,49 +25,31 @@ exports.handler = async (event) => {
   const url = ids
     ? `${base}?ids=${encodeURIComponent(apt ? apt.metarId : ids.toUpperCase())}&format=json`
     : `${base}?bbox=${box.join(",")}&format=json`;
-  // The weather service drops or stalls the odd call, so try twice before giving up.
-  let detail = "";
-  for (const ms of [5000, 2000]) {
-    try {
-      const r = await fetch(url, {
-        headers: { "User-Agent": "densityalt.com weather proxy (+https://densityalt.com)" },
-        signal: AbortSignal.timeout(ms),
-      });
-      if (r.ok) {
-        return {
-          statusCode: r.status,
-          headers: {
-            "content-type": "application/json; charset=utf-8",
-            "cache-control": "public, max-age=120, s-maxage=300",
-            "access-control-allow-origin": "*",
-          },
-          body: fixElevations(await r.text()),
-        };
-      }
-      detail = "HTTP " + r.status;
-      // Asked to slow down: trying again, here or in the browser, would only make it worse.
-      if (r.status === 429) return json(503, { error: "weather service is rate limiting", detail });
-      if (r.status === 400) break;
-    } catch (e) {
-      detail = String(e);
-    }
+  const { list, sure, status, detail } = await ask(url, { ms: 7000, again: q.src === "airport" ? undefined : ids ? late : lateArea });
+  if (!list) {
+    // Never let the CDN keep a failure: the next lookup should get a fresh try.
+    // Asked to slow down (429) is passed on as 503, so the browser doesn't ask again either.
+    return status === 429 ? json(503, { error: "weather service is rate limiting", detail }) : json(502, { error: "upstream weather fetch failed", detail });
   }
-  // Never let the CDN keep a failure: the next lookup should get a fresh try.
-  return json(502, { error: "upstream weather fetch failed", detail });
+  return {
+    statusCode: list.length ? 200 : 204,
+    headers: {
+      "content-type": "application/json; charset=utf-8",
+      // an old answer that couldn't be confirmed is only kept for a moment
+      "cache-control": sure ? "public, max-age=120, s-maxage=300" : "public, max-age=0, s-maxage=20",
+      "access-control-allow-origin": "*",
+    },
+    body: list.length ? JSON.stringify(fixElevations(list)) : "",
+  };
 };
 
 // Same records, with each elevation taken from our airport list where it has one, and impossible ones removed.
-function fixElevations(text) {
-  try {
-    const list = JSON.parse(text);
-    for (const m of list) {
-      const ft = stationElevFt(m);
-      m.elev = ft != null ? ft / 3.28084 : null;
-    }
-    return JSON.stringify(list);
-  } catch (e) {
-    return text;
+function fixElevations(list) {
+  for (const m of list) {
+    const ft = stationElevFt(m);
+    m.elev = ft != null ? ft / 3.28084 : null;
   }
+  return list;
 }
 
 function parseBox(s) {
