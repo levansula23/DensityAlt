@@ -120,6 +120,13 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
 .faq-item[open] summary::after{content:'−'}
 .faq-item p{margin:0 0 16px;color:#d3dae7}
 .more{margin-bottom:14px} .more + .more{margin-top:-14px} .more summary{font-weight:400;color:var(--accent)}
+.tools{margin-top:34px} .tools h2{font-size:18px;margin:0} .tools a.chip{text-decoration:none}
+main > .tools:last-child{margin-top:46px;padding-top:20px;border-top:1px solid var(--panel-brd)} .related + .tools:last-child{margin-top:12px;padding-top:0;border-top:0}
+.sky-link{display:flex;align-items:center;min-height:110px;margin:26px 0 0;border:1px solid var(--panel-brd);border-radius:16px;overflow:hidden;color:#e6eefb;text-decoration:none;background:linear-gradient(65deg,#4f8fd6 -12%,#17428a 32%,#0a1c4a 64%,#03050d)}
+.sky-link:hover{border-color:var(--accent)}
+.sky-link svg{order:2;flex:0 0 220px;height:110px;margin-left:auto}
+.sky-link span{padding:16px 0 16px 20px;font-size:16px;line-height:1.45}
+.sky-link b{display:block;font-size:19px;color:#fff}
 .related{margin:46px 0 0;padding-top:18px;border-top:1px solid var(--panel-brd);color:var(--ink-dim)}
 .list{list-style:none;padding:0;margin:0 0 10px}
 .list li{margin:0;border-bottom:1px solid rgba(255,255,255,.08)}
@@ -143,7 +150,8 @@ footer{border-top:1px solid var(--panel-brd)}
 .foot a:hover{color:var(--ink);text-decoration:underline}
 
 @media(max-width:560px){
-  .navin{padding:0 14px;height:54px} .nl{padding:12px 8px;font-size:14.5px} .nl:last-child{margin-right:-8px} .nl.home{display:none}
+  .navin{padding:10px 14px 2px;height:auto;flex-wrap:wrap;justify-content:space-between;gap:0} .brand{flex:1 0 100%} .nl{padding:12px 0;font-size:15px} .nl:last-child{margin-right:0} .nl.home{display:none}
+  .sky-link svg{flex-basis:120px} .sky-link span{padding-left:16px}
   .wrap{padding:26px 14px 44px} .lede{font-size:17px;margin-bottom:20px} h2{font-size:21px;margin-top:38px}
   .rd-tool{padding:16px;border-radius:16px}
   .da-grid{grid-template-columns:1fr 1fr;gap:10px} .da-grid + .da-grid{margin-top:12px} .da-grid.one{grid-template-columns:1fr}
@@ -152,13 +160,13 @@ footer{border-top:1px solid var(--panel-brd)}
   .reftable{font-size:14px} .reftable th{font-size:13px;padding-right:8px} .reftable td{padding-right:8px}
   .foot{padding:20px 14px 36px}
 }
-@media(max-width:380px){ .navin{padding:0 12px} .brand{font-size:16px;gap:7px} .nl{font-size:14px;padding:12px 5px} .nl:last-child{margin-right:-5px} .da-grid.three .in{padding:0 7px} }
-@media(max-width:340px){ .brand span{display:none} .lookup{padding:0 14px} .da-grid.three{grid-template-columns:1fr 1fr} }
+@media(max-width:380px){ .nl{font-size:14px} .da-grid.three .in{padding:0 7px} }
+@media(max-width:340px){ .nl{font-size:13px} .lookup{padding:0 14px} .da-grid.three{grid-template-columns:1fr 1fr} }
 
 /* ---- atmosphere explorer ---- */
 .lab{display:grid;grid-template-columns:250px 1fr;gap:20px}
 .lab > *{min-width:0}
-.column{border:1px solid var(--panel-brd);border-radius:16px;overflow:hidden;background:#000}
+.column{align-self:start;border:1px solid var(--panel-brd);border-radius:16px;overflow:hidden;background:#000}
 #sky{display:block;width:100%;height:540px;cursor:ns-resize;touch-action:pan-y}
 .panelstack{display:flex;flex-direction:column;gap:16px}
 .controls{background:var(--card);border:1px solid var(--panel-brd);border-radius:16px;padding:18px}
@@ -175,11 +183,14 @@ footer{border-top:1px solid var(--panel-brd)}
 .spo2 .big{font-size:46px;font-weight:700;line-height:1.1;margin-top:4px;font-variant-numeric:tabular-nums}
 .spo2 .big small{font-size:18px}
 .spo2 .feel{font-size:13px;line-height:1.35;color:var(--ink-dim);margin-top:4px}
+.strip{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:12px} .strip .box{height:170px;margin-top:10px}
+#geoExplore{color:var(--accent);border-color:rgba(109,179,255,.5)}
 .warn-row{display:flex;gap:10px;flex-wrap:wrap}
 .flag{font-size:14px;line-height:1.4;padding:9px 13px;border-radius:11px;background:rgba(255,255,255,.05)}
 .flag.ok{color:var(--good)} .flag.warn{color:var(--warn)} .flag.bad{color:var(--bad)} .flag.crit{color:var(--crit)}
 .flag .tuc{font-weight:700}
 @media(max-width:800px){ .lab{grid-template-columns:1fr} #sky{height:380px} }
+@media(max-width:560px){ .strip{grid-template-columns:1fr} }
 @media(max-width:560px){ .grid{grid-template-columns:1fr 1fr} }
 
 /* ---- Windows high contrast: keep the pictures and show where the buttons and the focus are ---- */

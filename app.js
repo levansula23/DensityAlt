@@ -3,6 +3,7 @@
 const G=9.80665, M=0.0289644, R=8.31432, L=0.0065;
 const T0=288.15, P0=101325, RHO0=1.225;
 const FT_PER_M=3.28084, PA_PER_INHG=3386.389, MMHG_PER_PA=0.00750062;
+const KB=1.380649e-23, N0=P0/(KB*T0); // Boltzmann constant, air molecules per cubic meter at sea level
 const FIO2=0.2095, PH2O=47, RQ=0.8;
 const MAX_ALT=65000;
 const CABIN_MAX=60000;
@@ -64,8 +65,8 @@ const c2f=c=>+(c*9/5+32).toFixed(1), f2c=f=>+((f-32)*5/9).toFixed(1);
 const commaInt=s=>{const n=parseFloat(String(s).replace(/,/g,''));return isNaN(n)?0:n;};
 
 const $=id=>document.getElementById(id);
-let slider,sky,pcChart,kChart,xChart;
-let skc,pcc,kc,xc;
+let slider,sky,air,curve,pcChart,kChart,xChart;
+let skc,ac,cc,pcc,kc,xc;
 
 // Dragging on a picture. A finger has to start on its handle (cv.handle, set when it is drawn), so a swipe anywhere else
 // scrolls the page. A mouse can start anywhere, and a tap or click jumps there.
@@ -79,7 +80,7 @@ function draggable(cv,set){
 }
 function fit(cv,ctx){const r=cv.getBoundingClientRect();const d=window.devicePixelRatio||1;
   cv.width=r.width*d;cv.height=r.height*d;ctx.setTransform(d,0,0,d,0,0);return {w:r.width,h:r.height};}
-let pcDim,skyDim,kDim,xDim;
+let pcDim,skyDim,airDim,curveDim,kDim,xDim;
 const SANS="-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif";
 let kTempUnit='C';
 
@@ -106,7 +107,7 @@ function update(a){
   const h=alt/FT_PER_M;
   const {T,P,rho}=isa(h);
   const pHpa=P/100, pInHg=P/PA_PER_INHG, pMm=P*MMHG_PER_PA, tC=T-273.15;
-  const {sat,satTxt}=bodyO2(alt,pMm), satR=Math.round(sat);
+  const {pao2,sat,satTxt,pao2Txt}=bodyO2(alt,pMm), satR=Math.round(sat), po2=FIO2*pMm, mol=P/(KB*T), e10=Math.floor(Math.log10(mol));
 
   $('altFt').textContent=fmt(alt);
   $('altM').textContent=fmt(h)+' m';
@@ -125,6 +126,14 @@ function update(a){
   $('tF').textContent=minus(Math.round(tC*9/5+32));
   $('tBar').style.width=Math.max(2,Math.min(100,(tC+60)/75*100))+'%';
 
+  $('po2').textContent=Math.round(po2);
+  $('po2Bar').style.width=(P/P0*100)+'%';
+  $('pao2').innerHTML=pao2Txt;
+  $('pao2Bar').style.width=Math.min(100,pao2)+'%';
+
+  $('molDensity').innerHTML=(mol/10**e10).toFixed(2)+' × 10<sup>'+e10+'</sup>';
+  $('molPct').textContent=Math.round(mol/N0*100)+'%';
+
   const se=$('spo2'); se.innerHTML=satTxt+'<small>%</small>';
   se.style.color=satColor(satR);
   $('feel').textContent=feelText(satR);
@@ -132,6 +141,48 @@ function update(a){
 
   renderFlags(sat);
   drawSky();
+  drawCurve(pao2,sat);
+  if(STILL.matches) drawAir();
+}
+
+// Air molecules: fewer dots in thinner air. They drift, unless the visitor asked for less motion.
+const STILL=matchMedia('(prefers-reduced-motion: reduce)'); const parts=[];
+function drawAir(){
+  const {w,h}=airDim, n=Math.max(4,Math.round(170*isa(alt/FT_PER_M).rho/RHO0)), still=STILL.matches;
+  while(parts.length<n) parts.push({x:Math.random()*w,y:Math.random()*h,vx:Math.random()-.5,vy:Math.random()-.5});
+  ac.clearRect(0,0,w,h); ac.fillStyle='rgba(143,208,255,.85)';
+  for(const p of parts.slice(0,n)){
+    if(!still){ p.x+=p.vx; p.y+=p.vy; }
+    if(p.x<2||p.x>w-2) p.vx*=-1; if(p.y<2||p.y>h-2) p.vy*=-1;
+    p.x=Math.max(2,Math.min(w-2,p.x)); p.y=Math.max(2,Math.min(h-2,p.y));
+    ac.beginPath(); ac.arc(p.x,p.y,2.1,0,7); ac.fill();
+  }
+  if(!still) requestAnimationFrame(drawAir);
+}
+
+// Blood oxygen against oxygen pressure in the lungs, with a dot for this altitude.
+function drawCurve(pao2,sat){
+  const {w,h}=curveDim, L=36, B=24, top=8, X=v=>L+v/120*(w-L-8), Y=s=>h-B-s/100*(h-B-top);
+  cc.clearRect(0,0,w,h); cc.font='11px '+SANS; cc.textBaseline='middle'; cc.lineWidth=1;
+  for(let s=0;s<=100;s+=25){ cc.strokeStyle='rgba(255,255,255,.08)'; cc.beginPath(); cc.moveTo(L,Y(s)); cc.lineTo(w-8,Y(s)); cc.stroke(); cc.fillStyle='#a3aec2'; cc.textAlign='right'; cc.fillText(s+'%',L-6,Y(s)); }
+  cc.textAlign='center'; for(const v of [0,30,60]) cc.fillText(v,X(v),h-9);
+  cc.textAlign='right'; cc.fillText('mmHg in your lungs',w-8,h-9);
+  cc.strokeStyle='#8fd0ff'; cc.lineWidth=2.5; cc.beginPath(); for(let v=0;v<=120;v++) cc.lineTo(X(v),Y(spo2(v))); cc.stroke();
+  const x=X(Math.min(pao2,120)), y=Y(sat);
+  cc.strokeStyle='rgba(255,255,255,.3)'; cc.lineWidth=1; cc.setLineDash([3,3]); cc.beginPath(); cc.moveTo(x,h-B); cc.lineTo(x,y); cc.lineTo(L,y); cc.stroke(); cc.setLineDash([]);
+  cc.fillStyle=satColor(Math.round(sat)); cc.beginPath(); cc.arc(x,y,6,0,7); cc.fill();
+}
+
+function useMyElevation(){
+  const b=$('geoExplore'), say=t=>{ b.textContent=t; if(t!=='Locating…') setTimeout(()=>{ b.textContent='My elevation'; },2600); };
+  if(!navigator.geolocation){ say('Location isn’t available'); return; }
+  say('Locating…');
+  navigator.geolocation.getCurrentPosition(async pos=>{
+    let m=null;
+    try{ const r=await fetchT('https://api.open-meteo.com/v1/elevation?latitude='+pos.coords.latitude.toFixed(4)+'&longitude='+pos.coords.longitude.toFixed(4),6000); m=r.ok?JSON.parse(r.text).elevation[0]:null; }catch(e){}
+    if(m==null){ say('Couldn’t get it, try again'); return; }
+    b.textContent='My elevation'; update(Math.round(m*FT_PER_M));
+  },()=>say('Location is off'),{timeout:8000,maximumAge:600000});
 }
 
 function renderFlags(sat){
@@ -794,12 +845,15 @@ function setupCross(){
 
 function setupExplorer(){
   sky=$('sky'); if(!sky) return false;
-  skc=sky.getContext('2d'); skyDim=fit(sky,skc);
+  air=$('air'); curve=$('curve');
+  skc=sky.getContext('2d'); skyDim=fit(sky,skc); ac=air.getContext('2d'); airDim=fit(air,ac); cc=curve.getContext('2d'); curveDim=fit(curve,cc);
   slider=$('slider');
   slider.addEventListener('input',e=>update(+e.target.value));
   document.querySelectorAll('.chip[data-alt]').forEach(c=>c.addEventListener('click',()=>update(+c.dataset.alt)));
   draggable(sky,e=>update(skyToAlt(e.clientY)));
+  $('geoExplore').addEventListener('click',useMyElevation);
   update(8000);
+  if(!STILL.matches) drawAir();
   return true;
 }
 
@@ -1076,7 +1130,7 @@ setupTAS();
 setupPV();
 
 window.addEventListener('resize',()=>{
-  if(hasExplorer){skyDim=fit(sky,skc);stars=null;update(alt);}
+  if(hasExplorer){skyDim=fit(sky,skc);stars=null;airDim=fit(air,ac);curveDim=fit(curve,cc);update(alt);}
   if(hasPC){pcDim=fit(pcChart,pcc);calcPC();}
   if(hasKoch){kDim=fit(kChart,kc);calcKoch();}
   if(hasCross){xDim=fit(xChart,xc);calcCross();}

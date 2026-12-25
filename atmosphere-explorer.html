@@ -22,8 +22,9 @@
 <nav class="topnav" aria-label="Main"><div class="navin">
   <a class="brand" href="/" aria-label="DensityAlt home"><img src="/favicon.svg" alt="" width="24" height="24"><span>DensityAlt</span></a>
   <a class="nl home" href="/">Density altitude</a>
+  <a class="nl" href="/atmosphere-explorer" aria-current="page"><span aria-hidden="true">✨ </span>Explorer</a>
   <a class="nl" href="/hot-and-high">Hot &amp; high</a>
-  <a class="nl" href="/calculators" aria-current="page">Calculators</a>
+  <a class="nl" href="/calculators">All calculators</a>
   <a class="nl" href="/learn/">Learn</a>
 </div></nav>
 
@@ -36,15 +37,21 @@
 <div class="controls">
 <div class="alt-readout"><span id="altFt">8,000</span> ft <small id="altM">2,438&nbsp;m</small></div>
 <input id="slider" type="range" min="0" max="65000" step="100" value="8000" aria-label="Altitude in feet">
-<div class="presets"><button class="chip" type="button" data-alt="5280">Denver</button><button class="chip" type="button" data-alt="8000">Airliner cabin</button><button class="chip" type="button" data-alt="29032">Everest</button><button class="chip" type="button" data-alt="38000">Airliner cruise</button><button class="chip" type="button" data-alt="63000">Armstrong limit</button></div>
+<div class="presets"><button class="chip" type="button" data-alt="0">Sea level</button><button class="chip" type="button" data-alt="5280">Denver</button><button class="chip" type="button" data-alt="8000">Airliner cabin</button><button class="chip" type="button" data-alt="12500">FAA oxygen line</button><button class="chip" type="button" data-alt="26000">Death zone</button><button class="chip" type="button" data-alt="29032">Everest</button><button class="chip" type="button" data-alt="38000">Airliner cruise</button><button class="chip" type="button" data-alt="60000">Concorde cruise</button><button class="chip" type="button" data-alt="63000">Armstrong limit</button><button id="geoExplore" class="chip" type="button">My elevation</button></div>
 </div>
-<div class="grid" style="grid-template-columns:1fr 1fr">
+<div class="grid">
 <div class="card"><span class="lbl">Air pressure</span><div class="val"><span id="pHpa">753</span> <small>hPa</small></div><div class="bar"><i id="pBar"></i></div><div class="pct"><span id="pInHg">22.22</span> inHg, <span id="pPct">74%</span> of sea level</div></div>
 <div class="card"><span class="lbl">Air density</span><div class="val"><span id="rho">0.96</span> <small>kg/m³</small></div><div class="bar"><i id="rhoBar"></i></div><div class="pct"><span id="rhoPct">79%</span> of sea level</div></div>
 <div class="card"><span class="lbl">Temperature, standard day</span><div class="val"><span id="tC">−1</span> <small>°C</small></div><div class="bar"><i id="tBar"></i></div><div class="pct"><span id="tF">30</span> °F</div></div>
+<div class="card"><span class="lbl">Oxygen pressure in the air</span><div class="val"><span id="po2">118</span> <small>mmHg</small></div><div class="bar"><i id="po2Bar"></i></div><div class="pct">159 at sea level</div></div>
+<div class="card"><span class="lbl">Oxygen pressure in your lungs</span><div class="val"><span id="pao2">58</span> <small>mmHg</small></div><div class="bar"><i id="pao2Bar"></i></div><div class="pct">about 100 at sea level</div></div>
 <div class="spo2"><span class="lbl">Blood oxygen (SpO₂)</span><div class="big" id="spo2">90<small>%</small></div><div class="feel" id="feel"></div></div>
 </div>
 <div class="warn-row" id="flags"></div>
+</div>
+<div class="strip">
+<div class="card"><span class="lbl">Air molecules</span><canvas id="air" class="box" aria-hidden="true"></canvas><div class="pct"><span id="molDensity">2.00 × 10<sup>25</sup></span> per cubic meter, <span id="molPct">79%</span> of sea level</div></div>
+<div class="card"><span class="lbl">How much oxygen your blood holds</span><canvas id="curve" class="box" role="img" aria-label="Curve of blood oxygen against oxygen pressure in the lungs: nearly flat at first, then steep"></canvas><div class="pct">Nearly flat at first, then it falls fast.</div></div>
 </div>
 </section>
 <p class="fine" style="margin-top:18px">Educational only. Always use your POH and official weather.</p>
@@ -54,7 +61,12 @@
 <p>The Armstrong limit, about 62,000 to 63,000&nbsp;ft, is where water boils at body temperature.</p>
 <p class="fine">Blood oxygen is a model estimate for a healthy adult at rest who isn’t acclimatized. It stops at 30,000&nbsp;ft, and shows as below 20% above that.</p>
 
-<p class="related">Related: <a href="/oxygen-at-altitude-calculator">Oxygen at altitude</a> · <a href="/cabin-altitude-calculator">Cabin altitude</a> · <a href="/learn/faa-oxygen-requirements">FAA oxygen rules</a></p>
+<p class="related">Related: <a href="/learn/faa-oxygen-requirements">FAA oxygen rules</a></p>
+
+<nav class="tools" aria-labelledby="tools">
+<h2 id="tools">All calculators</h2>
+<div class="presets"><a class="chip" href="/">Density altitude</a><a class="chip" href="/pressure-altitude-calculator">Pressure altitude</a><a class="chip" href="/takeoff-landing-distance">Takeoff distance</a><a class="chip" href="/crosswind-calculator">Crosswind</a><a class="chip" href="/true-airspeed-calculator">True airspeed</a><a class="chip" href="/horsepower-at-altitude">Horsepower</a><a class="chip" href="/power-curve">Power curve</a><a class="chip" href="/cloud-base-calculator">Cloud base</a><a class="chip" href="/freezing-level-calculator">Freezing level</a><a class="chip" href="/isa-deviation-calculator">ISA deviation</a><a class="chip" href="/oxygen-at-altitude-calculator">Oxygen</a><a class="chip" href="/cabin-altitude-calculator">Cabin altitude</a><a class="chip" href="/pivotal-altitude-calculator">Pivotal altitude</a></div>
+</nav>
 </main>
 
 <footer><div class="foot">
