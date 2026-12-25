@@ -52,7 +52,7 @@ The **"DensityAlt" name, logo, favicon, and Open Graph image are not covered by 
 
 ## Data
 
-- **Airports** (`netlify/lib/airports.json`): FAA airport data (NASR, 24 December 2026 cycle) for US fields; [OurAirports](https://ourairports.com/data/) (public domain) elsewhere, with about 50 major airports checked against national AIPs.
+- **Airports** (`netlify/lib/airports.json`): FAA airport data (NASR, 24 December 2026 cycle) for US fields; [OurAirports](https://ourairports.com/data/) (public domain) elsewhere, every elevation checked against a terrain model and nearly 60 major airports against national AIPs.
 - **Weather**: METARs from [aviationweather.gov](https://aviationweather.gov/data/api/); [Open-Meteo](https://open-meteo.com/) where no current METAR is within 25 nm.
 
 ## References

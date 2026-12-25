@@ -362,7 +362,7 @@ function wxSourceNote(w){
 function icaoFor(id){ return /^[A-Z0-9]{3}$/.test(id) && AIRPORTS[id]==null ? 'K'+id : id; }
 const airportCode=el=>el.value.toUpperCase().replace(/[^A-Z0-9]/g,'');
 function noDataText(typed,unknown){
-  return unknown ? 'No airport found with the code '+typed+'. US airports work by ICAO or FAA ID (KLXV, 1V8); elsewhere, use the 4-letter ICAO code (EGLL). Or enter the values manually.'
+  return unknown ? 'We have no airport data for '+typed+'. US airports work by ICAO or FAA ID (KLXV, 1V8); elsewhere, use the 4-letter ICAO code (EGLL). Or enter the values manually.'
     : 'Couldn’t reach live data for '+typed+'. '+(HOSTED?'The weather service isn’t answering right now, so try again in a minute or enter the values manually.':'Live data needs the hosted site. Enter the values manually.');
 }
 

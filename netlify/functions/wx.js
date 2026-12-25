@@ -1,4 +1,4 @@
-const { findAirport } = require("../lib/airports.js");
+const { findAirport, stationElevFt } = require("../lib/airports.js");
 const UPSTREAM = {
   metar: "https://aviationweather.gov/api/data/metar",
   airport: "https://aviationweather.gov/api/data/airport",
@@ -40,7 +40,7 @@ exports.handler = async (event) => {
             "cache-control": "public, max-age=120, s-maxage=300",
             "access-control-allow-origin": "*",
           },
-          body: await r.text(),
+          body: fixElevations(await r.text()),
         };
       }
       detail = "HTTP " + r.status;
@@ -52,6 +52,20 @@ exports.handler = async (event) => {
   // Never let the CDN keep a failure: the next lookup should get a fresh try.
   return json(502, { error: "upstream weather fetch failed", detail });
 };
+
+// Same records, with each elevation taken from our airport list where it has one, and impossible ones removed.
+function fixElevations(text) {
+  try {
+    const list = JSON.parse(text);
+    for (const m of list) {
+      const ft = stationElevFt(m);
+      m.elev = ft != null ? ft / 3.28084 : null;
+    }
+    return JSON.stringify(list);
+  } catch (e) {
+    return text;
+  }
+}
 
 function parseBox(s) {
   const v = String(s || "").split(",").map(Number);

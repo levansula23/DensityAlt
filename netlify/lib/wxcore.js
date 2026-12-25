@@ -5,7 +5,7 @@
 const AWC = "https://aviationweather.gov/api/data";
 const UA = { "User-Agent": "densityalt.com (+https://densityalt.com)" };
 const FT_PER_M = 3.28084, HPA_TO_INHG = 0.02953, NEAR_NM = 25, LAPSE_C_PER_FT = 0.00198, STALE_S = 3 * 3600;
-const { findAirport } = require("./airports.js");
+const { findAirport, stationElevFt } = require("./airports.js");
 
 // null = the call failed and is worth retrying; [] = the service answered and has nothing for this request (204).
 async function getJSON(url, ms = 6000) {
@@ -141,11 +141,11 @@ async function stationWx(icao) {
     const apt = (apts || [])[0];
     if (apt) {
       if (!name && apt.name) name = tidyName(apt.name.replace(/\b\w+/g, (w) => w[0] + w.slice(1).toLowerCase()));
-      if (elevFt == null && apt.elev != null) elevFt = apt.elev * FT_PER_M;
+      if (elevFt == null) elevFt = stationElevFt(apt);
       if (lat == null) { lat = apt.lat; lon = apt.lon; }
     }
   }
-  if (elevFt == null && own && own.elev != null) elevFt = own.elev * FT_PER_M;
+  if (elevFt == null && own) elevFt = stationElevFt(own);
   if (elevFt == null || lat == null) return metars && apts ? null : { unavailable: true };
   if (fresh(own) && own.temp != null && own.altim != null) {
     return finish({ icao, name, elevFt, lat, lon, tempC: own.temp, altInHg: own.altim * HPA_TO_INHG, obsTime: own.obsTime, source: "metar", sourceId: icao, rawOb: own.rawOb });
@@ -153,7 +153,7 @@ async function stationWx(icao) {
   // if this field's own call failed, let the area search pick its report up
   const near = await nearestMetar(lat, lon, metars ? metarId : null);
   if (near && near.m.temp != null) {
-    const sElevFt = near.m.elev != null ? near.m.elev * FT_PER_M : elevFt;
+    const s = stationElevFt(near.m), sElevFt = s != null ? s : elevFt;
     const dh = sElevFt - elevFt;
     const tempC = near.m.temp + (Math.abs(dh) >= 500 ? dh * LAPSE_C_PER_FT : 0);
     return finish({ icao, name, elevFt, lat, lon, tempC, altInHg: near.m.altim * HPA_TO_INHG, obsTime: near.m.obsTime, source: "nearby", sourceId: near.m.icaoId, sourceNm: Math.max(1, Math.round(near.nm)) });
