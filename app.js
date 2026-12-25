@@ -350,7 +350,7 @@ function wxSourceNote(w){
   const parts=[];
   for(const s in by){ const f=by[s].join(' &amp; ');
     parts.push(s==='model' ? f+' from a weather model ('+(w.feedDown?'the METAR feed didn’t answer':'no current METAR within '+NEAR_NM+' nm')+')'
-      : f+' from nearest METAR <strong>'+s+'</strong>'+(w.met.name?' · '+w.met.name:'')+', '+Math.max(1,Math.round(w.met.nm))+' nm away, '+obsText(w.met.obsTime)); }
+      : f+' from nearest METAR <strong>'+s+'</strong>'+(w.met.name?' · '+esc(w.met.name):'')+', '+Math.max(1,Math.round(w.met.nm))+' nm away, '+obsText(w.met.obsTime)); }
   let s=parts.length?' '+parts.join('; ').replace(/^./,c=>c.toUpperCase())+'.':'';
   if(w.tempAdjusted) s+=' '+w.met.id+' reports '+Math.round(w.met.tempC)+'°C at '+fmt(w.met.elevFt)+' ft — adjusted to this elevation.';
   if(w.from.altimeter==='model') s+=' Model altimeter is an estimate: pressure altitude typically ±200 ft, more at very high fields.';
@@ -360,6 +360,7 @@ function wxSourceNote(w){
 // The weather service only takes ICAO codes; a bare 3-character US identifier (DEN, L35) is the K-prefixed one.
 // The server also tries it as an FAA id, so K1V8 finds 1V8 and KANC finds PANC.
 function icaoFor(id){ return /^[A-Z0-9]{3}$/.test(id) && AIRPORTS[id]==null ? 'K'+id : id; }
+const esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
 const airportCode=el=>el.value.toUpperCase().replace(/[^A-Z0-9]/g,'');
 function noDataText(typed,unknown){
   return unknown ? 'We have no airport data for '+typed+'. US airports work by ICAO or FAA ID (KLXV, 1V8); elsewhere, use the 4-letter ICAO code (EGLL). Or enter the values manually.'
@@ -394,17 +395,17 @@ async function wxFetchStation(raw){
   if(elevFt==null && stnElevFt!=null){ elevFt=stnElevFt; elevNote=' Elevation is the weather station’s, which can differ from the field’s.'; }
 
   // caution: the numbers aren't this field's own current report, so the status line isn't shown as a plain OK
-  let note='', caution=false, seen=obsTime;
+  let note='', caution=false, seen=obsTime, feedDown=false;
   if(tempC!=null || altInHg!=null) note=' METAR '+obsText(obsTime)+'.';
   if(oldObs){ note=' '+id+'’s own last report is '+ageText(obsAgeS(oldObs))+' old, so it isn’t used.'; caution=true; }
   if((tempC==null || altInHg==null) && lat!=null && lon!=null){
     // if this field's own call failed, let the area search pick its report up
     const w=await nearbyWx(lat,lon,elevFt,tempC,altInHg,mets?(m?id:raw):null);
-    tempC=w.tempC; altInHg=w.altInHg; note+=wxSourceNote(w); caution=caution||w.from.altimeter==='model'; seen=w.obsTime;
+    tempC=w.tempC; altInHg=w.altInHg; note+=wxSourceNote(w); caution=caution||w.from.altimeter==='model'; seen=obsTime||w.obsTime; feedDown=w.feedDown;
   }
   note+=elevNote;
 
-  return {id,elevFt,tempC,altInHg,name,note,caution,obsTime:seen,unknown:!!(mets && apts && !m && !a && elevFt==null)};
+  return {id,elevFt,tempC,altInHg,name,note,caution,feedDown,obsTime:seen,unknown:!!(mets && apts && !m && !a && elevFt==null)};
 }
 
 // ---- Live lookup, shared by the density altitude and pressure altitude calculators ----
@@ -457,7 +458,7 @@ async function lookupAirport(){
     if(airportCode(el)===typed) el.value=el.dataset.done=w.id;
     if(wxTool===DA_TOOL && HOSTED && history.replaceState){ const u=new URL(location.href); u.searchParams.set('icao',w.id); history.replaceState(null,'',u); }
   }
-  wxShow(w,'<strong>'+w.id+'</strong>'+(w.name?' · '+w.name:''),()=>wxFetchStation(raw),noDataText(typed,w.unknown));
+  wxShow(w,'<strong>'+esc(w.id)+'</strong>'+(w.name?' · '+esc(w.name):''),()=>wxFetchStation(raw),noDataText(typed,w.unknown));
 }
 
 function useMyLocation(){
@@ -483,11 +484,13 @@ function useMyLocation(){
 async function wxRefresh(){
   const L=wxLive; if(!L || document.hidden || Date.now()-L.t<WX_REFRESH_MS) return;
   L.t=Date.now();
+  const old=obsAgeS(L.obs)>METAR_MAX_AGE_S; if(old) wxPending(true); // back after hours away: don't show the old numbers as current
   const w=await L.ask();
   if(wxLive!==L) return; // a new lookup or an edit came first
   const have={ elevation:w.elevFt, temp:w.tempC, altimeter:w.altInHg };
-  if(wxTool.needs.every(k=>have[k]!=null)) wxShow(w,L.place,L.ask,'');
-  else if(obsAgeS(L.obs)>METAR_MAX_AGE_S){ wxPending(true); wxStatus('err','These numbers are more than 3 hours old and the weather service isn’t answering. Look the airport up again in a minute.'); }
+  // while the METAR feed is down, a recent report still beats a model estimate
+  if(wxTool.needs.every(k=>have[k]!=null) && (old || !w.feedDown)) wxShow(w,L.place,L.ask,'');
+  else if(old){ wxStatus('err','These numbers are more than 3 hours old and the weather service isn’t answering. Look the airport up again in a minute.'); }
 }
 
 function setupWx(T){
