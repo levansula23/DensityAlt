@@ -4,285 +4,231 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="index, follow, max-image-preview:large">
-<meta name="theme-color" content="#05070f">
+<meta name="theme-color" content="#070b16">
 <title>Region of Reversed Command, Explained Simply</title>
 <meta name="description" content="The region of reversed command is the speed range where flying slower takes more power. What the back side of the power curve means and how to escape it.">
 <link rel="canonical" href="https://densityalt.com/learn/region-of-reversed-command">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-<meta property="og:type" content="website">
+<meta property="og:type" content="article">
 <meta property="og:site_name" content="DensityAlt">
 <meta property="og:url" content="https://densityalt.com/learn/region-of-reversed-command">
 <meta property="og:title" content="Region of Reversed Command, Explained Simply">
-<meta property="og:description" content="Why flying slower can take more power: the back side of the power curve, where the region really sits in a trainer, and how to fly out of it.">
+<meta property="og:description" content="The region of reversed command is the speed range where flying slower takes more power. What the back side of the power curve means and how to escape it.">
 <meta property="og:image" content="https://densityalt.com/og-image.png">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Region of Reversed Command, Explained Simply">
-<meta name="twitter:description" content="Why flying slower can take more power: the back side of the power curve, where the region really sits in a trainer, and how to fly out of it.">
-<meta name="twitter:image" content="https://densityalt.com/og-image.png">
 <link rel="stylesheet" href="/styles.css">
+<style>
+.drag .n{display:none}
+@media(max-width:560px){.drag .w{display:none} .drag .n{display:block}}
+</style>
 </head>
 <body>
-<nav class="topnav"><div class="navin">
-  <a class="brand" href="/" style="text-decoration:none"><img src="/favicon.svg" alt=""><b>DensityAlt</b></a>
-  <div class="navlinks">
-    <a class="nl" href="/atmosphere-explorer">Explorer</a>
-    <a class="nl" href="/">Density Altitude</a>
-    <a class="nl" href="/hot-and-high">Hot &amp; High</a>
-    <div class="nl-drop">
-      <button type="button" class="nl-trigger" aria-haspopup="true">Calculators<span class="caret" aria-hidden="true"></span></button>
-      <div class="nl-menu">
-        <a class="nl" href="/pressure-altitude-calculator">Pressure Altitude</a>
-        <a class="nl" href="/true-airspeed-calculator">True Airspeed</a>
-        <a class="nl" href="/crosswind-calculator">Crosswind</a>
-        <a class="nl" href="/takeoff-landing-distance">Takeoff &amp; Landing</a>
-        <a class="nl" href="/cloud-base-calculator">Cloud Base</a>
-        <a class="nl" href="/freezing-level-calculator">Freezing Level</a>
-        <a class="nl" href="/isa-deviation-calculator">ISA Deviation</a>
-        <a class="nl" href="/oxygen-at-altitude-calculator">Oxygen at Altitude</a>
-        <a class="nl" href="/pivotal-altitude-calculator">Pivotal Altitude</a>
-        <a class="nl" href="/horsepower-at-altitude">Horsepower</a>
-        <a class="nl" href="/power-curve">Power Curve</a>
-        <a class="nl" href="/cabin-altitude-calculator">Cabin Altitude</a>
-      </div>
-    </div>
-    <a class="nl" href="/learn/">Learn</a>
-    <a class="nl" href="/#about">About</a>
-  </div>
-  <a class="nav-gh" href="https://github.com/levansula23/DensityAlt" target="_blank" rel="noopener" aria-label="DensityAlt source code on GitHub" title="Open source — view the code on GitHub"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+<nav class="topnav" aria-label="Main"><div class="navin">
+  <a class="brand" href="/" aria-label="DensityAlt home"><img src="/favicon.svg" alt="" width="24" height="24"><span>DensityAlt</span></a>
+  <a class="nl home" href="/">Density altitude</a>
+  <a class="nl" href="/hot-and-high">Hot &amp; high</a>
+  <a class="nl" href="/calculators">Calculators</a>
+  <a class="nl" href="/learn/" aria-current="page">Learn</a>
 </div></nav>
 
-<div id="disclaimerBar" class="disclaimer-bar" hidden>
-  <span><strong>Educational estimates only.</strong> DensityAlt is not for flight planning, dispatch, or medical use — always use your POH and official sources.</span>
-  <button id="disclaimerOk" type="button">Got it</button>
-</div>
+<main class="wrap">
+<h1>The Region of Reversed Command</h1>
+<p class="lede">Also called the back side of the power curve.</p>
+<p class="meta">By Levan Sulakvelidze, instrument-rated private pilot. Updated December 2026.</p>
+<p>The region of reversed command is the range of speeds where flying slower takes <b>more</b> power to hold altitude, not less. On this “back side” of the power curve, the familiar relationship runs backwards: you must control airspeed with pitch and altitude with power.</p>
 
-<div class="wrap">
+<figure class="drag" role="img" aria-label="Power needed against airspeed. Induced drag falls as speed rises and parasite drag grows. Their total is U-shaped. Left of its lowest point, the back side, flying slower takes more power.">
+<svg class="w" viewBox="0 0 720 430" font-size="16" aria-hidden="true">
+<rect x="2.0" y="34" width="257.6" height="362" fill="#ffb84d" fill-opacity=".14"/>
+<path d="M2,396H718" stroke="#fff" stroke-opacity=".28"/>
+<g fill="none" stroke-linecap="round"><path d="M2.0,389.6 13.9,388.8 25.9,387.9 37.8,386.9 49.7,385.8 61.7,384.7 73.6,383.5 85.5,382.2 97.5,380.8 109.4,379.4 121.3,377.8 133.3,376.2 145.2,374.4 157.1,372.5 169.1,370.6 181.0,368.5 192.9,366.4 204.9,364.1 216.8,361.7 228.7,359.2 240.7,356.6 252.6,353.8 264.5,350.9 276.5,347.9 288.4,344.8 300.3,341.5 312.3,338.1 324.2,334.6 336.1,330.9 348.1,327.1 360.0,323.1 371.9,319.0 383.9,314.7 395.8,310.3 407.7,305.7 419.7,300.9 431.6,296.0 443.5,290.9 455.5,285.7 467.4,280.2 479.3,274.6 491.3,268.9 503.2,262.9 515.1,256.8 527.1,250.4 539.0,243.9 550.9,237.2 562.9,230.3 574.8,223.2 586.7,215.9 598.7,208.4 610.6,200.7 622.5,192.8 634.5,184.6 646.4,176.3 658.3,167.7 670.3,159.0 682.2,150.0 694.1,140.7 706.1,131.3 718.0,121.6" stroke="#3987e5" stroke-width="2.5" stroke-dasharray="7 6"/><path d="M2.0,146.0 13.9,156.0 25.9,165.2 37.8,173.8 49.7,181.7 61.7,189.1 73.6,196.0 85.5,202.5 97.5,208.5 109.4,214.2 121.3,219.5 133.3,224.6 145.2,229.3 157.1,233.8 169.1,238.1 181.0,242.2 192.9,246.0 204.9,249.7 216.8,253.1 228.7,256.5 240.7,259.6 252.6,262.7 264.5,265.6 276.5,268.3 288.4,271.0 300.3,273.6 312.3,276.0 324.2,278.4 336.1,280.6 348.1,282.8 360.0,284.9 371.9,286.9 383.9,288.9 395.8,290.7 407.7,292.6 419.7,294.3 431.6,296.0 443.5,297.6 455.5,299.2 467.4,300.8 479.3,302.2 491.3,303.7 503.2,305.1 515.1,306.4 527.1,307.8 539.0,309.0 550.9,310.3 562.9,311.5 574.8,312.7 586.7,313.8 598.7,314.9 610.6,316.0 622.5,317.1 634.5,318.1 646.4,319.1 658.3,320.1 670.3,321.0 682.2,321.9 694.1,322.8 706.1,323.7 718.0,324.6" stroke="#d55181" stroke-width="2.5" stroke-dasharray="7 6"/><path d="M259.6,220.5 267.3,220.5 274.9,220.3 282.6,220.1 290.2,219.7 297.8,219.3 305.5,218.7 313.1,218.1 320.8,217.3 328.4,216.5 336.0,215.5 343.7,214.5 351.3,213.4 359.0,212.2 366.6,210.9 374.2,209.5 381.9,208.0 389.5,206.4 397.1,204.7 404.8,202.9 412.4,201.1 420.1,199.1 427.7,197.1 435.3,194.9 443.0,192.7 450.6,190.4 458.3,188.0 465.9,185.5 473.5,182.9 481.2,180.2 488.8,177.5 496.5,174.6 504.1,171.6 511.7,168.6 519.4,165.4 527.0,162.2 534.7,158.9 542.3,155.5 549.9,152.0 557.6,148.3 565.2,144.6 572.9,140.8 580.5,137.0 588.1,133.0 595.8,128.9 603.4,124.7 611.0,120.4 618.7,116.1 626.3,111.6 634.0,107.0 641.6,102.4 649.2,97.6 656.9,92.7 664.5,87.8 672.2,82.7 679.8,77.5 687.4,72.3 695.1,66.9 702.7,61.4 710.4,55.8 718.0,50.2" stroke="#eef2f9" stroke-width="4"/><path d="M2.0,139.6 6.3,143.0 10.6,146.3 14.9,149.5 19.2,152.5 23.5,155.5 27.8,158.3 32.1,161.1 36.4,163.8 40.6,166.4 44.9,168.9 49.2,171.3 53.5,173.6 57.8,175.9 62.1,178.0 66.4,180.1 70.7,182.2 75.0,184.1 79.3,186.0 83.6,187.9 87.9,189.6 92.2,191.3 96.5,193.0 100.8,194.5 105.1,196.1 109.4,197.5 113.6,198.9 117.9,200.3 122.2,201.6 126.5,202.9 130.8,204.1 135.1,205.2 139.4,206.3 143.7,207.4 148.0,208.4 152.3,209.4 156.6,210.3 160.9,211.1 165.2,212.0 169.5,212.8 173.8,213.5 178.1,214.2 182.3,214.9 186.6,215.5 190.9,216.1 195.2,216.7 199.5,217.2 203.8,217.6 208.1,218.1 212.4,218.5 216.7,218.8 221.0,219.2 225.3,219.4 229.6,219.7 233.9,219.9 238.2,220.1 242.5,220.3 246.8,220.4 251.1,220.5 255.3,220.5 259.6,220.5" stroke="#ffb84d" stroke-width="4"/></g>
+<circle cx="259.6" cy="220.5" r="7" fill="#ffb84d" stroke="#070b16" stroke-width="3"/>
+<circle cx="431.6" cy="296.0" r="7" fill="#eef2f9" stroke="#070b16" stroke-width="3"/>
+<text x="2" y="20" text-anchor="start" fill="#a3aec2">Power needed to hold altitude</text>
+<text x="131" y="60" text-anchor="middle" font-weight="700" fill="#eef2f9">Back side</text>
+<text x="432" y="60" text-anchor="middle" font-weight="700" fill="#eef2f9">Front side</text>
+<text x="131" y="81" text-anchor="middle" fill="#eef2f9">slower takes more power</text>
+<text x="432" y="81" text-anchor="middle" fill="#eef2f9">slower takes less power</text>
+<text x="625" y="96" text-anchor="end" font-weight="700" fill="#eef2f9">Total</text>
+<text x="716" y="275" text-anchor="end" fill="#eef2f9">Parasite drag</text>
+<text x="10" y="254" text-anchor="start" fill="#eef2f9">Induced drag</text>
+<text x="260" y="205" text-anchor="middle" fill="#eef2f9">Least power</text>
+<text x="446" y="333" text-anchor="middle" fill="#eef2f9">They cross at</text>
+<text x="446" y="353" text-anchor="middle" fill="#eef2f9">best glide speed</text>
+<text x="2" y="420" text-anchor="start" fill="#a3aec2">← Slower</text>
+<text x="718" y="420" text-anchor="end" fill="#a3aec2">Faster →</text></svg>
+<svg class="n" viewBox="0 0 350 360" font-size="14" aria-hidden="true">
+<rect x="2.0" y="34" width="124.5" height="292" fill="#ffb84d" fill-opacity=".14"/>
+<path d="M2,326H348" stroke="#fff" stroke-opacity=".28"/>
+<g fill="none" stroke-linecap="round"><path d="M2.0,320.8 7.8,320.2 13.5,319.4 19.3,318.6 25.1,317.8 30.8,316.9 36.6,315.9 42.4,314.9 48.1,313.8 53.9,312.6 59.7,311.3 65.4,310.0 71.2,308.6 77.0,307.1 82.7,305.5 88.5,303.8 94.3,302.1 100.0,300.3 105.8,298.3 111.6,296.3 117.3,294.2 123.1,292.0 128.9,289.7 134.6,287.2 140.4,284.7 146.2,282.1 151.9,279.3 157.7,276.5 163.5,273.5 169.2,270.4 175.0,267.2 180.8,263.9 186.5,260.4 192.3,256.8 198.1,253.1 203.8,249.3 209.6,245.3 215.4,241.2 221.1,237.0 226.9,232.6 232.7,228.1 238.4,223.4 244.2,218.6 250.0,213.7 255.7,208.6 261.5,203.3 267.3,197.9 273.0,192.3 278.8,186.6 284.6,180.7 290.3,174.7 296.1,168.5 301.9,162.1 307.6,155.5 313.4,148.8 319.2,141.9 324.9,134.8 330.7,127.5 336.5,120.1 342.2,112.5 348.0,104.7" stroke="#3987e5" stroke-width="2.5" stroke-dasharray="7 6"/><path d="M2.0,124.3 7.8,132.4 13.5,139.9 19.3,146.7 25.1,153.2 30.8,159.1 36.6,164.7 42.4,169.9 48.1,174.8 53.9,179.3 59.7,183.7 65.4,187.7 71.2,191.6 77.0,195.2 82.7,198.6 88.5,201.9 94.3,205.0 100.0,208.0 105.8,210.8 111.6,213.4 117.3,216.0 123.1,218.4 128.9,220.8 134.6,223.0 140.4,225.2 146.2,227.2 151.9,229.2 157.7,231.1 163.5,232.9 169.2,234.7 175.0,236.4 180.8,238.0 186.5,239.6 192.3,241.1 198.1,242.6 203.8,244.0 209.6,245.3 215.4,246.7 221.1,247.9 226.9,249.2 232.7,250.4 238.4,251.5 244.2,252.7 250.0,253.8 255.7,254.8 261.5,255.9 267.3,256.9 273.0,257.8 278.8,258.8 284.6,259.7 290.3,260.6 296.1,261.5 301.9,262.3 307.6,263.1 313.4,264.0 319.2,264.7 324.9,265.5 330.7,266.2 336.5,267.0 342.2,267.7 348.0,268.4" stroke="#d55181" stroke-width="2.5" stroke-dasharray="7 6"/><path d="M126.5,184.5 130.2,184.4 133.9,184.3 137.6,184.1 141.3,183.8 145.0,183.4 148.7,183.0 152.3,182.5 156.0,181.9 159.7,181.2 163.4,180.4 167.1,179.6 170.8,178.7 174.5,177.7 178.2,176.7 181.9,175.5 185.6,174.3 189.3,173.0 193.0,171.7 196.6,170.3 200.3,168.8 204.0,167.2 207.7,165.5 211.4,163.8 215.1,162.0 218.8,160.2 222.5,158.2 226.2,156.2 229.9,154.1 233.6,152.0 237.3,149.7 240.9,147.4 244.6,145.0 248.3,142.6 252.0,140.0 255.7,137.4 259.4,134.7 263.1,132.0 266.8,129.1 270.5,126.2 274.2,123.3 277.9,120.2 281.6,117.0 285.2,113.8 288.9,110.5 292.6,107.2 296.3,103.7 300.0,100.2 303.7,96.6 307.4,92.9 311.1,89.1 314.8,85.3 318.5,81.4 322.2,77.4 325.9,73.3 329.5,69.1 333.2,64.9 336.9,60.5 340.6,56.1 344.3,51.6 348.0,47.0" stroke="#eef2f9" stroke-width="4"/><path d="M2.0,119.2 4.1,121.9 6.2,124.6 8.2,127.1 10.3,129.6 12.4,132.0 14.5,134.3 16.5,136.5 18.6,138.7 20.7,140.8 22.8,142.8 24.8,144.7 26.9,146.6 29.0,148.4 31.1,150.2 33.1,151.9 35.2,153.5 37.3,155.1 39.4,156.6 41.4,158.1 43.5,159.5 45.6,160.9 47.7,162.2 49.7,163.5 51.8,164.7 53.9,165.9 56.0,167.0 58.0,168.1 60.1,169.2 62.2,170.2 64.3,171.2 66.3,172.1 68.4,173.0 70.5,173.8 72.6,174.7 74.6,175.4 76.7,176.2 78.8,176.9 80.9,177.6 82.9,178.2 85.0,178.8 87.1,179.4 89.2,179.9 91.2,180.4 93.3,180.9 95.4,181.3 97.5,181.7 99.5,182.1 101.6,182.5 103.7,182.8 105.8,183.1 107.8,183.4 109.9,183.6 112.0,183.8 114.1,184.0 116.1,184.1 118.2,184.2 120.3,184.3 122.4,184.4 124.4,184.4 126.5,184.5" stroke="#ffb84d" stroke-width="4"/></g>
+<circle cx="126.5" cy="184.5" r="7" fill="#ffb84d" stroke="#070b16" stroke-width="3"/>
+<circle cx="209.6" cy="245.3" r="7" fill="#eef2f9" stroke="#070b16" stroke-width="3"/>
+<text x="2" y="18" text-anchor="start" fill="#a3aec2">Power needed to hold altitude</text>
+<text x="64" y="58" text-anchor="middle" font-weight="700" fill="#eef2f9">Back side</text>
+<text x="210" y="58" text-anchor="middle" font-weight="700" fill="#eef2f9">Front side</text>
+<text x="64" y="76" text-anchor="middle" fill="#eef2f9">slower takes</text>
+<text x="210" y="76" text-anchor="middle" fill="#eef2f9">slower takes</text>
+<text x="64" y="94" text-anchor="middle" fill="#eef2f9">more power</text>
+<text x="210" y="94" text-anchor="middle" fill="#eef2f9">less power</text>
+<text x="303" y="85" text-anchor="end" font-weight="700" fill="#eef2f9">Total</text>
+<text x="346" y="239" text-anchor="end" fill="#eef2f9">Parasite drag</text>
+<text x="10" y="244" text-anchor="start" fill="#eef2f9">Induced drag</text>
+<text x="127" y="168" text-anchor="middle" fill="#eef2f9">Least power</text>
+<text x="224" y="278" text-anchor="middle" fill="#eef2f9">They cross at</text>
+<text x="224" y="295" text-anchor="middle" fill="#eef2f9">best glide speed</text>
+<text x="2" y="350" text-anchor="start" fill="#a3aec2">← Slower</text>
+<text x="348" y="350" text-anchor="end" fill="#a3aec2">Faster →</text></svg>
+<figcaption>Not to scale: in a light trainer the shaded part is only a few knots wide.</figcaption>
+</figure>
 
-  <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> › <a href="/learn/">Learn</a> › <span>Region of reversed command</span></nav>
-  <header class="hero">
-    <div class="kicker">Learn · Aerodynamics</div>
-    <h1>The Region of Reversed Command (Behind the Power Curve)</h1>
-    <p class="hero-sub">Why flying slower can take more power.</p>
-    <p class="lead">A plain-language guide to the back side of the power curve — what actually reverses, where the region really sits in a trainer, and how to fly out of it. With an interactive power-required curve you can drag.</p>
-  </header>
-  <div class="byline"><img src="/headshot.jpg" alt="Levan Sulakvelidze" width="34" height="34" loading="lazy" decoding="async"><span><strong>Levan Sulakvelidze</strong> · Instrument-rated private pilot · Updated December 2026 · ~7 min read</span></div>
+<div class="key"><p><b>The name is the hard part, not the physics.</b> The slower you fly, the more angle of attack the wing needs, and the more induced drag it makes. Below a certain speed, induced drag costs you more power than you save on parasite drag. So the total goes back up.</p></div>
 
-  <style>
-  .article{max-width:760px;margin:0 auto}
-  .crumbs{max-width:760px;margin:0 auto 4px;font-size:13px;color:var(--ink-dim)}
-  .crumbs a{color:var(--accent);text-decoration:none}
-  .crumbs span{color:var(--ink-dim)}
-  .byline{max-width:760px;margin:18px auto 0;display:flex;gap:10px;align-items:center;font-size:13.5px;color:var(--ink-dim)}
-  .byline img{width:34px;height:34px;border-radius:50%;flex:0 0 auto}
-  .article h2{font-size:23px;line-height:1.25;margin:38px 0 12px;scroll-margin-top:70px}
-  .article h3{font-size:17px;margin:24px 0 8px;color:var(--ink)}
-  .article p{font-size:16px;line-height:1.72;color:var(--ink);margin:0 0 16px}
-  .article ul,.article ol{font-size:16px;line-height:1.72;color:var(--ink);padding-left:22px;margin:0 0 18px}
-  .article li{margin:7px 0}
-  .article a{color:var(--accent)}
-  .article strong{color:#fff}
-  .toc{background:var(--panel);border:1px solid var(--panel-brd);border-radius:12px;padding:16px 20px}
-  .toc .toc-t{font-size:11px;text-transform:uppercase;letter-spacing:.09em;color:var(--ink-dim);margin:0 0 8px}
-  .toc ol{margin:0;padding-left:20px;font-size:15px;line-height:1.5}
-  .toc a{color:var(--accent);text-decoration:none}
-  .keybox{background:var(--panel);border:1px solid var(--panel-brd);border-left:3px solid var(--accent);border-radius:10px;padding:14px 18px;margin:0 0 20px;font-size:16px;line-height:1.6}
-  .formula{font-family:var(--mono);background:rgba(255,255,255,.05);border:1px solid var(--panel-brd);border-radius:10px;padding:13px 16px;margin:0 0 18px;font-size:14px;color:var(--accent2);overflow-x:auto}
-  .article table{width:100%;border-collapse:collapse;margin:0 0 20px;font-size:14.5px}
-  .article th,.article td{border:1px solid var(--panel-brd);padding:8px 12px;text-align:left}
-  .article th{color:var(--ink-dim);font-weight:600}
-  .article blockquote{border-left:3px solid var(--warn);margin:0 0 18px;padding:4px 0 4px 18px;color:var(--ink-dim);font-style:italic}
-  .calc-intro{max-width:760px;margin:0 auto}
-  .authorbox{max-width:760px;margin:40px auto 0;display:flex;gap:14px;align-items:flex-start;background:var(--panel);border:1px solid var(--panel-brd);border-radius:14px;padding:18px}
-  .authorbox img{width:54px;height:54px;border-radius:50%;flex:0 0 auto}
-  .authorbox p{font-size:14px;line-height:1.6;color:var(--ink-dim);margin:6px 0 0}
-  .authorbox a{color:var(--accent)}
-  .learn-card{display:block;background:var(--panel);border:1px solid var(--panel-brd);border-radius:14px;padding:22px;text-decoration:none;color:inherit;margin:0 0 14px}
-  .learn-card:hover{border-color:var(--accent)}
-  .learn-card .lc-k{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--accent)}
-  .learn-card .lc-t{font-size:20px;font-weight:700;margin:4px 0 6px;color:var(--ink)}
-  .learn-card .lc-d{font-size:14.5px;color:var(--ink-dim);line-height:1.5}
-  </style>
+<h2>Where it starts</h2>
+<p>At the speed that takes the least power. In a Cessna 172S at maximum weight that’s roughly 50 to 52&nbsp;knots indicated (57 calibrated), and it stalls at 48 with the flaps up. The stall horn usually sounds before you get there. In heavy, swept-wing jets the region is much wider.</p>
 
-  <div class="article">
-    <p>The <strong>region of reversed command</strong> is the range of airspeeds below an airplane’s minimum-power speed where flying <em>slower</em> requires <em>more</em> power to hold altitude — not less. On this “back side” of the power curve, the familiar relationship between speed and power runs backwards: raise the nose, get slower, and you must add throttle just to stay level.</p>
-    <div class="keybox"><strong>The name is the hard part, not the physics.</strong> At low airspeed the wing needs a big angle of attack to keep lifting, and the drag bundled with lift — induced drag — balloons. Slow enough and the power it costs grows faster than the parasite-drag power you save by slowing, so the total power needed to stay level rises again. Everything below that turnaround is the region of reversed command.</div>
-    <div class="toc">
-      <div class="toc-t">In this guide</div>
-      <ol>
-        <li><a href="#power-curve-shape">The power-required curve: why it’s a bucket</a></li>
-        <li><a href="#front-side-back-side">Front side vs. back side — what “reversed” means</a></li>
-        <li><a href="#where-it-sits">Where the region really sits in a trainer</a></li>
-        <li><a href="#when-it-bites">When it bites</a></li>
-        <li><a href="#recognition-escape">Recognizing it — and getting out</a></li>
-        <li><a href="#pitch-power-debate">The “pitch for airspeed, power for altitude” debate</a></li>
-        <li><a href="#checkride">Checkride oral questions</a></li>
-        <li><a href="#slow-flight">Is slow flight behind the power curve?</a></li>
-        <li><a href="#faq">FAQ</a></li>
-      </ol>
-    </div>
+<h2>When it matters</h2>
+<ul>
+<li><b>Short final, low and slow.</b> You’re sinking, so you pull back. That adds drag, and you sink faster. It takes power to stop it.</li>
+<li><b>Go-around on a hot, high day.</b> Thin air takes away power just when you need more. You can end up level at full throttle with nothing left to climb with.</li>
+<li><b>Soft-field takeoff.</b> You lift off at very low speed in ground effect. Climb too soon and you can settle back onto the runway.</li>
+</ul>
 
-    <h2 id="power-curve-shape">The power-required curve: why it’s a bucket</h2>
-    <p>Plot the power an airplane needs to hold level flight against airspeed and you always get the same shape: a bucket. Two kinds of drag dig it.</p>
-    <ul>
-      <li><strong>Parasite drag</strong> — skin friction, form drag, everything hanging in the breeze. It grows with the square of airspeed — the power to beat it with the cube — and owns the fast side of the chart.</li>
-      <li><strong>Induced drag</strong> — the unavoidable byproduct of lift. As you slow, angle of attack rises and induced drag balloons; the power to fight it <em>climbs as speed falls</em>. It owns the slow side.</li>
-    </ul>
-    <p>Add them and you get the power-required curve: falling as you slow from cruise, bottoming at the <strong>minimum-power airspeed</strong> (your best-endurance speed), then rising toward the stall. Watch the two contributions summed live on the <a href="/power-curve">interactive power curve</a> — drag the airspeed marker into the shaded band and see power required turn around.</p>
+<h2>How to get out</h2>
+<p>The signs: nose high, power high, airspeed low, and sinking anyway. Lower the angle of attack and add power. The order depends on where you are.</p>
+<ul>
+<li><b>Stall warning or buffet, at any height:</b> lower the nose first, and add power as you do.</li>
+<li><b>At a safe altitude:</b> lower the nose, add power, and accept some altitude loss.</li>
+<li><b>Close to the ground:</b> full power at once. Stop raising the nose, and lower it only as far as your height allows.</li>
+</ul>
 
-    <h2 id="front-side-back-side">Front side vs. back side — what “reversed” actually means</h2>
-    <p>On the <strong>front side</strong> of the curve — everything faster than minimum-power speed — flying works the way cruise taught you: to fly slower and stay level, reduce power. That’s the region of <em>normal</em> command.</p>
-    <p>Below the bottom of the bucket the trend flips: slower now means <em>more</em> power, because the power needed to overcome induced drag grows faster than the power needed to overcome parasite drag shrinks. That is all “reversed command” means. The controls do not reverse — elevator and throttle work as they always have. What reverses is the relationship between the airspeed you hold and the power it takes to stay level.</p>
-    <p>Numbers make it concrete. In a Cessna 172S holding altitude:</p>
-    <table>
-      <tr><th>Airspeed (level flight)</th><th>Side of the curve</th><th>Power to hold altitude</th></tr>
-      <tr><td>90 KIAS</td><td>Front side</td><td>High — parasite drag dominates</td></tr>
-      <tr><td>75 → 60 KIAS</td><td>Front side</td><td>Lower and lower</td></tr>
-      <tr><td>~50–52 KIAS (estimate)</td><td>Bottom of the bucket</td><td>Minimum</td></tr>
-      <tr><td>Below that</td><td>Back side</td><td>Rising again — gently at first</td></tr>
-      <tr><td>~48 KIAS</td><td>Clean stall</td><td>The wing quits before the curve gets dramatic</td></tr>
-    </table>
-    <p>Try it: level at 65 knots, a 172 is content at a modest power setting. Slow to 55 — just above the minimum-power speed — and the power you need barely changes, because the bottom of the bucket is shallow. Keep slowing toward the stall and the throttle creeps <em>forward</em> to keep the altimeter frozen, a little more with every knot you give up. The textbook curve rises gently at first; the real airplane steepens faster toward the stall, because flow separation adds drag near the stall and a propeller works poorly at very low airspeed.</p>
+<h2 id="faq">Common questions</h2>
+<details class="faq-item"><summary>Do the controls work backwards?</summary>
+<p>No. The elevator and throttle work as they always do. What reverses is the power it takes to fly slower.</p></details>
+<details class="faq-item"><summary>Is slow flight in the region of reversed command?</summary>
+<p>Close to it, and sometimes in it. You fly just above the speed where the stall warning would sound. It takes a lot of power for very little speed, and you hold altitude with the throttle.</p></details>
+<details class="faq-item"><summary>Does density altitude change it?</summary>
+<p>Not in indicated airspeed. In true airspeed it starts roughly 1.5 to 2% faster for every 1,000&nbsp;ft of density altitude, and the engine has less power to get you out.</p></details>
+<details class="faq-item"><summary>Do jets have it too?</summary>
+<p>Yes, and it matters more. Jets approach closer to it, and their engines take time to spool up. A jet’s throttle sets thrust rather than power, so its back side starts at a faster speed, where drag is lowest.</p></details>
 
-    <h2 id="where-it-sits">Where the region really sits in a trainer</h2>
-    <p>Here’s the part most explanations skip: in a typical trainer the region of reversed command is <strong>narrow</strong>. In a 172S at maximum gross weight, the clean stall (V<sub>S1</sub>) is <strong>48 KIAS</strong> (53 knots calibrated). Cessna publishes no minimum-power speed; a simple drag model puts it around 57 knots calibrated, which is roughly <strong>50 to 52 KIAS</strong> because the airspeed indicator reads low at slow speeds. So the entire region spans only a few knots. The stall-warning horn, which the 172S handbook says sounds 5 to 10 knots above the stall, will usually start complaining before you get there.</p>
-    <p>Said precisely: the steeply-rising part of the power-required curve lies mostly at speeds a trainer’s wing can’t sustain — <strong>you may reach the stall before you ever get deeply into the region</strong>. That’s why the concept feels theoretical in a 172, and why it stops being theoretical in heavier, cleaner, swept-wing aircraft with a far wider back side.</p>
+<h2>Read more elsewhere</h2>
+<ul class="sources">
+<li><a href="https://www.faa.gov/sites/faa.gov/files/13_phak_ch11.pdf">FAA Pilot’s Handbook of Aeronautical Knowledge, chapter 11</a> (PDF): the official explanation</li>
+<li><a href="https://www.faa.gov/sites/faa.gov/files/regulations_policies/handbooks_manuals/aviation/airplane_handbook/05_afh_ch4.pdf">FAA Airplane Flying Handbook, chapter 4</a> (PDF): managing altitude and airspeed with pitch and power</li>
+<li><a href="https://www.boldmethod.com/learn-to-fly/aerodynamics/the-aerodynamics-of-slow-flight/">Boldmethod: The Aerodynamics of Slow Flight</a></li>
+<li><a href="https://www.aopa.org/news-and-media/all-news/2025/december/pilot/proficient-pilot-flying-behind-the-curve">AOPA: Flying Behind the Curve</a></li>
+<li><a href="https://www.aopa.org/news-and-media/all-news/2013/november/pilot/proficiency-behind-the-power-curve">AOPA: Behind the Power Curve</a></li>
+</ul>
 
-    <h2 id="when-it-bites">When it bites: short fields, go-arounds, and high density altitude</h2>
-    <p>The region matters exactly where airplanes spend time slow and low:</p>
-    <ul>
-      <li><strong>Short-field approaches.</strong> Flying the POH short-field approach speed — or, if the POH publishes none, no more than 1.3&nbsp;V<sub>S0</sub> per the <em>Airplane Flying Handbook</em> — with power puts you close to the back side of the curve, or on it, on purpose — fine, as long as the engine keeps delivering and you never stretch the glide with elevator alone.</li>
-      <li><strong>Go-arounds at high density altitude.</strong> The ugly combination. Power <em>available</em> falls roughly 3% per 1,000&nbsp;ft of density altitude while the power <em>required</em> to fly level (a true-airspeed quantity) rises in thin air. The curves pinch together, and an airplane that climbs away easily at sea level can end up level at full throttle, behind the curve, out of options. Run your day’s number on the <a href="https://densityalt.com/">density altitude calculator</a>, and see the companion guide to <a href="/learn/density-altitude-takeoff-performance">density altitude and takeoff performance</a> for the departure side of the same trap.</li>
-      <li><strong>Seaplane and soft-field work.</strong> Lifting off at minimum speed in ground effect and staggering along behind the curve while the airplane accelerates is standard technique — and a standard place to settle back on if you climb too soon.</li>    </ul>
+<p class="fine" style="margin-top:28px">Educational only. Always use your POH and official weather.</p>
 
-    <h2 id="recognition-escape">Recognizing it — and getting out</h2>
-    <p>The signature is unmistakable: <strong>nose high, power high, airspeed low, and the airplane sinking anyway</strong>. Controls feel mushy, the stall horn may be chirping, and pulling harder — exactly what instinct suggests — only deepens the sink.</p>
-    <p>The escape is always the same idea — cut angle of attack and add power — but the order depends on your height. <strong>At a safe altitude, lower the nose, add power, and accept some altitude loss.</strong> <strong>Close to the ground, add full power at once</strong>, stop raising the nose, and lower it only as far as your height allows: the FAA’s <em>Pilot’s Handbook of Aeronautical Knowledge</em> warns that lowering the nose without power there just produces a rapid sink rate and loss of altitude. If the stall warning sounds or you feel buffet, reducing angle of attack comes first at any height, with power added as you do it. Reducing angle of attack collapses the induced drag, the airplane accelerates through the minimum-power speed, and the normal rules return. The altitude given up is the price of admission; trying to save it with elevator is how behind-the-curve encounters near the ground become stall/spin accidents.</p>
+<p class="related">Related: <a href="/power-curve">Try it on the power curve</a> · <a href="/learn/density-altitude-takeoff-performance">Density altitude and takeoff</a></p>
+</main>
 
-    <h2 id="pitch-power-debate">The “pitch for airspeed, power for altitude” debate</h2>
-    <p>One school teaches <em>pitch controls airspeed, power controls altitude</em> — and behind the curve that model earns its keep, because pointing the nose down really is how you fix decaying airspeed. The other school teaches the reverse for normal approaches, and energy-management thinking says both camps describe one system: pitch and power together manage total energy, and every input affects both speed and path.</p>
-    <p>Both views are defensible — the FAA’s own handbooks have carried language from each. What the region makes non-negotiable is practical: when you are slow and sinking, <strong>you need a lower angle of attack and more power</strong>, and no amount of elevator substitutes for the power the back side demands.</p>
-
-    <h2 id="checkride">Checkride oral: how this gets asked</h2>
-    <div class="keybox">
-      <strong>Quick answers examiners are listening for:</strong>
-      <ul style="margin:10px 0 0">
-        <li><strong>“What is the region of reversed command?”</strong> — Airspeeds below minimum-power speed, where holding altitude at a slower speed requires more power.</li>
-        <li><strong>“Where does it begin?”</strong> — At the bottom of the power-required curve: the minimum-power (best-endurance) airspeed, only a few knots above the clean stall in a light trainer (roughly 50 to 52 KIAS in a Cessna 172S near max gross weight).</li>
-        <li><strong>“Do the controls reverse?”</strong> — No. The power-vs-airspeed <em>relationship</em> reverses; the controls work normally.</li>
-        <li><strong>“How do you recover behind the curve on final?”</strong> — Close to the ground, full power at once, stop raising the nose, and lower it only as far as your height allows; accelerate back to the front side, then go around. At a safe altitude, lower the nose and add power. With a stall warning or buffet, reduce angle of attack first, at any height.</li>
-        <li><strong>“What changes the region?”</strong> — Weight, flaps, and load factor move both the stall speed and the minimum-power speed. Density altitude doesn’t move either one in indicated airspeed, but both rise in true airspeed (roughly 1.5–2% per 1,000&nbsp;ft of density altitude), so on a hot, high day the region sits at a higher true airspeed and groundspeed.</li>
-      </ul>
-    </div>
-
-    <h2 id="slow-flight">Is slow flight behind the power curve?</h2>
-    <p><strong>Close to it, and sometimes inside it.</strong> Slow flight as practiced for the private and commercial ACS puts you just above the speed where the stall warning would sound — in a trainer, inside or brushing the region of reversed command. It exists so you can feel the reversed relationship with your hands: lots of power, little speed, mushy controls, altitude held with throttle while pitch minds the airspeed. If you have flown slow flight, you have flown at or near the back side of the power curve.</p>
-    <p class="calc-disclaimer" style="margin-top:22px"><strong>Educational only.</strong> Speeds and power figures are representative of a typical 172 — your airplane’s numbers live in your POH and change with weight and configuration.</p>
-
-
-  <section class="da faq" id="faq">
-    <h2>Frequently asked questions</h2>
-    <div class="faqlist">
-      <details class="faq-item"><summary>What is the region of reversed command in simple terms?</summary>
-      <p class="a">The range of speeds below the minimum-power airspeed where flying <strong>slower takes more power</strong> to hold altitude, because induced drag balloons at high angles of attack. It’s also called the back side of the power curve; the controls themselves work normally.</p></details>
-      <details class="faq-item"><summary>At what airspeed does the region of reversed command start?</summary>
-      <p class="a">At the <strong>minimum-power (best-endurance) airspeed</strong> — the bottom of the power-required curve. In a Cessna 172S that is an estimated 50 to 52 KIAS, with the clean stall at 48 KIAS, so the whole region spans only a few knots.</p></details>
-      <details class="faq-item"><summary>Is it dangerous to fly in the region of reversed command?</summary>
-      <p class="a">Not inherently — soft-field liftoffs, seaplane ops, and slow flight can all happen there deliberately. It becomes dangerous <strong>close to the ground with limited power</strong>, especially at high density altitude, because the instinctive response to sinking (pulling up) increases drag and makes the sink worse.</p></details>
-      <details class="faq-item"><summary>How do you recover from behind the power curve?</summary>
-      <p class="a"><strong>At a safe altitude, lower the nose, add power, and accept some altitude loss. Close to the ground, add full power at once</strong>, stop raising the nose, and lower it only as far as your height allows — lowering it without power there just produces a rapid sink. If the stall warning sounds or you feel buffet, reduce angle of attack first, at any height, and add power as you do. Reducing angle of attack cuts induced drag, the airplane accelerates past the minimum-power speed, and normal command returns. Trying to hold altitude with elevator alone invites a stall.</p></details>
-      <details class="faq-item"><summary>Do jets have a region of reversed command?</summary>
-      <p class="a">Yes — wider and more consequential. Swept, highly loaded wings put jet approach speeds closer to the back side, and jet engines spool up slowly, so getting slow on final is treated far more seriously. The drag physics is the same, but a jet’s throttle sets thrust rather than power, so its back side starts at the faster minimum-drag speed (L/Dmax).</p></details>
-    </div>
-  </section>
-
-  <div class="article"><h2 style="margin-top:38px">Keep exploring</h2>
-    <p>Put the curve under your fingers with the interactive <a href="/power-curve">power curve &amp; reversed command tool</a>, or browse the rest of the free guides in the <a href="/learn/">Learn hub</a>:</p></div>
-  <section class="da" id="more-tools">
-    <h2>More free altitude tools</h2>
-    <p class="desc">DensityAlt is a set of free, no-signup aviation calculators. Explore the rest:</p>
-    <div class="grid">
-      <a class="card" href="/atmosphere-explorer" style="text-decoration:none;color:inherit;display:block">
-        <div class="lbl">Interactive</div><div class="val" style="font-size:18px">Atmosphere &amp; Hypoxia Explorer</div>
-        <div class="pct">Drag an aircraft up and watch pressure, oxygen &amp; SpO₂ fall.</div></a>
-      <a class="card" href="/crosswind-calculator" style="text-decoration:none;color:inherit;display:block">
-        <div class="lbl">Calculator</div><div class="val" style="font-size:18px">Crosswind Calculator</div>
-        <div class="pct">Split the wind into crosswind &amp; headwind on a runway diagram.</div></a>
-      <a class="card" href="/takeoff-landing-distance" style="text-decoration:none;color:inherit;display:block">
-        <div class="lbl">Interactive</div><div class="val" style="font-size:18px">Takeoff &amp; Landing Distance</div>
-        <div class="pct">How density altitude stretches your takeoff and landing distances.</div></a>
-      <a class="card" href="/horsepower-at-altitude" style="text-decoration:none;color:inherit;display:block">
-        <div class="lbl">Calculator</div><div class="val" style="font-size:18px">Horsepower at Altitude</div>
-        <div class="pct">How much power a piston engine loses with density altitude.</div></a>
-      <a class="card" href="/power-curve" style="text-decoration:none;color:inherit;display:block">
-        <div class="lbl">Interactive</div><div class="val" style="font-size:18px">Power Curve &amp; Reversed Command</div>
-        <div class="pct">The back side of the power curve and your climb margins.</div></a>
-      <a class="card" href="/cabin-altitude-calculator" style="text-decoration:none;color:inherit;display:block">
-        <div class="lbl">Calculator</div><div class="val" style="font-size:18px">Cabin Altitude</div>
-        <div class="pct">The lowest cabin altitude your pressurization can hold at cruise.</div></a>
-    </div>
-  </section>
-
-  <div class="article">  <div class="authorbox"><img src="/headshot.jpg" alt="Levan Sulakvelidze" width="54" height="54" loading="lazy" decoding="async"><div><strong>Levan Sulakvelidze</strong><p>Instrument-rated private pilot and the builder of DensityAlt. Based at KMYF in San Diego, I regularly fly into high, hot Southwest fields like Grand Canyon, Flagstaff, Sedona, Page, Big Bear and Las Vegas, where density altitude isn’t a textbook abstraction — it’s the difference between a comfortable climb and staring down the far end of the runway. I built these tools to make the numbers obvious before the throttle goes up. <a href="https://www.linkedin.com/in/levansula" rel="noopener">LinkedIn</a> · <a href="https://github.com/levansula23" rel="noopener">GitHub</a></p></div></div></div>
-
-  <footer>
-    <h4>How the numbers are computed</h4>
-    <div class="calcrefs">
-      <div><b>Atmosphere</b> — International Standard Atmosphere (ISA): the barometric formula in the troposphere (1.98&nbsp;°C / 1000&nbsp;ft lapse) and the isothermal layer above the tropopause (~36,089&nbsp;ft).</div>
-      <div><b>Blood oxygen</b> — alveolar gas equation <code>P_AO₂ = 0.2095·(P − 47) − P_CO₂/0.8</code> feeding the Severinghaus SpO₂ curve. CO₂ falls with altitude, tuned to acute-exposure data (~87% @ 10k, ~73% @ 18k, ~50% @ 25k&nbsp;ft).</div>
-      <div><b>Density altitude</b> — <code>PA = elev + (29.92 − altimeter)·1000</code>, then <code>DA = PA + 120·(OAT − ISA&nbsp;temp)</code>.</div>
-      <div><b>Horsepower</b> — Gagg–Farrar relation <code>HP ≈ rated·(1.132σ − 0.132)</code>, σ = density ratio at your density altitude; turbos hold rated power to a critical altitude.</div>
-      <div><b>Power curve</b> — parabolic drag polar <code>C_D = C_D0 + C_L²/(πAR·e)</code>; power required = drag × TAS. The region of reversed command is the band from stall up to the minimum-power speed. Drag values are representative estimates and V-speeds (Vs, Va, Vno, Vne) are the aircraft handbooks’ calibrated figures — check your POH; the power-curve tool’s excess-power figure is idealized (constant ~80% prop efficiency) and optimistic at low speed.</div>
-      <div><b>Cabin altitude</b> — <code>cabin_P = min(sea level, ambient + ΔP)</code> inverted to an altitude; ΔP is a representative maximum pressure differential for each type; exact limits vary by variant.</div>
-      <div><b>Data sources</b> — airport elevations from FAA data (US) and OurAirports (elsewhere, which can differ from the current official figure by tens of feet); <code>aviationweather.gov</code> METAR for live temp/altimeter (via a same-origin proxy), falling back to the nearest METAR within 25&nbsp;nm, then to <code>open-meteo.com</code> current weather by coordinates, for fields without a current METAR of their own.</div>
-      <div><b>References</b> — FAA <i>Pilot's Handbook of Aeronautical Knowledge</i> (FAA-H-8083-25) and <i>Airplane Flying Handbook</i> (FAA-H-8083-3) for density altitude, the FAR&nbsp;91.211 oxygen rules, and the power curve / region of reversed command; J.D.&nbsp;Anderson, <i>Introduction to Flight</i> (parabolic drag polar, power-required = drag&nbsp;×&nbsp;TAS); the alveolar gas equation and Severinghaus SpO₂ relation, with acute-exposure SaO₂ figures from high-altitude physiology literature (e.g. J.B.&nbsp;West). Power-curve V-speeds from the aircraft handbooks (Cessna 152 and 172S, Piper Archer, Diamond DA40, Cirrus SR22).</div>
-    </div>
-    <p class="disclaim">Educational models for healthy unacclimatized adults at acute exposure. Real SpO₂ varies with fitness, acclimatization, and individual physiology. Not for medical or operational flight-planning use.</p>
-    <p class="ghsrc"><strong>Open source.</strong> DensityAlt is built in the open — <a href="https://github.com/levansula23/DensityAlt" target="_blank" rel="noopener">view the code on GitHub</a> to see exactly how every number is computed.</p>
-    <p class="rms">Made with <a href="https://readymadesites.com/" rel="noopener">ReadyMadeSites™</a> — custom calculators, interactive tools &amp; SEO-ready websites that rank.</p>
-  </footer>
-
-</div>
-
-<script src="/app.js"></script>
-
+<footer><div class="foot">
+  <a href="/about">About &amp; sources</a>
+  <a href="/airport-badge">Badge for your airport</a>
+  <a href="/about#feedback">Feedback</a>
+  <a href="https://readymadesites.com/" rel="noopener">Made with ReadyMadeSites</a>
+</div></footer>
 <script type="application/ld+json">
 {
-  "@context": "https://schema.org",
-  "@type": "Article",
-  "headline": "The Region of Reversed Command (Behind the Power Curve)",
-  "description": "A plain-language guide to the region of reversed command: why flying slower can take more power, where the back side of the power curve sits in a trainer, and how to recover.",
-  "image": "https://densityalt.com/og-image.png",
-  "author": {"@type": "Person", "name": "Levan Sulakvelidze", "description": "Instrument-rated private pilot", "sameAs": ["https://www.linkedin.com/in/levansula", "https://github.com/levansula23"]},
-  "publisher": {"@type": "Organization", "name": "DensityAlt", "logo": {"@type": "ImageObject", "url": "https://densityalt.com/og-image.png"}},
-  "datePublished": "2026-07-18",
-  "dateModified": "2026-12-24",
-  "mainEntityOfPage": {"@type": "WebPage", "@id": "https://densityalt.com/learn/region-of-reversed-command"}
+ "@context": "https://schema.org",
+ "@type": "Article",
+ "headline": "The Region of Reversed Command",
+ "description": "The region of reversed command is the speed range where flying slower takes more power. What the back side of the power curve means and how to escape it.",
+ "image": "https://densityalt.com/og-image.png",
+ "author": {
+  "@type": "Person",
+  "name": "Levan Sulakvelidze",
+  "description": "Instrument-rated private pilot",
+  "sameAs": [
+   "https://www.linkedin.com/in/levansula",
+   "https://www.instagram.com/levansula/",
+   "https://github.com/levansula23"
+  ]
+ },
+ "publisher": {
+  "@type": "Organization",
+  "name": "DensityAlt",
+  "url": "https://densityalt.com/",
+  "logo": {
+   "@type": "ImageObject",
+   "url": "https://densityalt.com/og-image.png"
+  }
+ },
+ "datePublished": "2026-07-18",
+ "dateModified": "2026-12-24",
+ "mainEntityOfPage": {
+  "@type": "WebPage",
+  "@id": "https://densityalt.com/learn/region-of-reversed-command"
+ }
 }
 </script>
-
 <script type="application/ld+json">
 {
-  "@context": "https://schema.org",
-  "@type": "FAQPage",
-  "mainEntity": [
-    {"@type":"Question","name":"What is the region of reversed command in simple terms?","acceptedAnswer":{"@type":"Answer","text":"The range of speeds below the minimum-power airspeed where flying slower takes more power to hold altitude, because induced drag balloons at high angles of attack. It is also called the back side of the power curve; the controls themselves work normally."}},
-    {"@type":"Question","name":"At what airspeed does the region of reversed command start?","acceptedAnswer":{"@type":"Answer","text":"At the minimum-power (best-endurance) airspeed — the bottom of the power-required curve. In a Cessna 172S that is an estimated 50 to 52 KIAS, with the clean stall at 48 KIAS, so the whole region spans only a few knots."}},
-    {"@type":"Question","name":"Is it dangerous to fly in the region of reversed command?","acceptedAnswer":{"@type":"Answer","text":"Not inherently — soft-field liftoffs, seaplane operations, and slow flight can all happen there deliberately. It becomes dangerous close to the ground with limited power, especially at high density altitude, because the instinctive response to sinking (pulling up) increases drag and makes the sink worse."}},
-    {"@type":"Question","name":"How do you recover from behind the power curve?","acceptedAnswer":{"@type":"Answer","text":"At a safe altitude, lower the nose, add power, and accept some altitude loss. Close to the ground, add full power at once, stop raising the nose, and lower it only as far as your height allows — lowering it without power there just produces a rapid sink. If the stall warning sounds or you feel buffet, reduce angle of attack first, at any height, and add power as you do. Reducing angle of attack cuts induced drag, the airplane accelerates past the minimum-power speed, and normal command returns. Trying to hold altitude with elevator alone invites a stall."}},
-    {"@type":"Question","name":"Do jets have a region of reversed command?","acceptedAnswer":{"@type":"Answer","text":"Yes — wider and more consequential. Swept, highly loaded wings put jet approach speeds closer to the back side, and jet engines spool up slowly, so getting slow on final is treated far more seriously. The drag physics is the same, but a jet’s throttle sets thrust rather than power, so its back side starts at the faster minimum-drag speed (L/Dmax)."}}
-  ]
+ "@context": "https://schema.org",
+ "@type": "FAQPage",
+ "mainEntity": [
+  {
+   "@type": "Question",
+   "name": "Do the controls work backwards?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "No. The elevator and throttle work as they always do. What reverses is the power it takes to fly slower."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "Is slow flight in the region of reversed command?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Close to it, and sometimes in it. You fly just above the speed where the stall warning would sound. It takes a lot of power for very little speed, and you hold altitude with the throttle."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "Does density altitude change it?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Not in indicated airspeed. In true airspeed it starts roughly 1.5 to 2% faster for every 1,000 ft of density altitude, and the engine has less power to get you out."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "Do jets have it too?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Yes, and it matters more. Jets approach closer to it, and their engines take time to spool up. A jet’s throttle sets thrust rather than power, so its back side starts at a faster speed, where drag is lowest."
+   }
+  }
+ ]
 }
 </script>
-
 <script type="application/ld+json">
 {
-  "@context": "https://schema.org",
-  "@type": "BreadcrumbList",
-  "itemListElement": [
-    {"@type":"ListItem","position":1,"name":"Home","item":"https://densityalt.com/"},
-    {"@type":"ListItem","position":2,"name":"Learn","item":"https://densityalt.com/learn/"},
-    {"@type":"ListItem","position":3,"name":"The Region of Reversed Command","item":"https://densityalt.com/learn/region-of-reversed-command"}
-  ]
+ "@context": "https://schema.org",
+ "@type": "BreadcrumbList",
+ "itemListElement": [
+  {
+   "@type": "ListItem",
+   "position": 1,
+   "name": "Home",
+   "item": "https://densityalt.com/"
+  },
+  {
+   "@type": "ListItem",
+   "position": 2,
+   "name": "Learn",
+   "item": "https://densityalt.com/learn/"
+  },
+  {
+   "@type": "ListItem",
+   "position": 3,
+   "name": "The Region of Reversed Command",
+   "item": "https://densityalt.com/learn/region-of-reversed-command"
+  }
+ ]
 }
 </script>
 </body>

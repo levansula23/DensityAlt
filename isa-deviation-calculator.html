@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="index, follow, max-image-preview:large">
-<meta name="theme-color" content="#05070f">
+<meta name="theme-color" content="#070b16">
 <title>ISA Deviation Calculator — ISA Temp &amp; ISA Dev Formula</title>
 <meta name="description" content="Free ISA temperature calculator: enter altitude and OAT to get ISA dev (e.g. ISA+10), plus an ISA table to 45,000 ft and the formula. No signup.">
 <link rel="canonical" href="https://densityalt.com/isa-deviation-calculator">
@@ -12,229 +12,181 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="DensityAlt">
 <meta property="og:url" content="https://densityalt.com/isa-deviation-calculator">
-<meta property="og:title" content="ISA Temperature &amp; Deviation Calculator">
-<meta property="og:description" content="Standard atmosphere temperature at any altitude and your deviation from it — the ISA+10 number used in performance charts, exams, and cruise planning.">
+<meta property="og:title" content="ISA Deviation Calculator — ISA Temp &amp; ISA Dev Formula">
+<meta property="og:description" content="Free ISA temperature calculator: enter altitude and OAT to get ISA dev (e.g. ISA+10), plus an ISA table to 45,000 ft and the formula. No signup.">
 <meta property="og:image" content="https://densityalt.com/og-image.png">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="ISA Temperature &amp; Deviation Calculator">
-<meta name="twitter:description" content="Standard atmosphere temperature at any altitude and your deviation from it — the ISA+10 number used in performance charts, exams, and cruise planning.">
-<meta name="twitter:image" content="https://densityalt.com/og-image.png">
 <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
-<nav class="topnav"><div class="navin">
-  <a class="brand" href="/" style="text-decoration:none"><img src="/favicon.svg" alt=""><b>DensityAlt</b></a>
-  <div class="navlinks">
-    <a class="nl" href="/atmosphere-explorer">Explorer</a>
-    <a class="nl" href="/">Density Altitude</a>
-    <a class="nl" href="/hot-and-high">Hot &amp; High</a>
-    <div class="nl-drop">
-      <button type="button" class="nl-trigger" aria-haspopup="true">Calculators<span class="caret" aria-hidden="true"></span></button>
-      <div class="nl-menu">
-        <a class="nl" href="/pressure-altitude-calculator">Pressure Altitude</a>
-        <a class="nl" href="/true-airspeed-calculator">True Airspeed</a>
-        <a class="nl" href="/crosswind-calculator">Crosswind</a>
-        <a class="nl" href="/takeoff-landing-distance">Takeoff &amp; Landing</a>
-        <a class="nl" href="/cloud-base-calculator">Cloud Base</a>
-        <a class="nl" href="/freezing-level-calculator">Freezing Level</a>
-        <a class="nl" href="/isa-deviation-calculator">ISA Deviation</a>
-        <a class="nl" href="/oxygen-at-altitude-calculator">Oxygen at Altitude</a>
-        <a class="nl" href="/pivotal-altitude-calculator">Pivotal Altitude</a>
-        <a class="nl" href="/horsepower-at-altitude">Horsepower</a>
-        <a class="nl" href="/power-curve">Power Curve</a>
-        <a class="nl" href="/cabin-altitude-calculator">Cabin Altitude</a>
-      </div>
-    </div>
-    <a class="nl" href="/learn/">Learn</a>
-    <a class="nl" href="/#about">About</a>
-  </div>
-  <a class="nav-gh" href="https://github.com/levansula23/DensityAlt" target="_blank" rel="noopener" aria-label="DensityAlt source code on GitHub" title="Open source — view the code on GitHub"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
+<nav class="topnav" aria-label="Main"><div class="navin">
+  <a class="brand" href="/" aria-label="DensityAlt home"><img src="/favicon.svg" alt="" width="24" height="24"><span>DensityAlt</span></a>
+  <a class="nl home" href="/">Density altitude</a>
+  <a class="nl" href="/hot-and-high">Hot &amp; high</a>
+  <a class="nl" href="/calculators" aria-current="page">Calculators</a>
+  <a class="nl" href="/learn/">Learn</a>
 </div></nav>
 
-<div id="disclaimerBar" class="disclaimer-bar" hidden>
-  <span><strong>Educational estimates only.</strong> DensityAlt is not for flight planning, dispatch, or medical use — always use your POH and official sources.</span>
-  <button id="disclaimerOk" type="button">Got it</button>
+<main class="wrap">
+<h1>ISA Temperature and Deviation Calculator</h1>
+<p class="lede">The standard temperature at your altitude, and how far off today is.</p>
+<section class="rd-tool" aria-label="ISA temperature and deviation calculator">
+<div class="da-grid">
+<div class="field"><label for="isadPa">Pressure altitude</label><div class="in"><input id="isadPa" type="text" inputmode="numeric" value="8,000"><span class="unit">ft</span></div></div>
+<div class="field"><label for="isadOat">Outside temperature</label><div class="in"><input id="isadOat" type="number" value=""><button type="button" id="isadUnit" class="unit unit-toggle">°C</button></div></div>
 </div>
-
-<div class="wrap">
-
-  <header class="hero rd-hero">
-    <div class="kicker">Free aviation &amp; aerospace calculators</div>
-    <h1>ISA Temperature &amp; Deviation <span>Calculator</span></h1>
-    <p class="rd-lede">Enter an altitude and get the <b>ISA standard temperature instantly</b> — add your OAT for the deviation (ISA+10) and its density altitude effect.</p>
-    <span class="rd-disc" title="DensityAlt is educational only">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-      Educational only — always fly your POH &amp; current weather
-    </span>
-  </header>
-
-  <section class="rd-tool" id="isa-deviation" aria-labelledby="rd-toolhead">
-    <h2 id="rd-toolhead" class="rd-toolhead">Calculate ISA temperature &amp; deviation</h2>
-    <div class="da-grid">
-      <div class="field">
-        <label for="isadPa">Altitude (pressure altitude)</label>
-        <div class="in"><input id="isadPa" type="text" inputmode="numeric" value="8,000"><span class="unit">ft</span></div>
-      </div>
-      <div class="field">
-        <label for="isadOat">Outside Air Temp <span style="font-weight:400">(optional)</span></label>
-        <div class="in"><input id="isadOat" type="number" placeholder="—"><button type="button" id="isadUnit" class="unit unit-toggle" title="Switch between Celsius and Fahrenheit">°C</button></div>
-      </div>
-    </div>
-    <div class="rd-result">
-      <div class="rd-da"><div class="lbl">ISA Temperature</div><div class="rd-da-v"><span id="isadTemp">−0.8</span> <span class="rd-unit">°C</span></div></div>
-      <div class="rd-stats">
-        <div class="rd-stat"><span class="lbl">ISA Temp (°F)</span><b><span id="isadTempF">30.5</span> °F</b></div>
-        <div class="rd-stat"><span class="lbl">Your Deviation</span><b><span id="isadDev">—</span></b></div>
-      </div>
-    </div>
-    <div class="da-note" id="isadNote"></div>
-    <p class="rd-toolnote">Educational estimates only — <strong>not for flight planning or dispatch.</strong> Fly your POH numbers.</p>
-  </section>
-
-  <div class="rd-explore-wrap"><a class="rd-explore" href="#more-tools">More free tools →</a></div>
-
-  <section class="da" id="isa-formula">
-    <h2>ISA deviation formula</h2>
-    <p class="desc">The International Standard Atmosphere assumes 15&nbsp;°C at sea level, cooling 1.98&nbsp;°C per 1,000 ft up to the tropopause. Every performance chart is built on it — and today's air never matches it. Enter an altitude to get the ISA temperature, add your OAT to get the deviation ("ISA+10"), and see what it does to your <a href="/">density altitude</a>.</p>
-    <p class="desc">Use pressure altitude for chart work (set 29.92 or use the <a href="/pressure-altitude-calculator">pressure altitude calculator</a>); indicated altitude is close enough for a quick estimate.</p>
-    <p class="desc"><strong>ISA temp = 15&nbsp;°C − 1.98&nbsp;°C per 1,000 ft of pressure altitude</strong> (−56.5&nbsp;°C from 36,089 ft to about 65,600 ft).</p>
-    <p class="desc"><strong>ISA deviation = OAT − ISA temp.</strong> Example: 25&nbsp;°C at 5,000 ft → ISA 5&nbsp;°C → ISA+20.</p>
-    <p class="desc">ISA deviation is the heart of density altitude: roughly 120 ft of density altitude for every °C above standard. Our guide walks through <a href="/learn/density-altitude">how to calculate density altitude</a> step by step.</p>
-  </section>
-
-  <section class="da" id="standard">
-    <h2>ISA table: the standard atmosphere by altitude</h2>
-    <p class="desc">ISA temperature, pressure and air density from sea level to 45,000&nbsp;ft (U.S. Standard Atmosphere, 1976). Temperatures use the same 1.98&nbsp;°C per 1,000&nbsp;ft lapse as the calculator above; density is the percentage of sea-level air density.</p>
-    <div class="tablewrap"><table class="reftable isa-table">
-      <tr><th>Altitude</th><th>ISA temp</th><th>Pressure</th><th>Air density</th></tr>
-      <tr><td><b>Sea level</b><br>0 m<br><span class="isa-note">Sea-level reference</span></td><td>+15.0 °C<br>59 °F</td><td>29.92&quot;<br>1,013 hPa</td><td>100.0%</td></tr>
-      <tr><td><b>1,000 ft</b><br>305 m</td><td>+13.0 °C<br>55 °F</td><td>28.86&quot;<br>977 hPa</td><td>97.1%</td></tr>
-      <tr><td><b>2,000 ft</b><br>610 m</td><td>+11.0 °C<br>52 °F</td><td>27.82&quot;<br>942 hPa</td><td>94.3%</td></tr>
-      <tr><td><b>3,000 ft</b><br>914 m</td><td>+9.1 °C<br>48 °F</td><td>26.82&quot;<br>908 hPa</td><td>91.5%</td></tr>
-      <tr><td><b>4,000 ft</b><br>1,219 m</td><td>+7.1 °C<br>45 °F</td><td>25.84&quot;<br>875 hPa</td><td>88.8%</td></tr>
-      <tr><td><b>5,000 ft</b><br>1,524 m</td><td>+5.1 °C<br>41 °F</td><td>24.90&quot;<br>843 hPa</td><td>86.2%</td></tr>
-      <tr><td><b>6,000 ft</b><br>1,829 m</td><td>+3.1 °C<br>38 °F</td><td>23.98&quot;<br>812 hPa</td><td>83.6%</td></tr>
-      <tr><td><b>7,000 ft</b><br>2,134 m</td><td>+1.1 °C<br>34 °F</td><td>23.09&quot;<br>782 hPa</td><td>81.1%</td></tr>
-      <tr><td><b>8,000 ft</b><br>2,438 m</td><td>−0.8 °C<br>30 °F</td><td>22.22&quot;<br>753 hPa</td><td>78.6%</td></tr>
-      <tr><td><b>9,000 ft</b><br>2,743 m</td><td>−2.8 °C<br>27 °F</td><td>21.39&quot;<br>724 hPa</td><td>76.2%</td></tr>
-      <tr><td><b>10,000 ft</b><br>3,048 m</td><td>−4.8 °C<br>23 °F</td><td>20.58&quot;<br>697 hPa</td><td>73.8%</td></tr>
-      <tr><td><b>12,000 ft</b><br>3,658 m</td><td>−8.8 °C<br>16 °F</td><td>19.03&quot;<br>644 hPa</td><td>69.3%</td></tr>
-      <tr><td><b>14,000 ft</b><br>4,267 m</td><td>−12.7 °C<br>9 °F</td><td>17.58&quot;<br>595 hPa</td><td>65.0%</td></tr>
-      <tr><td><b>16,000 ft</b><br>4,877 m</td><td>−16.7 °C<br>2 °F</td><td>16.22&quot;<br>549 hPa</td><td>60.9%</td></tr>
-      <tr><td><b>18,000 ft</b><br>5,486 m<br><span class="isa-note">≈ half the atmosphere below you</span></td><td>−20.6 °C<br>−5 °F</td><td>14.94&quot;<br>506 hPa</td><td>57.0%</td></tr>
-      <tr><td><b>20,000 ft</b><br>6,096 m</td><td>−24.6 °C<br>−12 °F</td><td>13.75&quot;<br>466 hPa</td><td>53.3%</td></tr>
-      <tr><td><b>25,000 ft</b><br>7,620 m</td><td>−34.5 °C<br>−30 °F</td><td>11.10&quot;<br>376 hPa</td><td>44.8%</td></tr>
-      <tr><td><b>30,000 ft</b><br>9,144 m</td><td>−44.4 °C<br>−48 °F</td><td>8.89&quot;<br>301 hPa</td><td>37.4%</td></tr>
-      <tr><td><b>35,000 ft</b><br>10,668 m</td><td>−54.3 °C<br>−66 °F</td><td>7.04&quot;<br>238 hPa</td><td>31.0%</td></tr>
-      <tr><td><b>36,089 ft</b><br>11,000 m<br><span class="isa-note">Tropopause — temperature stops falling</span></td><td>−56.5 °C<br>−70 °F</td><td>6.68&quot;<br>226 hPa</td><td>29.7%</td></tr>
-      <tr><td><b>40,000 ft</b><br>12,192 m</td><td>−56.5 °C<br>−70 °F</td><td>5.54&quot;<br>188 hPa</td><td>24.6%</td></tr>
-      <tr><td><b>45,000 ft</b><br>13,716 m</td><td>−56.5 °C<br>−70 °F</td><td>4.35&quot;<br>147 hPa</td><td>19.4%</td></tr>
-    </table></div>
-    <p class="desc">Exam shortcut: <strong>ISA temp = 15 − (2 × altitude in thousands)</strong>. At 8,000 ft: 15 − 16 = −1&nbsp;°C. The precise lapse is 1.98&nbsp;°C/1,000 ft, which is why this calculator shows −0.8&nbsp;°C — close enough for mental math. On a test, use whichever lapse rate the question gives.</p>
-    <p class="desc"><strong>In metric:</strong> ISA cools 6.5&nbsp;°C per 1,000&nbsp;m. At 2,000&nbsp;m (6,562&nbsp;ft) ISA is +2&nbsp;°C, so an outside air temperature of 12&nbsp;°C is ISA+10 — worth roughly 1,200&nbsp;ft of extra density altitude. At the same height, 5&nbsp;°C is ISA+3 (5 − 2 = 3).</p>
-    <p class="desc"><strong>Why deviation matters:</strong> every degree warmer than ISA adds ~120 ft of density altitude. ISA+15 at an 8,000 ft pressure altitude means your aircraft performs like it's at ~9,800 ft. Turbine flight planning uses ISA deviation directly — cruise tables are typically published for ISA and set deviations such as ISA+10 and ISA+20.</p>
-  </section>
-
-  <section class="da faq" id="faq">
-    <h2>Frequently asked questions</h2>
-    <div class="faqlist">
-      <details class="faq-item"><summary>How do you calculate ISA temperature at altitude?</summary>
-      <p class="a">Start at 15&nbsp;°C and subtract about 2&nbsp;°C per 1,000 ft (precisely 1.98&nbsp;°C) up to the tropopause near 36,000 ft, where it holds at −56.5&nbsp;°C. At 10,000 ft: 15 − 20 = about −5&nbsp;°C.</p></details>
-      <details class="faq-item"><summary>What does ISA+10 mean?</summary>
-      <p class="a">The outside air is 10&nbsp;°C warmer than the standard atmosphere predicts for that altitude. ISA+10 at 6,000 ft means an OAT of about +13&nbsp;°C instead of the standard +3&nbsp;°C — and roughly 1,200 ft of extra density altitude.</p></details>
-      <details class="faq-item"><summary>Does ISA deviation change aircraft performance?</summary>
-      <p class="a">Yes — it's the temperature half of density altitude. Warmer than ISA means thinner air: longer takeoff rolls, weaker climb, reduced engine power, and higher true airspeed for the same indicated. Colder than ISA does the opposite.</p></details>
-      <details class="faq-item"><summary>Should I use indicated or pressure altitude for ISA calculations?</summary>
-      <p class="a">Strictly, pressure altitude — ISA is defined against the standard 29.92 datum, and performance charts expect it. Below the transition altitude the difference is usually a few hundred feet, so indicated altitude gives a fine estimate when you don't have the altimeter setting handy.</p></details>
-    </div>
-  </section>
-
-  <section class="da" id="more-tools">
-    <h2>More free altitude tools</h2>
-    <p class="desc">DensityAlt is a set of free, no-signup aviation calculators. Explore the rest:</p>
-    <div class="grid">
-      <a class="card" href="/" style="text-decoration:none;color:inherit;display:block">
-        <div class="lbl">Calculator</div><div class="val" style="font-size:18px">Density Altitude</div>
-        <div class="pct">The altitude your aircraft actually performs at — with live METAR.</div></a>
-      <a class="card" href="/pressure-altitude-calculator" style="text-decoration:none;color:inherit;display:block">
-        <div class="lbl">Calculator</div><div class="val" style="font-size:18px">Pressure Altitude</div>
-        <div class="pct">PA from the altimeter setting — the chart-entry altitude.</div></a>
-      <a class="card" href="/true-airspeed-calculator" style="text-decoration:none;color:inherit;display:block">
-        <div class="lbl">Calculator</div><div class="val" style="font-size:18px">True Airspeed</div>
-        <div class="pct">TAS from IAS, pressure altitude &amp; temperature.</div></a>
-      <a class="card" href="/freezing-level-calculator" style="text-decoration:none;color:inherit;display:block">
-        <div class="lbl">Calculator</div><div class="val" style="font-size:18px">Freezing Level</div>
-        <div class="pct">Estimate the 0&nbsp;°C altitude from surface temperature.</div></a>
-      <a class="card" href="/horsepower-at-altitude" style="text-decoration:none;color:inherit;display:block">
-        <div class="lbl">Calculator</div><div class="val" style="font-size:18px">Horsepower at Altitude</div>
-        <div class="pct">How much power a piston engine loses with density altitude.</div></a>
-      <a class="card" href="/atmosphere-explorer" style="text-decoration:none;color:inherit;display:block">
-        <div class="lbl">Interactive</div><div class="val" style="font-size:18px">Atmosphere &amp; Hypoxia Explorer</div>
-        <div class="pct">Drag an aircraft up and watch pressure, oxygen &amp; SpO₂ fall.</div></a>
-    </div>
-  </section>
-
-  <footer>
-    <h4>How the numbers are computed</h4>
-    <div class="calcrefs">
-      <div><b>ISA temperature</b> — <code>15 − 1.98 × (altitude ÷ 1,000) °C</code> in the troposphere; −56.5 °C from the tropopause (~36,089 ft) to about 65,600 ft. Deviation = OAT − ISA temp.</div>
-      <div><b>Density altitude</b> — <code>DA = PA + 120·(OAT − ISA&nbsp;temp)</code>.</div>
-      <div><b>Atmosphere</b> — International Standard Atmosphere (ISA): the barometric formula in the troposphere and the isothermal layer above the tropopause.</div>
-      <div><b>References</b> — ICAO Standard Atmosphere (Doc 7488), FAA <i>Pilot's Handbook of Aeronautical Knowledge</i> (FAA-H-8083-25).</div>
-    </div>
-    <p class="disclaim">Educational tool. Not for operational flight-planning use.</p>
-    <p class="ghsrc"><strong>Open source.</strong> DensityAlt is built in the open — <a href="https://github.com/levansula23/DensityAlt" target="_blank" rel="noopener">view the code on GitHub</a> to see exactly how every number is computed.</p>
-    <p class="rms">Made with <a href="https://readymadesites.com/" rel="noopener">ReadyMadeSites™</a> — custom calculators, interactive tools &amp; SEO-ready websites that rank.</p>
-  </footer>
-
+<div class="rd-result">
+<div class="answer"><span class="lbl">ISA temperature</span><b class="num"><span id="isadTemp">−0.8</span><span class="unitw">&nbsp;°C</span></b></div>
+<div class="stats"><span>In Fahrenheit <b><span id="isadTempF">30.5</span> °F</b></span><span>Your deviation <b><span id="isadDev">—</span></b></span></div>
+<p class="da-note" id="isadNote"></p>
 </div>
+<p class="fine">Educational only. Always use your POH and official weather.</p>
+</section>
 
+<h2>ISA deviation formula</h2>
+<div class="formula">ISA temperature = 15&nbsp;°C − 1.98&nbsp;°C per 1,000&nbsp;ft<br>ISA deviation = outside air temperature − ISA temperature</div>
+<p><b>Example:</b> at 5,000&nbsp;ft, ISA is about 5&nbsp;°C. If it’s 25&nbsp;°C outside, that’s ISA+20.</p>
+<p><b>In your head:</b> 15 minus twice the altitude in thousands. At 8,000&nbsp;ft: 15 − 16 = −1&nbsp;°C.</p>
+<p><b>In metric:</b> ISA drops 6.5&nbsp;°C per 1,000&nbsp;m. At 2,000&nbsp;m it’s +2&nbsp;°C, so 12&nbsp;°C outside is ISA+10.</p>
+<p>Every degree above ISA adds about 120&nbsp;ft of <a href="/">density altitude</a>.</p>
+
+<h2>ISA table: standard atmosphere by altitude</h2>
+<div class="tablewrap"><table class="reftable">
+<thead><tr><th scope="col">Altitude</th><th scope="col" colspan="2">Temperature</th><th scope="col">inHg</th><th scope="col">hPa</th><th scope="col">Density</th></tr></thead>
+<tbody>
+<tr><td>Sea level <span class="fine">0&nbsp;m</span></td><td>+15.0&nbsp;°C</td><td>59&nbsp;°F</td><td>29.92</td><td>1,013</td><td>100.0%</td></tr>
+<tr><td>1,000&nbsp;ft <span class="fine">305&nbsp;m</span></td><td>+13.0&nbsp;°C</td><td>55&nbsp;°F</td><td>28.86</td><td>977</td><td>97.1%</td></tr>
+<tr><td>2,000&nbsp;ft <span class="fine">610&nbsp;m</span></td><td>+11.0&nbsp;°C</td><td>52&nbsp;°F</td><td>27.82</td><td>942</td><td>94.3%</td></tr>
+<tr><td>3,000&nbsp;ft <span class="fine">914&nbsp;m</span></td><td>+9.1&nbsp;°C</td><td>48&nbsp;°F</td><td>26.82</td><td>908</td><td>91.5%</td></tr>
+<tr><td>4,000&nbsp;ft <span class="fine">1,219&nbsp;m</span></td><td>+7.1&nbsp;°C</td><td>45&nbsp;°F</td><td>25.84</td><td>875</td><td>88.8%</td></tr>
+<tr><td>5,000&nbsp;ft <span class="fine">1,524&nbsp;m</span></td><td>+5.1&nbsp;°C</td><td>41&nbsp;°F</td><td>24.90</td><td>843</td><td>86.2%</td></tr>
+<tr><td>6,000&nbsp;ft <span class="fine">1,829&nbsp;m</span></td><td>+3.1&nbsp;°C</td><td>38&nbsp;°F</td><td>23.98</td><td>812</td><td>83.6%</td></tr>
+<tr><td>7,000&nbsp;ft <span class="fine">2,134&nbsp;m</span></td><td>+1.1&nbsp;°C</td><td>34&nbsp;°F</td><td>23.09</td><td>782</td><td>81.1%</td></tr>
+<tr><td>8,000&nbsp;ft <span class="fine">2,438&nbsp;m</span></td><td>−0.8&nbsp;°C</td><td>30&nbsp;°F</td><td>22.22</td><td>753</td><td>78.6%</td></tr>
+<tr><td>9,000&nbsp;ft <span class="fine">2,743&nbsp;m</span></td><td>−2.8&nbsp;°C</td><td>27&nbsp;°F</td><td>21.39</td><td>724</td><td>76.2%</td></tr>
+<tr><td>10,000&nbsp;ft <span class="fine">3,048&nbsp;m</span></td><td>−4.8&nbsp;°C</td><td>23&nbsp;°F</td><td>20.58</td><td>697</td><td>73.8%</td></tr>
+</tbody></table></div><details class="faq-item more"><summary>12,000 to 45,000&nbsp;ft</summary>
+<div class="tablewrap"><table class="reftable">
+<thead><tr><th scope="col">Altitude</th><th scope="col" colspan="2">Temperature</th><th scope="col">inHg</th><th scope="col">hPa</th><th scope="col">Density</th></tr></thead>
+<tbody>
+<tr><td>12,000&nbsp;ft <span class="fine">3,658&nbsp;m</span></td><td>−8.8&nbsp;°C</td><td>16&nbsp;°F</td><td>19.03</td><td>644</td><td>69.3%</td></tr>
+<tr><td>14,000&nbsp;ft <span class="fine">4,267&nbsp;m</span></td><td>−12.7&nbsp;°C</td><td>9&nbsp;°F</td><td>17.58</td><td>595</td><td>65.0%</td></tr>
+<tr><td>16,000&nbsp;ft <span class="fine">4,877&nbsp;m</span></td><td>−16.7&nbsp;°C</td><td>2&nbsp;°F</td><td>16.22</td><td>549</td><td>60.9%</td></tr>
+<tr><td>18,000&nbsp;ft <span class="fine">5,486&nbsp;m</span></td><td>−20.6&nbsp;°C</td><td>−5&nbsp;°F</td><td>14.94</td><td>506</td><td>57.0%</td></tr>
+<tr><td>20,000&nbsp;ft <span class="fine">6,096&nbsp;m</span></td><td>−24.6&nbsp;°C</td><td>−12&nbsp;°F</td><td>13.75</td><td>466</td><td>53.3%</td></tr>
+<tr><td>25,000&nbsp;ft <span class="fine">7,620&nbsp;m</span></td><td>−34.5&nbsp;°C</td><td>−30&nbsp;°F</td><td>11.10</td><td>376</td><td>44.8%</td></tr>
+<tr><td>30,000&nbsp;ft <span class="fine">9,144&nbsp;m</span></td><td>−44.4&nbsp;°C</td><td>−48&nbsp;°F</td><td>8.89</td><td>301</td><td>37.4%</td></tr>
+<tr><td>35,000&nbsp;ft <span class="fine">10,668&nbsp;m</span></td><td>−54.3&nbsp;°C</td><td>−66&nbsp;°F</td><td>7.04</td><td>238</td><td>31.0%</td></tr>
+<tr><td>36,089&nbsp;ft <span class="fine">11,000&nbsp;m</span></td><td>−56.5&nbsp;°C</td><td>−70&nbsp;°F</td><td>6.68</td><td>226</td><td>29.7%</td></tr>
+<tr><td>40,000&nbsp;ft <span class="fine">12,192&nbsp;m</span></td><td>−56.5&nbsp;°C</td><td>−70&nbsp;°F</td><td>5.54</td><td>188</td><td>24.6%</td></tr>
+<tr><td>45,000&nbsp;ft <span class="fine">13,716&nbsp;m</span></td><td>−56.5&nbsp;°C</td><td>−70&nbsp;°F</td><td>4.35</td><td>147</td><td>19.4%</td></tr>
+</tbody></table></div>
+</details>
+<p class="fine">U.S. Standard Atmosphere, 1976. Air density is compared with sea level. The temperature stops falling at 36,089&nbsp;ft, the tropopause, and holds at −56.5&nbsp;°C to about 65,600&nbsp;ft.</p>
+
+<h2 id="faq">Common questions</h2>
+<details class="faq-item"><summary>What does ISA+10 mean?</summary>
+<p>The air is 10&nbsp;°C warmer than standard for that altitude. At 6,000&nbsp;ft standard is about +3&nbsp;°C, so ISA+10 is about +13&nbsp;°C. It adds roughly 1,200&nbsp;ft of density altitude.</p></details>
+<details class="faq-item"><summary>How does ISA deviation affect performance?</summary>
+<p>Warmer than ISA means thinner air: a longer takeoff roll, a weaker climb, less engine power, and a higher true airspeed for the same indicated airspeed. Colder does the opposite.</p></details>
+<details class="faq-item"><summary>Should I use indicated or pressure altitude?</summary>
+<p>Pressure altitude, because ISA is defined from 29.92. Below 18,000&nbsp;ft the two are usually within a few hundred feet, so indicated altitude is fine for a quick estimate.</p></details>
+
+<p class="related">Related: <a href="/">Density altitude</a> · <a href="/pressure-altitude-calculator">Pressure altitude</a> · <a href="/true-airspeed-calculator">True airspeed</a></p>
+</main>
+
+<footer><div class="foot">
+  <a href="/about">About &amp; sources</a>
+  <a href="/airport-badge">Badge for your airport</a>
+  <a href="/about#feedback">Feedback</a>
+  <a href="https://readymadesites.com/" rel="noopener">Made with ReadyMadeSites</a>
+</div></footer>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@type": "WebApplication",
+ "name": "ISA Temperature and Deviation Calculator",
+ "url": "https://densityalt.com/isa-deviation-calculator",
+ "description": "Free ISA temperature calculator: enter altitude and OAT to get ISA dev (e.g. ISA+10), plus an ISA table to 45,000 ft and the formula. No signup.",
+ "applicationCategory": "EducationalApplication",
+ "operatingSystem": "Any (web browser)",
+ "browserRequirements": "Requires JavaScript",
+ "isAccessibleForFree": true,
+ "author": {
+  "@type": "Person",
+  "name": "Levan Sulakvelidze",
+  "description": "Instrument-rated private pilot",
+  "sameAs": [
+   "https://www.linkedin.com/in/levansula",
+   "https://www.instagram.com/levansula/",
+   "https://github.com/levansula23"
+  ]
+ },
+ "offers": {
+  "@type": "Offer",
+  "price": "0",
+  "priceCurrency": "USD"
+ }
+}
+</script>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@type": "FAQPage",
+ "mainEntity": [
+  {
+   "@type": "Question",
+   "name": "What does ISA+10 mean?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "The air is 10 °C warmer than standard for that altitude. At 6,000 ft standard is about +3 °C, so ISA+10 is about +13 °C. It adds roughly 1,200 ft of density altitude."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "How does ISA deviation affect performance?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Warmer than ISA means thinner air: a longer takeoff roll, a weaker climb, less engine power, and a higher true airspeed for the same indicated airspeed. Colder does the opposite."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "Should I use indicated or pressure altitude?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Pressure altitude, because ISA is defined from 29.92. Below 18,000 ft the two are usually within a few hundred feet, so indicated altitude is fine for a quick estimate."
+   }
+  }
+ ]
+}
+</script>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@type": "BreadcrumbList",
+ "itemListElement": [
+  {
+   "@type": "ListItem",
+   "position": 1,
+   "name": "Home",
+   "item": "https://densityalt.com/"
+  },
+  {
+   "@type": "ListItem",
+   "position": 2,
+   "name": "Calculators",
+   "item": "https://densityalt.com/calculators"
+  },
+  {
+   "@type": "ListItem",
+   "position": 3,
+   "name": "ISA deviation",
+   "item": "https://densityalt.com/isa-deviation-calculator"
+  }
+ ]
+}
+</script>
 <script src="/app.js"></script>
-
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "WebApplication",
-  "name": "DensityAlt ISA Temperature & Deviation Calculator",
-  "url": "https://densityalt.com/isa-deviation-calculator",
-  "description": "ISA temperature at any altitude and the deviation from standard (ISA+10), with the standard-atmosphere reference table and density-altitude impact.",
-  "applicationCategory": "EducationalApplication",
-  "operatingSystem": "Any (web browser)",
-  "browserRequirements": "Requires JavaScript",
-  "isAccessibleForFree": true,
-  "author": {"@type": "Person", "name": "Levan Sulakvelidze", "description": "Instrument-rated private pilot", "sameAs": ["https://www.linkedin.com/in/levansula", "https://www.instagram.com/levansula/", "https://github.com/levansula23"]},
-  "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
-  "featureList": [
-    "ISA temperature at any altitude in °C and °F",
-    "ISA deviation (ISA± ) from your OAT",
-    "Density-altitude impact of the deviation",
-    "Standard atmosphere reference table"
-  ]
-}
-</script>
-
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "FAQPage",
-  "mainEntity": [
-    {"@type":"Question","name":"How do you calculate ISA temperature at altitude?","acceptedAnswer":{"@type":"Answer","text":"Start at 15 °C and subtract about 2 °C per 1,000 feet (precisely 1.98 °C) up to the tropopause near 36,000 feet, where temperature holds at −56.5 °C. At 10,000 feet: 15 − 20 = about −5 °C."}},
-    {"@type":"Question","name":"What does ISA+10 mean?","acceptedAnswer":{"@type":"Answer","text":"The outside air is 10 °C warmer than the standard atmosphere predicts for that altitude. ISA+10 at 6,000 feet means an OAT of about +13 °C instead of the standard +3 °C — and roughly 1,200 feet of extra density altitude."}},
-    {"@type":"Question","name":"Does ISA deviation change aircraft performance?","acceptedAnswer":{"@type":"Answer","text":"Yes — it is the temperature half of density altitude. Warmer than ISA means thinner air: longer takeoff rolls, weaker climb, reduced engine power, and higher true airspeed for the same indicated airspeed. Colder than ISA does the opposite."}},
-    {"@type":"Question","name":"Should I use indicated or pressure altitude for ISA calculations?","acceptedAnswer":{"@type":"Answer","text":"Strictly, pressure altitude — ISA is defined against the standard 29.92 datum, and performance charts expect it. Below the transition altitude the difference is usually a few hundred feet, so indicated altitude gives a fine estimate when the altimeter setting is not handy."}}
-  ]
-}
-</script>
-
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "BreadcrumbList",
-  "itemListElement": [
-    {"@type":"ListItem","position":1,"name":"Density Altitude Calculator","item":"https://densityalt.com/"},
-    {"@type":"ListItem","position":2,"name":"ISA Temperature & Deviation Calculator","item":"https://densityalt.com/isa-deviation-calculator"}
-  ]
-}
-</script>
 </body>
 </html>
