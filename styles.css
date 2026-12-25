@@ -146,6 +146,7 @@ form .field{margin-bottom:16px}
 /* ---- footer ---- */
 footer{border-top:1px solid var(--panel-brd)}
 .foot{max-width:760px;margin:0 auto;padding:22px 20px 40px;display:flex;flex-wrap:wrap;gap:8px 22px;font-size:14.5px;color:var(--ink-dim)}
+.foot p{flex:1 0 100%;margin:0} .foot p a{color:var(--ink);text-decoration:underline}
 .foot a{color:var(--ink-dim);text-decoration:none}
 .foot a:hover{color:var(--ink);text-decoration:underline}
 
