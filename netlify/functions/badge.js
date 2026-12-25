@@ -106,8 +106,8 @@ function card(w, t) {
   const c = THEMES[t], b = band(w.excessFt);
   const href = `${SITE}/?icao=${encodeURIComponent(w.icao)}`;
   const src = w.source === "metar" ? `${w.icao} METAR at ${zulu(w.obsTime)}`
-    : w.source === "nearby" ? `nearest METAR ${w.sourceId} (${w.sourceNm} nm) at ${zulu(w.obsTime)}`
-    : `weather-model estimate (${w.feedDown ? "the METAR feed didn't answer" : "no current METAR within 25 nm"})`;
+    : w.source === "nearby" ? `${w.ownPart ? `own ${w.ownPart}, rest from ` : ""}nearest METAR ${w.sourceId} (${w.sourceNm} nm) at ${zulu(w.obsTime)}`
+    : `${w.ownPart ? `own ${w.ownPart}, rest ` : ""}weather-model estimate (${w.feedDown ? "the METAR feed didn't answer" : w.altimId ? `altimeter from ${w.altimId}` : "no current METAR within 25 nm"})`;
   return `<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">

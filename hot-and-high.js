@@ -11,6 +11,8 @@
   var GAP_AMBER = 1000;    // same thresholds as the airport badge
   var GAP_RED = 3000;
   var STALE_MIN = 90;
+  var DROP_MIN = 180;      // same limit as the server: older reports aren't current weather
+  var clockOff = 0;        // ms the device clock is ahead, if it is more than 5 minutes out
 
   var byId = function (id) { return document.getElementById(id); };
   var els = {
@@ -39,7 +41,7 @@
     var d = new Date(ms);
     return pad2(d.getUTCHours()) + (colon ? ':' : '') + pad2(d.getUTCMinutes()) + 'Z';
   };
-  var ageMin = function (sec) { return Math.max(0, Math.round((Date.now() / 1000 - sec) / 60)); };
+  var ageMin = function (sec) { return Math.max(0, Math.round(((Date.now() - clockOff) / 1000 - sec) / 60)); };
   var ageText = function (m) {
     if (m < 1) return 'just now';
     if (m < 60) return m + ' min ago';
@@ -85,17 +87,29 @@
     });
     if (!list.length) throw new Error('No stations');
     S.data = d;
+    S.loadedAt = Date.now();
+    rank(list);
+    if (!S.hashDone) { S.hashDone = true; focusFromHash(); }
+  }
+
+  function rank(list) {
     S.byDa = list.slice().sort(function (a, b) { return b.daFt - a.daFt || b.excessFt - a.excessFt; });
     S.byGap = list.slice().sort(function (a, b) { return b.excessFt - a.excessFt || b.daFt - a.daFt; });
     S.rankDa = {}; S.rankGap = {};
     S.byDa.forEach(function (s, i) { S.rankDa[s.icao] = i + 1; });
     S.byGap.forEach(function (s, i) { S.rankGap[s.icao] = i + 1; });
-    S.loadedAt = Date.now();
     buildStateFilter(list);
     els.msg.hidden = true;
     els.content.hidden = false;
     renderAll();
-    if (!S.hashDone) { S.hashDone = true; focusFromHash(); }
+  }
+
+  // Between refreshes, or while they fail: keep the ages right and drop reports that have become too old.
+  function age(refreshFailed) {
+    var live = S.byDa.filter(function (s) { return !isNum(s.obsTime) || ageMin(s.obsTime) <= DROP_MIN; });
+    if (!live.length) { S.data = null; showError(); return; }
+    if (live.length < S.byDa.length) rank(live); else renderTable();
+    renderStatus(refreshFailed);
   }
 
   function load(isRefresh) {
@@ -105,6 +119,8 @@
     fetch(API, { headers: { Accept: 'application/json' }, signal: ctrl ? ctrl.signal : undefined })
       .then(function (r) {
         if (!r.ok) { var e = new Error('HTTP ' + r.status); e.status = r.status; throw e; }
+        var off = Date.now() - Date.parse(r.headers.get('date') || '');
+        clockOff = Math.abs(off) > 300000 ? off : 0;
         return r.json();
       })
       .then(function (d) {
@@ -113,7 +129,7 @@
       })
       .catch(function (e) {
         // Keep showing the last good board on a failed background refresh.
-        if (isRefresh && S.data) { renderStatus(true); return; }
+        if (isRefresh && S.data) { age(true); return; }
         showError(e);
       })
       .then(function () { if (timer) clearTimeout(timer); });
@@ -272,7 +288,7 @@
   setInterval(function () {
     if (!S.data || document.hidden) return;
     if (Date.now() - S.loadedAt >= REFRESH_MS) load(true);
-    else { renderStatus(false); renderTable(); }
+    else age(false);
   }, 60 * 1000);
   document.addEventListener('visibilitychange', function () {
     if (!document.hidden && S.data && Date.now() - S.loadedAt >= REFRESH_MS) load(true);

@@ -7,13 +7,15 @@ const UA = { "User-Agent": "densityalt.com (+https://densityalt.com)" };
 const FT_PER_M = 3.28084, HPA_TO_INHG = 0.02953, NEAR_NM = 25, LAPSE_C_PER_FT = 0.00198, STALE_S = 3 * 3600;
 const { findAirport, stationElevFt } = require("./airports.js");
 
-// null = the call failed and is worth retrying; [] = the service answered and has nothing for this request (204).
+// null = the call failed and is worth retrying; undefined = the service asked us to slow down (429), so don't;
+// [] = the service answered and has nothing for this request (204).
 async function getJSON(url, ms = 6000) {
   const c = new AbortController();
   const t = setTimeout(() => c.abort(), ms);
   try {
     const r = await fetch(url, { headers: UA, signal: c.signal });
     if (r.status === 204) return [];
+    if (r.status === 429) return undefined;
     if (!r.ok) return null;
     const txt = await r.text();
     return txt ? JSON.parse(txt) : [];
@@ -25,7 +27,10 @@ async function getJSON(url, ms = 6000) {
 }
 
 // One dropped call shouldn't blank or degrade a badge for as long as the CDN holds it.
-const getTwice = async (url) => (await getJSON(url, 4000)) || (await getJSON(url, 3000));
+const getTwice = async (url) => {
+  const first = await getJSON(url, 4000);
+  return first === null ? getJSON(url, 3000) : first;
+};
 
 const fresh = (m) => m && m.obsTime && Date.now() / 1000 - m.obsTime <= STALE_S;
 
@@ -49,13 +54,14 @@ function computeDA(elevFt, tempC, altInHg) {
 }
 
 // Latest METARs for many stations, keyed by ICAO. Batches keep each upstream call small.
+// complete is false when a batch failed twice, so the caller knows some stations may be missing.
 async function metarsFor(ids, batch = 60) {
   const chunks = [];
   for (let i = 0; i < ids.length; i += batch) chunks.push(ids.slice(i, i + batch));
-  const res = await Promise.all(chunks.map((c) => getJSON(`${AWC}/metar?ids=${c.join(",")}&format=json`, 9000)));
+  const res = await Promise.all(chunks.map((c) => getTwice(`${AWC}/metar?ids=${c.join(",")}&format=json`)));
   const out = {};
   for (const arr of res) for (const m of arr || []) if (!out[m.icaoId] || m.obsTime > out[m.icaoId].obsTime) out[m.icaoId] = m;
-  return out;
+  return { met: out, complete: res.every(Boolean) };
 }
 
 // Every current METAR in one ~250 KB download (AWC's bulk cache, refreshed each minute).
@@ -147,20 +153,28 @@ async function stationWx(icao) {
   }
   if (elevFt == null && own) elevFt = stationElevFt(own);
   if (elevFt == null || lat == null) return metars && apts ? null : { unavailable: true };
-  if (fresh(own) && own.temp != null && own.altim != null) {
-    return finish({ icao, name, elevFt, lat, lon, tempC: own.temp, altInHg: own.altim * HPA_TO_INHG, obsTime: own.obsTime, source: "metar", sourceId: icao, rawOb: own.rawOb });
+  // As in the calculator, each value comes from the best source: the field's own report, the nearest station, the model.
+  const cur = fresh(own) ? own : null;
+  let tempC = cur && cur.temp != null ? cur.temp : null, altInHg = cur && cur.altim != null ? cur.altim * HPA_TO_INHG : null;
+  if (tempC != null && altInHg != null) {
+    return finish({ icao, name, elevFt, lat, lon, tempC, altInHg, obsTime: own.obsTime, source: "metar", sourceId: icao, rawOb: own.rawOb });
   }
   // if this field's own call failed, let the area search pick its report up
   const near = await nearestMetar(lat, lon, metars ? metarId : null);
-  if (near && near.m.temp != null) {
-    const s = stationElevFt(near.m), sElevFt = s != null ? s : elevFt;
-    const dh = sElevFt - elevFt;
-    const tempC = near.m.temp + (Math.abs(dh) >= 500 ? dh * LAPSE_C_PER_FT : 0);
-    return finish({ icao, name, elevFt, lat, lon, tempC, altInHg: near.m.altim * HPA_TO_INHG, obsTime: near.m.obsTime, source: "nearby", sourceId: near.m.icaoId, sourceNm: Math.max(1, Math.round(near.nm)) });
+  const ownPart = tempC != null ? "temperature" : altInHg != null ? "altimeter" : undefined;
+  if (near && (tempC != null || near.m.temp != null)) {
+    if (tempC == null) {
+      const s = stationElevFt(near.m), dh = (s != null ? s : elevFt) - elevFt;
+      tempC = near.m.temp + (Math.abs(dh) >= 500 ? dh * LAPSE_C_PER_FT : 0);
+    }
+    if (altInHg == null) altInHg = near.m.altim * HPA_TO_INHG;
+    return finish({ icao, name, elevFt, lat, lon, tempC, altInHg, obsTime: near.m.obsTime, source: "nearby", sourceId: near.m.icaoId, sourceNm: Math.max(1, Math.round(near.nm)), ownPart });
   }
   const mod = await modelAt(lat, lon);
   if (!mod) return { unavailable: true };
-  return finish({ icao, name, elevFt, lat, lon, tempC: mod.tempC, altInHg: mod.altInHg, obsTime: Math.floor(Date.now() / 1000), source: "model", feedDown: near === undefined });
+  if (tempC == null) tempC = mod.tempC;
+  if (altInHg == null) altInHg = near ? near.m.altim * HPA_TO_INHG : mod.altInHg;
+  return finish({ icao, name, elevFt, lat, lon, tempC, altInHg, obsTime: Math.floor(Date.now() / 1000), source: "model", feedDown: near === undefined, altimId: near ? near.m.icaoId : undefined, ownPart });
 }
 
 // Round the inputs exactly as lookupICAO() fills the calculator (ft, whole °C, 0.01 inHg),

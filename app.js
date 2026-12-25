@@ -266,14 +266,19 @@ const AIRPORTS={
  CYYC:3606,CYEG:2373,CYWG:783,CYOW:374,CYHZ:477,CYQB:244,
  MMUN:22,MMGL:5016,MMMY:1278,SEQM:7910,SKCL:3162,SLVR:1224,SABE:18,SUMU:105,SBGL:28,SBBR:3498,SBSP:2634,SCFA:455,
  EGCC:257,EGPH:112,EGGD:622,EGLC:20,EIDW:243,EINN:47,LFML:70,LFLL:821,LFMN:12,LEMG:52,LEPA:27,GCLP:77,GCTS:209,LGAV:308,LHBP:495,LKPR:1234,EPWA:362,UUEE:622,LTAI:177,LIPZ:7,LIML:353,EBBR:175,ELLX:1234,LSGG:1411,LSZS:5600,LOWI:1907,LFLJ:6583,ENGM:681,ENBR:170,EFHK:180,BIKF:170,BIRK:45,LPMA:192,LCLK:8,LMML:300,LXGB:15,
- OMAA:88,OEJN:48,OKKK:206,OBBI:6,OIIE:3305,HKJK:5330,FACT:151,HEGN:109,
- ZGGG:50,ZGSZ:13,ZUUU:1626,ZSSS:10,ZPPP:6903,VOMM:54,VOBL:3003,VOHS:2030,VECC:20,VTBD:9,VTSP:84,VVNB:39,VVTS:33,WADD:14,RPLC:484,RJBB:26,RJOO:50,RJCC:82,RKPC:118,
+ OMAA:83,OEJN:48,OKKK:206,OBBI:6,OIIE:3305,HKJK:5330,FACT:151,HEGN:109,
+ ZGGG:50,ZGSZ:13,ZUUU:1626,ZSSS:10,ZPPP:6903,VOMM:54,VOBL:3003,VOHS:2030,VECC:20,VTBD:9,VTSP:84,VVNB:39,VVTS:33,WADD:14,RPLC:484,RJBB:17,RJOO:39,RJCC:70,RKPC:118,
  NZQN:1171,NZWN:41,NZCH:123,YBBN:13,YPPH:67,YPAD:20,YBCG:21,NFFN:59,NTAA:5,
  TNCM:14,MDPC:47,TJSJ:10,MKJP:10,MWCR:8,TBPB:169,TFFJ:49,TNCS:123,
  // The weather service lists these three stations' elevations in feet labelled as metres, and has no airport record for them.
  KC24:8680,KU96:4395,KO26:3710
 };
-function fetchT(url,ms){ const c=new AbortController(); const t=setTimeout(()=>c.abort(),ms); return fetch(url,{cache:'no-store',signal:c.signal}).finally(()=>clearTimeout(t)); }
+// The time limit covers the whole answer, body included, so a stalled download can't hang a lookup.
+async function fetchT(url,ms){
+  const c=new AbortController(), t=setTimeout(()=>c.abort(),ms);
+  try{ const r=await fetch(url,{cache:'no-store',signal:c.signal}); return { ok:r.ok, status:r.status, date:r.headers.get('date'), text:await r.text() }; }
+  finally{ clearTimeout(t); }
+}
 
 const HOSTED=(location.protocol==='http:'||location.protocol==='https:');
 function wxURL(src,ids){ return HOSTED ? '/api/wx?src='+src+'&ids='+encodeURIComponent(ids)
@@ -284,7 +289,11 @@ function wxBoxURL(a0,o0,a1,o1){ const b=[a0,o0,a1,o1].map(v=>v.toFixed(2)).join(
 const NEAR_NM=25, LAPSE_C_PER_FT=0.00198;
 // A station that goes quiet keeps returning its last report, sometimes for days, so check the age of every report.
 const METAR_MAX_AGE_S=3*3600;
-const obsAgeS=t=>t?Math.max(0,Date.now()/1000-t):Infinity;
+// Ages use the server's clock when the device's is more than 5 minutes out, so a wrong clock can't reject a current report.
+let clockOffMs=0;
+function syncClock(date){ const off=Date.now()-Date.parse(date||''); if(!isNaN(off)) clockOffMs=Math.abs(off)>300e3?off:0; }
+const nowS=()=>(Date.now()-clockOffMs)/1000;
+const obsAgeS=t=>t?Math.max(0,nowS()-t):Infinity;
 function ageText(s){ const m=Math.round(s/60), h=Math.floor(m/60);
   return m<60?m+' min':h<10?h+' h '+(m%60)+' min':h<48?h+' h':Math.round(h/24)+' days'; }
 function obsText(t){ return 'observed '+new Date(t*1000).toISOString().slice(11,16)+'Z, '+ageText(obsAgeS(t))+' ago'; }
@@ -296,8 +305,10 @@ function altimFromSurface(hPa,elevM){ return Math.pow(Math.pow(hPa-0.3,0.190284)
 // null = the call failed, even after a retry; [] = the service answered and has nothing for this request.
 async function wxJSON(url){
   for(const ms of [7500,5000]){
-    try{ const r=await fetchT(url,ms); if(r.status===204 || r.status===400) return [];
-      if(r.ok){ const t=await r.text(); return t?JSON.parse(t):[]; } }catch(e){}
+    try{ const r=await fetchT(url,ms); syncClock(HOSTED && r.date);
+      if(r.status===204 || r.status===400) return [];
+      if(r.status===503) return null; // the weather service asked us to slow down
+      if(r.ok) return r.text?JSON.parse(r.text):[]; }catch(e){}
   }
   return null;
 }
@@ -320,7 +331,7 @@ async function nearestMetar(lat,lon,skip){
 async function modelWxAt(lat,lon){
   try{
     const r=await fetchT('https://api.open-meteo.com/v1/forecast?latitude='+lat.toFixed(4)+'&longitude='+lon.toFixed(4)+'&current=temperature_2m,surface_pressure',6000);
-    const d=r.ok?await r.json():null, cur=d&&d.current; if(!cur) return null;
+    const d=r.ok?JSON.parse(r.text):null, cur=d&&d.current; if(!cur) return null;
     const elevM=d.elevation!=null?d.elevation:null;
     return { elevFt:elevM!=null?elevM*FT_PER_M:null, tempC:cur.temperature_2m!=null?cur.temperature_2m:null,
       altInHg:(cur.surface_pressure!=null && elevM!=null)?altimFromSurface(cur.surface_pressure,elevM):null };
@@ -341,7 +352,7 @@ async function nearbyWx(lat,lon,elevFt,tempC,altInHg,skip){
     tempAdjusted=Math.abs(dh)>=500; tempC=met.tempC+(tempAdjusted?dh*LAPSE_C_PER_FT:0); from.temp=met.id; }
   if(altInHg==null && mod && mod.altInHg!=null){ altInHg=mod.altInHg; from.altimeter='model'; }
   if(tempC==null && mod && mod.tempC!=null){ tempC=mod.tempC; from.temp='model'; }
-  return { elevFt, tempC, altInHg, met, mod, from, tempAdjusted, feedDown:met===undefined, obsTime:from.altimeter==='model'?Date.now()/1000:met&&met.obsTime };
+  return { elevFt, tempC, altInHg, met, mod, from, tempAdjusted, feedDown:met===undefined, obsTime:from.altimeter==='model'?nowS():met&&met.obsTime };
 }
 
 function wxSourceNote(w){
@@ -349,7 +360,7 @@ function wxSourceNote(w){
   ['temp','altimeter'].forEach(k=>{ const s=w.from[k]; if(s) (by[s]=by[s]||[]).push(k); });
   const parts=[];
   for(const s in by){ const f=by[s].join(' &amp; ');
-    parts.push(s==='model' ? f+' from a weather model ('+(w.feedDown?'the METAR feed didn’t answer':'no current METAR within '+NEAR_NM+' nm')+')'
+    parts.push(s==='model' ? f+' from a weather model ('+(w.feedDown?'the METAR feed didn’t answer':w.met?'the nearest station reports no temperature':'no current METAR within '+NEAR_NM+' nm')+')'
       : f+' from nearest METAR <strong>'+s+'</strong>'+(w.met.name?' · '+esc(w.met.name):'')+', '+Math.max(1,Math.round(w.met.nm))+' nm away, '+obsText(w.met.obsTime)); }
   let s=parts.length?' '+parts.join('; ').replace(/^./,c=>c.toUpperCase())+'.':'';
   if(w.tempAdjusted) s+=' '+w.met.id+' reports '+Math.round(w.met.tempC)+'°C at '+fmt(w.met.elevFt)+' ft — adjusted to this elevation.';
@@ -410,38 +421,42 @@ async function wxFetchStation(raw){
 
 // ---- Live lookup, shared by the density altitude and pressure altitude calculators ----
 // needs: the values without which the result can't be shown. The temperature is optional for pressure altitude.
+// set: fills the fields, blanking what a lookup didn't find so nothing is left over from the previous place.
 const DA_TOOL={ code:'icao', status:'icaoStatus', go:'icaoBtn', geo:'geoBtn', chips:'.apchip', elev:'elev', inputs:['elev','oat','altim'],
   out:'daOut', label:'Density altitude', needs:['elevation','temp','altimeter'], calc:()=>calcDA(),
-  set:(ft,c,a)=>{ if(ft!=null) $('elev').value=fmt(ft); if(c!=null) $('oat').value=tempUnit==='F'?c2f(c):c; if(a!=null) $('altim').value=a.toFixed(2); } };
+  set:(ft,c,a)=>{ $('elev').value=ft==null?'':fmt(ft); $('oat').value=c==null?'':tempUnit==='F'?c2f(c):c; $('altim').value=a==null?'':a.toFixed(2); } };
 const PA_TOOL={ code:'pacIcao', status:'pacIcaoStatus', go:'pacBtn', geo:'pacGeo', chips:'.pacchip', elev:'pacElev', inputs:['pacElev','pacSet','pacOat'],
   out:'pacPA', label:'Pressure altitude', needs:['elevation','altimeter'], calc:()=>calcPAC(),
-  set:(ft,c,a)=>{ if(ft!=null) $('pacElev').value=fmt(ft); $('pacOat').value=c==null?'':pacTempU==='F'?c2f(c):c; if(a!=null) $('pacSet').value=pacUnit==='hPa'?Math.round(a/0.0295300):a.toFixed(2); } };
+  set:(ft,c,a)=>{ $('pacElev').value=ft==null?'':fmt(ft); $('pacOat').value=c==null?'':pacTempU==='F'?c2f(c):c; $('pacSet').value=a==null?'':pacUnit==='hPa'?Math.round(a/0.0295300):a.toFixed(2); } };
 let wxTool=null;
 // The newest lookup wins: a slow answer for one airport must not overwrite the next one's.
 // wxBusy also stops one tap from looking up twice (the field's blur and the button's click both fire).
-let wxTok=0, wxBusy='';
+let wxTok=0, wxBusy='', geoTok=0;
+// Whose numbers are on screen: a code or "your location", or '' for the example and the visitor's own numbers.
+let wxAt='';
 // The place on screen, so an open page can refresh itself: {ask, place, t: last try, obs: observation time}.
 let wxLive=null; const WX_REFRESH_MS=10*60*1000;
 
 // Fade the result while its numbers aren't this place's yet: during a lookup, and after one that came back incomplete.
-function wxPending(on){ document.querySelectorAll('.rd-result,.da-out,.da-note').forEach(e=>e.classList.toggle('pending',on)); }
+function wxPending(on){ document.querySelectorAll('.rd-result,.da-out,.da-note,#daChart').forEach(e=>e.classList.toggle('pending',on)); }
 function hideExample(){ const e=$('wxEg'); if(e) e.hidden=true; }
 // The visitor changed a number: the result is theirs now, so stop refreshing it.
-function wxEdited(){ wxLive=null; hideExample(); wxPending(false); wxTool.calc(); }
+function wxEdited(){ wxLive=null; wxAt=''; hideExample(); wxPending(false); wxTool.calc(); }
 function wxStatus(kind,html){ const st=$(wxTool.status); st.className='icao-status '+kind; st.innerHTML=html; }
-function wxStart(busy,html){ wxBusy=busy; wxLive=null; wxPending(true); wxStatus('loading','<span class="spin"></span>'+html); return ++wxTok; }
+function wxStart(busy,html){ geoTok++; wxBusy=busy; wxLive=null; wxPending(true); wxStatus('loading','<span class="spin"></span>'+html); return ++wxTok; }
 
 // Fill the fields from a lookup and say what was used. `ask` repeats the same lookup later.
-function wxShow(w,place,ask,nothing){
+function wxShow(w,at,place,ask,nothing){
   const T=wxTool, v={ elevation:w.elevFt, temp:w.tempC==null?null:Math.round(w.tempC), altimeter:w.altInHg };
   const text={ elevation:Math.round(v.elevation).toLocaleString('en-US')+' ft'+(w.elevFrom||''), temp:v.temp+'°C', altimeter:v.altimeter!=null?v.altimeter.toFixed(2)+'"':'' };
   const got=Object.keys(v).filter(k=>v[k]!=null), missing=Object.keys(v).filter(k=>v[k]==null), lack=missing.some(k=>T.needs.includes(k));
-  if(!got.length){ wxStatus('err',nothing); return; }
+  if(!got.length){ wxStatus('err',nothing+(wxAt?' The numbers below are still for '+esc(wxAt)+'.':'')); return; }
+  wxAt=at;
   T.set(v.elevation,v.temp,v.altimeter); hideExample(); T.calc(); wxPending(lack);
   wxStatus(v.elevation==null?'err':missing.length||w.caution?'info':'ok',
     (lack?'':'<strong>'+T.label+' '+$(T.out).textContent+' ft</strong> at ')+place+' — set '+got.map(k=>k+' '+text[k]).join(', ')+'.'+w.note
     +(missing.length?' No live '+missing.join(' &amp; ')+' available here — enter '+(missing.length>1?'them':'it')+' manually.':''));
-  wxLive=lack?null:{ ask, place, t:Date.now(), obs:w.obsTime };
+  wxLive=lack?null:{ ask, at, place, t:Date.now(), obs:w.obsTime };
 }
 
 async function lookupAirport(){
@@ -458,25 +473,26 @@ async function lookupAirport(){
     if(airportCode(el)===typed) el.value=el.dataset.done=w.id;
     if(wxTool===DA_TOOL && HOSTED && history.replaceState){ const u=new URL(location.href); u.searchParams.set('icao',w.id); history.replaceState(null,'',u); }
   }
-  wxShow(w,'<strong>'+esc(w.id)+'</strong>'+(w.name?' · '+esc(w.name):''),()=>wxFetchStation(raw),noDataText(typed,w.unknown));
+  wxShow(w,w.id,'<strong>'+esc(w.id)+'</strong>'+(w.name?' · '+esc(w.name):''),()=>wxFetchStation(raw),noDataText(typed,w.unknown));
 }
 
 function useMyLocation(){
   if(!navigator.geolocation){ wxStatus('err','Geolocation isn’t available in this browser.'); return; }
-  const tok=wxStart('','Getting your location…');
+  // Until there is a position, leave the numbers and any running lookup alone: the visitor may say no.
+  const g=++geoTok; wxStatus('loading','<span class="spin"></span>Getting your location…');
   navigator.geolocation.getCurrentPosition(async pos=>{
-    if(tok!==wxTok) return;
-    wxStatus('loading','<span class="spin"></span>Finding the nearest METAR &amp; your elevation…');
+    if(g!==geoTok) return; // a newer lookup came first
+    const tok=wxStart('','Finding the nearest METAR &amp; your elevation…');
     const lat=pos.coords.latitude, lon=pos.coords.longitude;
     const ask=async()=>{ const w=await nearbyWx(lat,lon,null,null,null,null), f=w.from.elevation;
       return { ...w, note:wxSourceNote(w), caution:w.from.altimeter==='model', elevFrom:f && f!=='model'?' ('+f+' field)':'' }; };
     const w=await ask();
     if(tok!==wxTok) return;
-    wxShow(w,'your location ('+lat.toFixed(2)+', '+lon.toFixed(2)+')',ask,'Got your location, but couldn’t fetch its data — enter values manually.');
+    wxShow(w,'your location','your location ('+lat.toFixed(2)+', '+lon.toFixed(2)+')',ask,'Got your location, but couldn’t fetch its data — enter values manually.');
   }, err=>{
-    if(tok!==wxTok) return;
-    wxPending(false);
-    wxStatus('err',(err && err.code===1) ? 'Location permission denied — type the values, or look up an airport.' : 'Couldn’t get your location — enter values manually, or look up an airport.');
+    if(g!==geoTok) return;
+    wxStatus('err',((err && err.code===1) ? 'Location permission denied — type the values, or look up an airport.' : 'Couldn’t get your location — enter values manually, or look up an airport.')
+      +(wxAt?' The numbers below are still for '+esc(wxAt)+'.':''));
   }, {timeout:8000, maximumAge:600000});
 }
 
@@ -489,7 +505,7 @@ async function wxRefresh(){
   if(wxLive!==L) return; // a new lookup or an edit came first
   const have={ elevation:w.elevFt, temp:w.tempC, altimeter:w.altInHg };
   // while the METAR feed is down, a recent report still beats a model estimate
-  if(wxTool.needs.every(k=>have[k]!=null) && (old || !w.feedDown)) wxShow(w,L.place,L.ask,'');
+  if(wxTool.needs.every(k=>have[k]!=null) && (old || !w.feedDown)) wxShow(w,L.at,L.place,L.ask,'');
   else if(old){ wxStatus('err','These numbers are more than 3 hours old and the weather service isn’t answering. Look the airport up again in a minute.'); }
 }
 
@@ -512,7 +528,7 @@ function useMyAltitude(){
   navigator.geolocation.getCurrentPosition(async pos=>{
     try{
       const r=await fetchT('https://api.open-meteo.com/v1/elevation?latitude='+pos.coords.latitude.toFixed(4)+'&longitude='+pos.coords.longitude.toFixed(4),6000);
-      const d=r.ok?await r.json():null, m=(d&&d.elevation&&d.elevation[0]!=null)?d.elevation[0]:null;
+      const d=r.ok?JSON.parse(r.text):null, m=(d&&d.elevation&&d.elevation[0]!=null)?d.elevation[0]:null;
       if(m!=null){ update(Math.max(0,Math.round(m*FT_PER_M))); btn.textContent=orig; return; }
     }catch(e){}
     btn.textContent='unavailable'; setTimeout(()=>btn.textContent=orig,2200);
@@ -520,7 +536,7 @@ function useMyAltitude(){
 }
 
 function calcDA(){
-  const elev=commaInt($('elev').value);
+  const noElev=$('elev').value.trim()==='', elev=commaInt($('elev').value);
   let oat=parseFloat($('oat').value);
   if(tempUnit==='F' && !isNaN(oat)) oat=(oat-32)*5/9;
   const altRaw=parseFloat($('altim').value), altHpa=altRaw>=800&&altRaw<=1100;
@@ -528,9 +544,14 @@ function calcDA(){
   const au=$('altimUnit'); if(au) au.textContent=altHpa?'hPa':'inHg';
   const pa=elev+(29.92-altim)*1000;
   const isaT=15-1.98*(pa/1000);
-  const dev=(isNaN(oat)?isaT:oat)-isaT;
+  $('paOut').textContent=noElev?'—':fmt(pa);
+  if(noElev || isNaN(oat)){
+    $('isaDev').textContent=$('daOut').textContent='—';
+    $('daNote').textContent='Enter the '+[noElev?'field elevation':'',isNaN(oat)?'outside air temperature':''].filter(Boolean).join(' and ')+' to get density altitude.';
+    drawDA(noElev?null:pa,isaT,null,elev); return;
+  }
+  const dev=oat-isaT;
   const da=pa+120*dev;
-  $('paOut').textContent=fmt(pa);
   $('isaDev').textContent=(dev>=0?'+':'')+Math.round(dev);
   $('daOut').textContent=fmt(da);
   const diff=da-elev;
@@ -539,14 +560,15 @@ function calcDA(){
     'Your aircraft will perform as if at <strong>'+fmt(da)+' ft</strong> — about <strong>'+fmt(Math.abs(diff))+' ft '+(diff>=0?'higher':'lower')+'</strong> than the field. '
     +(da>0
       ? 'Rule of thumb for a light single, versus a sea-level standard day: takeoff distance up '+(da>8000?'at least':'≈')+' <strong>'+Math.round(da/1000*10)+'%</strong> (about 10% per 1,000 ft'+(da>8000?', and more than that above 8,000 ft':'')+'), landing distance up ≈ <strong>'+Math.round((1/sig-1)*100)+'%</strong>, and a normally-aspirated engine loses ≈ <strong>'+Math.round(da/1000*3)+'%</strong> of its power. Climb rate suffers most. The FAA Koch chart in the <a href="/takeoff-landing-distance">takeoff &amp; landing tool</a> is more conservative.'
-      : 'That’s at or below sea-level standard, so no density-altitude penalty today.');
+      : 'That’s at or below sea-level standard, so no density-altitude penalty today.')
+    +(isNaN(altRaw)?' No altimeter setting is entered, so the standard 29.92 is assumed.':'');
   lastDA=da;
   const u=$('useDa'); if(u) u.textContent='↑ use the density altitude from above ('+fmt(da)+' ft)';
-  drawDA(pa,isaT,(isNaN(oat)?isaT:oat),elev);
+  drawDA(pa,isaT,oat,elev);
 }
 function drawDA(pa,isaT,oatC,elev){
   const w=daDim.w,h=daDim.h,padL=46,padR=14,padT=14,padB=26,tMin=-25,tMax=50;
-  dac.clearRect(0,0,w,h);
+  dac.clearRect(0,0,w,h); if(pa==null) return;
   const daAt=t=>pa+120*(t-isaT);
   let yMin=Math.min(daAt(tMin),daAt(tMax)), yMax=Math.max(daAt(tMin),daAt(tMax));
   const padY=(yMax-yMin)*0.14||600; yMin-=padY; yMax+=padY;
@@ -560,7 +582,8 @@ function drawDA(pa,isaT,oatC,elev){
   dac.fillStyle='rgba(255,255,255,.55)';dac.fillText('OAT °C',w-46,h-8);
   if(elev>=yMin&&elev<=yMax){ const ey=Y(elev); dac.strokeStyle='rgba(124,200,255,.5)';dac.setLineDash([4,3]);dac.beginPath();dac.moveTo(padL,ey);dac.lineTo(w-padR,ey);dac.stroke();dac.setLineDash([]); dac.fillStyle='rgba(124,200,255,.8)';dac.fillText('field elev',padL+4,ey-4); }
   dac.strokeStyle='#ffb84d';dac.lineWidth=2.6;dac.beginPath();dac.moveTo(X(tMin),Y(daAt(tMin)));dac.lineTo(X(tMax),Y(daAt(tMax)));dac.stroke();
-  const t=Math.max(tMin,Math.min(tMax,oatC)), da=daAt(t), mx=X(t), my=Y(da);
+  if(oatC==null) return;
+  const t=Math.max(tMin,Math.min(tMax,oatC)), da=daAt(oatC), mx=X(t), my=Y(daAt(t));
   dac.strokeStyle='rgba(255,255,255,.25)';dac.setLineDash([3,3]);dac.beginPath();dac.moveTo(mx,h-padB);dac.lineTo(mx,my);dac.lineTo(padL,my);dac.stroke();dac.setLineDash([]);
   dac.fillStyle='#ffb84d';dac.shadowColor='#ffb84d';dac.shadowBlur=10;dac.beginPath();dac.arc(mx,my,5,0,7);dac.fill();dac.shadowBlur=0;
   dac.font='700 11px ui-monospace,Menlo,monospace';dac.fillStyle='#ffd24d';
@@ -862,7 +885,8 @@ function calcPC(){
   let note;
   if(vkt<a.vs){ note='<strong>Hypothetical.</strong> The wing stalls when it exceeds its critical angle of attack, whatever the power setting; the Vs shown is a power-off figure, and power can lower it somewhat. Theoretically, if enough thrust were available to "hang the plane on the prop" (not realistic in a trainer), you could sustain flight slower — but the wing stalls first.'; }
   else if(V<Vmp){ note='<strong>Region of reversed command (back side of the power curve).</strong> Flying at very slow speeds requires high angle of attack (AoA, or alpha), so it takes <em>more</em> power to fly <em>slower</em>, nose-high. Inside this region, altitude is controlled with <em>power</em> and airspeed with <em>pitch</em> — which is why being "behind the curve" sneaks up on you on short final.'; }
-  else { note='Front side of the power curve. <b>L/Dmax ≈ '+Math.round(Vmd*MS_KT)+' kt TAS</b> in this simplified model is best lift-to-drag (best glide and max range in still air). Your POH’s best-glide speed can be several knots different, so use that one (C172S: 68 KIAS); the <b>minimum-power speed ≈ '+Math.round(Vmp*MS_KT)+' kt</b> gives best endurance; in a real light single, Vx and Vy sit above it — check your POH.'; }
+  else { note='Front side of the power curve. <b>L/Dmax ≈ '+Math.round(Vmd*MS_KT)+' kt TAS</b> in this simplified model is best lift-to-drag (best glide and max range in still air). Your POH’s best-glide speed can be several knots different, so use that one (C172S: 68 KIAS); the <b>minimum-power speed ≈ '+Math.round(Vmp*MS_KT)+' kt</b> gives best endurance; in a real light single, Vx and Vy sit above it — check your POH.';
+    if(Vmp*MS_KT-a.vs<2) note+=' <strong>Why no back side shows here:</strong> in this simplified model that speed falls at the clean stall for this airplane. The real one still has a back side, because drag rises faster near the stall than the model assumes.'; }
   if(vkt>=a.vs){ note += excessHp>=0
     ? ' <b>Excess power ≈ '+Math.round(excessHp)+' hp</b> (the green line minus the curve) is the surplus over level-flight power — what climbs or accelerates the airplane. In this simplified model it peaks at the min-power speed; real propellers lose efficiency when slow, so your POH’s Vy is considerably faster (C172S: 74 KIAS).'
     : ' Here power required exceeds power available, so at this setting you’d be <b>descending</b>, not holding altitude.'; }
@@ -1165,8 +1189,9 @@ function calcPAC(){
   const inHg=isNaN(rawSet)?29.92:(pacUnit==='hPa'?rawSet*0.0295300:rawSet);
   const corr=(29.92-inHg)*1000;
   const pa=elev+corr;
-  $('pacPA').textContent=fmt(pa);
   $('pacCorr').textContent=(corr>=0?'+':'')+fmt(corr);
+  if($('pacElev').value.trim()===''){ $('pacPA').textContent=$('pacDA').textContent='—'; $('pacNote').textContent='Enter the field elevation to get pressure altitude.'; return; }
+  $('pacPA').textContent=fmt(pa);
   const isaT=isaTempC(pa);
   let oat=parseFloat($('pacOat').value);
   if(pacTempU==='F'&&!isNaN(oat)) oat=(oat-32)*5/9;
@@ -1175,7 +1200,7 @@ function calcPAC(){
     daTxt=' Add the outside air temperature to also get density altitude.'; }
   else { const da=pa+120*(oat-isaT); $('pacDA').textContent=fmt(da);
     daTxt=' With OAT '+Math.round(pacTempU==='F'?oat*9/5+32:oat)+'°'+pacTempU+' (ISA '+(oat-isaT>=0?'+':'')+Math.round(oat-isaT)+' °C), density altitude is <strong>'+fmt(da)+' ft</strong> — the altitude your aircraft <em>performs</em> at.'; }
-  $('pacNote').innerHTML='PA = '+fmt(elev)+' ft + (29.92 − '+inHg.toFixed(pacUnit==='hPa'?3:2)+') × 1,000 = <strong>'+fmt(pa)+' ft</strong>.'+daTxt;
+  $('pacNote').innerHTML='PA = '+fmt(elev)+' ft + (29.92 − '+inHg.toFixed(pacUnit==='hPa'?3:2)+') × 1,000 = <strong>'+fmt(pa)+' ft</strong>.'+(isNaN(rawSet)?' No altimeter setting is entered, so the standard 29.92 is assumed.':'')+daTxt;
 }
 function setupPAC(){
   if(!$('pacPA')) return false;
@@ -1440,7 +1465,10 @@ function setupPV(){
   return true;
 }
 
-document.querySelectorAll('#oat,#kOat,#pacOat,#cbT,#cbTd,#isadOat,#fzT,#tasOat').forEach(e=>{ e.step='any'; e.inputMode='decimal'; });
+// Tenths of a degree are fine. No inputMode here: the iPhone's decimal keypad has no minus key.
+document.querySelectorAll('#oat,#kOat,#pacOat,#cbT,#cbTd,#isadOat,#fzT,#tasOat').forEach(e=>{ e.step='any'; });
+// Coming Back to a page, browsers put old numbers back in the fields without recalculating. Start fresh instead.
+document.querySelectorAll('input,select').forEach(e=>{ if(!e.form) e.autocomplete='off'; });
 const hasExplorer=setupExplorer();
 const hasDA=setupDA();
 const hasCabin=setupCabin();

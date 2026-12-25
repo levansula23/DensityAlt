@@ -44,6 +44,8 @@ exports.handler = async (event) => {
         };
       }
       detail = "HTTP " + r.status;
+      // Asked to slow down: trying again, here or in the browser, would only make it worse.
+      if (r.status === 429) return json(503, { error: "weather service is rate limiting", detail });
       if (r.status === 400) break;
     } catch (e) {
       detail = String(e);
